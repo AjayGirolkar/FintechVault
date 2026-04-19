@@ -1,0 +1,77 @@
+included:
+  - FinVault/FinVault
+  - FinVault/FinVaultTests
+  - FinVault/FinVaultUITests
+
+excluded:
+  - FinVault/FinVault/Data/Fixtures
+  - "**/*.generated.swift"
+  - "**/.build"
+  - "**/DerivedData"
+
+disabled_rules:
+  - trailing_whitespace
+  - todo
+
+opt_in_rules:
+  - closure_end_indentation
+  - closure_spacing
+  - contains_over_first_not_nil
+  - empty_count
+  - explicit_init
+  - fatal_error_message
+  - first_where
+  - force_unwrapping
+  - implicit_return
+  - last_where
+  - literal_expression_end_indentation
+  - operator_usage_whitespace
+  - overridden_super_call
+  - prohibited_super_call
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - unavailable_function
+  - unneeded_parentheses_in_closure_argument
+
+analyzer_rules:
+  - unused_declaration
+  - unused_import
+
+force_unwrapping:
+  severity: error
+
+line_length:
+  warning: 140
+  error: 180
+  ignores_comments: true
+  ignores_urls: true
+
+type_body_length:
+  warning: 300
+  error: 500
+
+file_length:
+  warning: 500
+  error: 800
+
+identifier_name:
+  min_length: 2
+  excluded:
+    - id
+    - to
+
+cyclomatic_complexity:
+  warning: 12
+  error: 20
+
+custom_rules:
+  no_print_statements:
+    name: "Disallow print()"
+    regex: '(?<!\w)print\s*\('
+    message: "Use os.Logger instead of print()."
+    severity: error
+  no_nslog:
+    name: "Disallow NSLog"
+    regex: '(?<!\w)NSLog\s*\('
+    message: "Use os.Logger instead of NSLog()."
+    severity: error

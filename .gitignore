@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude-side secrets (also covered by Claude/.gitignore, belt-and-suspenders)
+Claude/.env
+Claude/.tmp/
+Claude/credentials.json
+Claude/token.json

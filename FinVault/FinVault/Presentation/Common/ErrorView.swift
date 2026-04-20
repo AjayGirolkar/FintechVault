@@ -19,3 +19,17 @@ struct ErrorView: View {
         .accessibilityIdentifier("error.view")
     }
 }
+
+#if DEBUG
+#Preview("Biometric") {
+    ErrorView(error: .biometric(.authenticationFailed), retry: {})
+}
+
+#Preview("Network offline, no retry") {
+    ErrorView(error: .network(.offline), retry: nil)
+}
+
+#Preview("Validation") {
+    ErrorView(error: .validation(.amountExceedsBalance), retry: {})
+}
+#endif

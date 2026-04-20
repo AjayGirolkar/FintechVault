@@ -36,3 +36,12 @@ struct TransferContainerView: View {
         }
     }
 }
+
+#if DEBUG
+#Preview {
+    TransferContainerView(coordinator: TransferCoordinator(
+        container: AppContainer(launchArguments: []),
+        onDismiss: {}
+    ))
+}
+#endif

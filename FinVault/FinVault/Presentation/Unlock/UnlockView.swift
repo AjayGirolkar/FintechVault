@@ -60,3 +60,26 @@ struct UnlockView: View {
         .task { await viewModel.onAppear() }
     }
 }
+
+#if DEBUG
+#Preview("Face ID available") {
+    UnlockView(viewModel: UnlockViewModel(
+        useCase: PreviewUnlockUseCase(),
+        onUnlocked: {}
+    ))
+}
+
+#Preview("Locked out") {
+    UnlockView(viewModel: UnlockViewModel(
+        useCase: PreviewUnlockUseCase(availabilityValue: .lockedOut),
+        onUnlocked: {}
+    ))
+}
+
+#Preview("Not enrolled") {
+    UnlockView(viewModel: UnlockViewModel(
+        useCase: PreviewUnlockUseCase(availabilityValue: .notEnrolled),
+        onUnlocked: {}
+    ))
+}
+#endif

@@ -157,3 +157,27 @@ private struct AccountRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Loaded") {
+    NavigationStack {
+        DashboardView(viewModel: DashboardViewModel(
+            useCase: PreviewLoadDashboardUseCase(),
+            onSelectAccount: { _ in },
+            onOpenTransfer: {},
+            onOpenSettings: {}
+        ))
+    }
+}
+
+#Preview("Error") {
+    NavigationStack {
+        DashboardView(viewModel: DashboardViewModel(
+            useCase: PreviewLoadDashboardUseCase(error: .network(.offline)),
+            onSelectAccount: { _ in },
+            onOpenTransfer: {},
+            onOpenSettings: {}
+        ))
+    }
+}
+#endif

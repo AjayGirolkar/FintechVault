@@ -82,3 +82,13 @@ struct TransferFormView: View {
         .accessibilityIdentifier(accessibilityID)
     }
 }
+
+#if DEBUG
+#Preview {
+    NavigationStack {
+        TransferFormView(viewModel: TransferFormViewModel(
+            loadDashboard: PreviewLoadDashboardUseCase()
+        ))
+    }
+}
+#endif

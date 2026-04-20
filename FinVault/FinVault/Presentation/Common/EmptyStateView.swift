@@ -14,3 +14,17 @@ struct EmptyStateView: View {
         .accessibilityIdentifier("empty.view")
     }
 }
+
+#if DEBUG
+#Preview("Default") {
+    EmptyStateView()
+}
+
+#Preview("Custom") {
+    EmptyStateView(
+        title: "No recent activity",
+        message: "Your transactions from the last 30 days will appear here.",
+        systemImage: "tray"
+    )
+}
+#endif

@@ -63,3 +63,9 @@ private struct OnboardingPageView: View {
         .padding(.horizontal, 24)
     }
 }
+
+#if DEBUG
+#Preview {
+    OnboardingView(viewModel: OnboardingViewModel(onComplete: {}))
+}
+#endif

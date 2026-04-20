@@ -43,3 +43,11 @@ struct TransferSuccessView: View {
         .accessibilityIdentifier("transfer.success.view")
     }
 }
+
+#if DEBUG
+#Preview {
+    NavigationStack {
+        TransferSuccessView(receipt: PreviewFactory.transferReceipt, onDone: {})
+    }
+}
+#endif

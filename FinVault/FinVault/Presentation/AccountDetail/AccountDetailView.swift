@@ -144,3 +144,14 @@ private struct TransactionRow: View {
         return "\(sign)\(transaction.amount.formatted())"
     }
 }
+
+#if DEBUG
+#Preview {
+    NavigationStack {
+        AccountDetailView(viewModel: AccountDetailViewModel(
+            accountID: DemoSeed.checkingID,
+            useCase: PreviewLoadAccountDetailUseCase()
+        ))
+    }
+}
+#endif

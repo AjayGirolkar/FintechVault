@@ -66,3 +66,11 @@ struct TransferOTPView: View {
         .accessibilityIdentifier("transfer.otp.view")
     }
 }
+
+#if DEBUG
+#Preview {
+    NavigationStack {
+        TransferOTPView(viewModel: TransferOTPViewModel(otp: PreviewOTPUseCase()))
+    }
+}
+#endif

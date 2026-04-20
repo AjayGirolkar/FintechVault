@@ -17,3 +17,13 @@ struct SectionHeader: View {
         }
     }
 }
+
+#if DEBUG
+#Preview {
+    VStack(spacing: 20) {
+        SectionHeader(title: "Accounts", trailing: "3")
+        SectionHeader(title: "Recent activity")
+    }
+    .padding()
+}
+#endif

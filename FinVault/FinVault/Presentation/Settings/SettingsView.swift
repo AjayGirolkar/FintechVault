@@ -197,3 +197,17 @@ private struct ShareSheet: UIViewControllerRepresentable {
     }
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
+
+#if DEBUG
+#Preview {
+    NavigationStack {
+        SettingsView(viewModel: SettingsViewModel(
+            unlock: PreviewUnlockUseCase(),
+            rotateKey: PreviewRotateKeyUseCase(),
+            auditLog: PreviewAuditLogRepository(),
+            appAttest: StubAppAttestService(result: .attested),
+            onLogout: {}
+        ))
+    }
+}
+#endif

@@ -1,0 +1,170 @@
+#if DEBUG
+import Foundation
+import LocalAuthentication
+
+enum PreviewFactory {
+    static let accounts: [Account] = [
+        Account(
+            id: DemoSeed.checkingID, kind: .checking,
+            displayName: "Everyday Checking",
+            accountNumberSuffix: "4821",
+            balance: Money(amount: 6_482.19)
+        ),
+        Account(
+            id: DemoSeed.savingsID, kind: .savings,
+            displayName: "High-Yield Savings",
+            accountNumberSuffix: "9173",
+            balance: Money(amount: 24_150.00)
+        ),
+        Account(
+            id: DemoSeed.investmentID, kind: .investment,
+            displayName: "Brokerage",
+            accountNumberSuffix: "5512",
+            balance: Money(amount: 92_305.44)
+        )
+    ]
+
+    static var netWorth: Money {
+        accounts.reduce(Money.zero) { $0 + $1.balance }
+    }
+
+    static var netWorthTrend: [BalancePoint] {
+        let calendar = Calendar(identifier: .gregorian)
+        let today = calendar.startOfDay(for: Date())
+        return (0..<30).map { offset in
+            let date = calendar.date(byAdding: .day, value: -29 + offset, to: today) ?? today
+            let progress = Double(offset) / 29.0
+            let value = 115_000.0 + 8_000.0 * progress + sin(progress * .pi * 3) * 2_200
+            return BalancePoint(date: date, balance: Money(amount: Decimal(value)))
+        }
+    }
+
+    static func balanceHistory(start: Double) -> [BalancePoint] {
+        let calendar = Calendar(identifier: .gregorian)
+        let today = calendar.startOfDay(for: Date())
+        return (0..<30).map { offset in
+            let date = calendar.date(byAdding: .day, value: -29 + offset, to: today) ?? today
+            let progress = Double(offset) / 29.0
+            let value = start + 1_400 * progress + sin(progress * .pi * 2) * 340
+            return BalancePoint(date: date, balance: Money(amount: Decimal(value)))
+        }
+    }
+
+    static var transactions: [Transaction] {
+        let calendar = Calendar(identifier: .gregorian)
+        let today = calendar.startOfDay(for: Date())
+        let samples: [(String, String?, Double, Transaction.Direction)] = [
+            ("Blue Bottle Coffee", "Morning flat white", 6.75,  .debit),
+            ("Employer Payroll",   "Salary",             3_200, .credit),
+            ("Whole Foods",        nil,                   84.21, .debit),
+            ("Lyft",               "Ride to office",      18.40, .debit),
+            ("Apple",              "iCloud+",             2.99,  .debit),
+            ("Trader Joe's",       "Groceries",           42.10, .debit),
+            ("Delta Air Lines",    "SFO → JFK",           412.00, .debit),
+            ("Netflix",            nil,                   15.99, .debit)
+        ]
+        return samples.enumerated().map { offset, spec in
+            let date = calendar.date(byAdding: .day, value: -offset, to: today) ?? today
+            return Transaction(
+                id: UUID(), accountID: DemoSeed.checkingID, date: date,
+                merchant: spec.0, memo: spec.1,
+                amount: Money(amount: Decimal(spec.2)), direction: spec.3
+            )
+        }
+    }
+
+    static var auditEvents: [AuditEvent] {
+        let now = Date()
+        return [
+            AuditEvent(id: UUID(), timestamp: now.addingTimeInterval(-60),     kind: .appLaunch,                outcome: .info,    detail: nil),
+            AuditEvent(id: UUID(), timestamp: now.addingTimeInterval(-50),     kind: .attestationSucceeded,     outcome: .success, detail: nil),
+            AuditEvent(id: UUID(), timestamp: now.addingTimeInterval(-45),     kind: .biometricUnlockSucceeded, outcome: .success, detail: nil),
+            AuditEvent(id: UUID(), timestamp: now.addingTimeInterval(-30),     kind: .transferSubmitted,        outcome: .info,    detail: "txn: 4f2c9a1b"),
+            AuditEvent(id: UUID(), timestamp: now.addingTimeInterval(-28),     kind: .transferSucceeded,        outcome: .success, detail: "txn: 4f2c9a1b"),
+            AuditEvent(id: UUID(), timestamp: now.addingTimeInterval(-10),     kind: .keyRotated,               outcome: .success, detail: nil)
+        ]
+    }
+
+    static var dashboardSnapshot: DashboardSnapshot {
+        DashboardSnapshot(accounts: accounts, netWorth: netWorth, netWorthTrend: netWorthTrend)
+    }
+
+    static var accountDetail: AccountDetail {
+        AccountDetail(
+            account: accounts[0],
+            history: balanceHistory(start: 5_900),
+            transactions: transactions
+        )
+    }
+
+    static var transferRequest: TransferRequest {
+        TransferRequest(
+            sourceID: accounts[0].id,
+            destinationID: accounts[1].id,
+            amount: Money(amount: 250),
+            memo: "Rent split"
+        )
+    }
+
+    static var transferReceipt: TransferReceipt {
+        TransferReceipt(
+            transactionID: UUID(uuidString: "4F2C9A1B-1234-4321-ABCD-000000000000") ?? UUID(),
+            submittedAt: Date(),
+            request: transferRequest
+        )
+    }
+}
+
+struct PreviewLoadDashboardUseCase: LoadDashboardUseCasing {
+    var snapshot: DashboardSnapshot = PreviewFactory.dashboardSnapshot
+    var error: VaultError?
+    func execute() async throws -> DashboardSnapshot {
+        if let error { throw error }
+        return snapshot
+    }
+}
+
+struct PreviewLoadAccountDetailUseCase: LoadAccountDetailUseCasing {
+    var detail: AccountDetail = PreviewFactory.accountDetail
+    func execute(accountID: UUID) async throws -> AccountDetail { detail }
+}
+
+struct PreviewUnlockUseCase: UnlockUseCasing {
+    var availabilityValue: BiometricAvailability = .available(.faceID)
+    var unlockError: VaultError?
+    func availability() -> BiometricAvailability { availabilityValue }
+    func unlock() async throws {
+        if let unlockError { throw unlockError }
+    }
+    func lockoutRemaining() throws -> TimeInterval { 0 }
+}
+
+struct PreviewSubmitTransferUseCase: SubmitTransferUseCasing {
+    func validate(_ request: TransferRequest, accounts: [Account]) throws {}
+    func execute(_ request: TransferRequest) async throws -> TransferReceipt {
+        TransferReceipt(transactionID: UUID(), submittedAt: Date(), request: request)
+    }
+}
+
+struct PreviewRotateKeyUseCase: RotateKeyUseCasing {
+    func execute() async throws {}
+}
+
+struct PreviewAuditLogRepository: AuditLogRepositorying {
+    var events: [AuditEvent] = PreviewFactory.auditEvents
+    func append(_ event: AuditEvent) async throws {}
+    func recent(limit: Int) async throws -> [AuditEvent] {
+        Array(events.prefix(limit))
+    }
+}
+
+struct PreviewOTPUseCase: OTPUseCasing {
+    var code: String = "123456"
+    func issue() -> OTPChallenge {
+        OTPChallenge(code: code, issuedAt: Date(), ttl: 120)
+    }
+    func verify(entered: String, against challenge: OTPChallenge) throws {
+        guard entered == challenge.code else { throw VaultError.validation(.otpMismatch) }
+    }
+}
+#endif

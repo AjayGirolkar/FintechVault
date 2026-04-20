@@ -17,3 +17,13 @@ struct LoadingView: View {
         .accessibilityIdentifier("loading.view")
     }
 }
+
+#if DEBUG
+#Preview("Default") {
+    LoadingView()
+}
+
+#Preview("With message") {
+    LoadingView(message: "Loading your accounts…")
+}
+#endif

@@ -118,3 +118,15 @@ struct TransferConfirmView: View {
         }
     }
 }
+
+#if DEBUG
+#Preview {
+    NavigationStack {
+        TransferConfirmView(viewModel: TransferConfirmViewModel(
+            request: PreviewFactory.transferRequest,
+            accounts: PreviewFactory.accounts,
+            submit: PreviewSubmitTransferUseCase()
+        ))
+    }
+}
+#endif

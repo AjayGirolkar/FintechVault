@@ -36,12 +36,29 @@ final class AppContainer {
     lazy var transactionsRepository: any TransactionsRepositorying = MockTransactionsRepository(store: secureStore)
     lazy var auditLogRepository: any AuditLogRepositorying = MockAuditLogRepository(store: secureStore)
 
+    lazy var billersRepository: any BillersRepositorying = MockBillersRepository()
+    lazy var beneficiariesRepository: any BeneficiariesRepositorying = MockBeneficiariesRepository()
+    lazy var offersRepository: any OffersRepositorying = MockOffersRepository()
+
+    lazy var notificationsStore: NotificationsStore = NotificationsStore(seed: MockNotificationsRepository.seed())
+    lazy var notificationsRepository: any NotificationsRepositorying = MockNotificationsRepository(store: notificationsStore)
+
     func makeUnlockUseCase() -> any UnlockUseCasing {
         UnlockUseCase(biometricAuthenticator: biometricAuthenticator, auditLog: auditLogRepository)
     }
 
     func makeLoadDashboardUseCase() -> any LoadDashboardUseCasing {
         LoadDashboardUseCase(accountsRepository: accountsRepository)
+    }
+
+    func makeLoadHomeSnapshotUseCase() -> any LoadHomeSnapshotUseCasing {
+        LoadHomeSnapshotUseCase(
+            loadDashboard: makeLoadDashboardUseCase(),
+            billersRepository: billersRepository,
+            beneficiariesRepository: beneficiariesRepository,
+            offersRepository: offersRepository,
+            notificationsRepository: notificationsRepository
+        )
     }
 
     func makeLoadAccountDetailUseCase() -> any LoadAccountDetailUseCasing {

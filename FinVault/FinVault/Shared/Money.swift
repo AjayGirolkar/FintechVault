@@ -4,7 +4,7 @@ struct Money: Hashable, Codable, Sendable {
     let amount: Decimal
     let currencyCode: String
 
-    init(amount: Decimal, currencyCode: String = "USD") {
+    init(amount: Decimal, currencyCode: String = "INR") {
         self.amount = amount
         self.currencyCode = currencyCode
     }

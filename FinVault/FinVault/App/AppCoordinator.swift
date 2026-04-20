@@ -8,6 +8,7 @@ final class AppCoordinator {
         case splash
         case onboarding
         case unlock
+        case tabs
         case dashboard
         case accountDetail(accountID: UUID)
         case settings
@@ -24,16 +25,31 @@ final class AppCoordinator {
     var transferCoordinator: TransferCoordinator?
 
     let container: AppContainer
+    let preferences: UserPreferences
     private let onboardingCompletedKey = "hasCompletedOnboarding"
+    private var resumeRootAfterUnlock: Route?
 
     private var dashboardViewModelCache: DashboardViewModel?
     private var accountDetailViewModelCache: [UUID: AccountDetailViewModel] = [:]
     private var settingsViewModelCache: SettingsViewModel?
     private var unlockViewModelCache: UnlockViewModel?
     private var onboardingViewModelCache: OnboardingViewModel?
+    private var rootTabCoordinatorCache: RootTabCoordinator?
 
-    init(container: AppContainer) {
+    init(container: AppContainer, preferences: UserPreferences) {
         self.container = container
+        self.preferences = preferences
+    }
+
+    func rootTabCoordinator() -> RootTabCoordinator {
+        if let existing = rootTabCoordinatorCache { return existing }
+        let coordinator = RootTabCoordinator(
+            container: container,
+            preferences: preferences,
+            onLogout: { [weak self] in self?.logout() }
+        )
+        rootTabCoordinatorCache = coordinator
+        return coordinator
     }
 
     func dashboardViewModel() -> DashboardViewModel {
@@ -127,7 +143,9 @@ final class AppCoordinator {
     }
 
     func unlockSucceeded() {
-        replaceRoot(.dashboard)
+        let next = resumeRootAfterUnlock ?? .tabs
+        resumeRootAfterUnlock = nil
+        replaceRoot(next)
     }
 
     func selectAccount(_ id: UUID) {
@@ -158,7 +176,14 @@ final class AppCoordinator {
 
     func logout() {
         invalidateSessionViewModels()
+        rootTabCoordinatorCache = nil
         path.removeAll()
+        replaceRoot(.unlock)
+    }
+
+    func requireUnlock(resumeTo route: Route) {
+        guard root != .unlock else { return }
+        resumeRootAfterUnlock = route
         replaceRoot(.unlock)
     }
 }

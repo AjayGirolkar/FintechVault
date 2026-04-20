@@ -3,16 +3,20 @@ import SwiftUI
 @main
 struct FinVaultApp: App {
     @State private var coordinator: AppCoordinator
+    @State private var preferences: UserPreferences
 
     init() {
         let container = AppContainer()
-        _coordinator = State(initialValue: AppCoordinator(container: container))
+        let preferences = UserPreferences()
+        _preferences = State(initialValue: preferences)
+        _coordinator = State(initialValue: AppCoordinator(container: container, preferences: preferences))
     }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(coordinator)
+                .environment(preferences)
                 .task { coordinator.handleAppLaunched() }
         }
     }
@@ -20,6 +24,8 @@ struct FinVaultApp: App {
 
 private struct RootView: View {
     @Environment(AppCoordinator.self) private var coordinator
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var backgroundedAt: Date?
 
     var body: some View {
         @Bindable var coordinator = coordinator
@@ -28,6 +34,21 @@ private struct RootView: View {
                 .navigationDestination(for: AppCoordinator.Route.self) { route in
                     destinationView(for: route)
                 }
+        }
+        .onChange(of: scenePhase) { _, newValue in
+            switch newValue {
+            case .background:
+                backgroundedAt = Date()
+            case .active:
+                guard let backgroundedAt else { return }
+                let seconds = Date().timeIntervalSince(backgroundedAt)
+                if seconds >= 30, coordinator.root == .tabs {
+                    coordinator.requireUnlock(resumeTo: .tabs)
+                }
+                self.backgroundedAt = nil
+            default:
+                break
+            }
         }
         .sheet(item: $coordinator.sheet) { sheet in
             switch sheet {
@@ -49,6 +70,8 @@ private struct RootView: View {
             OnboardingView(viewModel: coordinator.onboardingViewModel())
         case .unlock:
             UnlockView(viewModel: coordinator.unlockViewModel())
+        case .tabs:
+            RootTabView(coordinator: coordinator.rootTabCoordinator())
         case .dashboard:
             DashboardView(viewModel: coordinator.dashboardViewModel())
         case .accountDetail(let id):

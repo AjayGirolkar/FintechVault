@@ -20,13 +20,18 @@ final class FinVaultUITests: XCTestCase {
         XCTAssertTrue(unlockButton.waitForExistence(timeout: 10), "Unlock CTA did not appear")
         unlockButton.tap()
 
-        let dashboard = app.otherElements["dashboard.view"]
-        XCTAssertTrue(dashboard.waitForExistence(timeout: 10), "Dashboard did not appear after unlock")
+        let rootTabs = app.otherElements["rootTab.view"]
+        XCTAssertTrue(rootTabs.waitForExistence(timeout: 10), "Tab bar did not appear after unlock")
 
-        let netWorth = app.staticTexts["dashboard.netWorth"]
+        let netWorth = app.staticTexts["home.netWorth"]
         XCTAssertTrue(netWorth.waitForExistence(timeout: 5), "Net worth label missing")
 
-        let transferCTA = app.buttons["dashboard.transfer"]
+        app.tabBars.buttons["Transactions"].tap()
+
+        let transactions = app.otherElements["transactions.view"]
+        XCTAssertTrue(transactions.waitForExistence(timeout: 5), "Transactions tab did not appear")
+
+        let transferCTA = app.buttons["transactions.newTransfer"]
         XCTAssertTrue(transferCTA.waitForExistence(timeout: 5))
         transferCTA.tap()
 
@@ -65,7 +70,7 @@ final class FinVaultUITests: XCTestCase {
         XCTAssertTrue(successView.waitForExistence(timeout: 10), "Transfer success screen did not appear")
 
         app.buttons["transfer.success.done"].tap()
-        XCTAssertTrue(dashboard.waitForExistence(timeout: 5), "Did not return to dashboard after transfer")
+        XCTAssertTrue(transactions.waitForExistence(timeout: 5), "Did not return to Transactions tab after transfer")
     }
 
     @MainActor

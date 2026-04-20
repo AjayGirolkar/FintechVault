@@ -4,6 +4,7 @@ import LocalAuthentication
 struct SettingsView: View {
     @Bindable var viewModel: SettingsViewModel
     @State private var shareItem: ShareItem?
+    @Environment(UserPreferences.self) private var preferences
 
     var body: some View {
         content
@@ -43,6 +44,11 @@ struct SettingsView: View {
                     Text(attestationLabel(attestation))
                         .foregroundStyle(.secondary)
                 }
+
+                Toggle(isOn: Binding(get: { preferences.hideAmounts }, set: { preferences.hideAmounts = $0 })) {
+                    Label("Hide amounts", systemImage: "eye.slash")
+                }
+                .accessibilityIdentifier("settings.hideAmounts")
             }
 
             Section {
@@ -209,5 +215,6 @@ private struct ShareSheet: UIViewControllerRepresentable {
             onLogout: {}
         ))
     }
+    .environment(UserPreferences())
 }
 #endif

@@ -113,12 +113,48 @@ enum PreviewFactory {
             request: transferRequest
         )
     }
+
+    static var homeSnapshot: HomeSnapshot {
+        HomeSnapshot(
+            greeting: "Good morning, Ajay",
+            avatarInitials: "RS",
+            unreadNotifications: 3,
+            netWorth: netWorth,
+            netWorthDelta: Money(amount: 420),
+            netWorthDeltaPercent: 1.8,
+            netWorthTrend: netWorthTrend,
+            accounts: Array(accounts.prefix(3)),
+            upcomingBills: [
+                SavedBill(id: UUID(), billerName: "BESCOM", nickname: "Electricity", dueDate: Date().addingTimeInterval(2 * 86400), amountDue: Money(amount: 1_240)),
+                SavedBill(id: UUID(), billerName: "Airtel", nickname: "Mobile", dueDate: Date().addingTimeInterval(5 * 86400), amountDue: Money(amount: 399))
+            ],
+            recentPayees: [
+                Beneficiary(id: UUID(), displayName: "Anita", vpa: "anita@upi"),
+                Beneficiary(id: UUID(), displayName: "Rahul", vpa: "rahul@upi"),
+                Beneficiary(id: UUID(), displayName: "Meera", vpa: "meera@upi"),
+                Beneficiary(id: UUID(), displayName: "Vikram", vpa: "vikram@upi"),
+                Beneficiary(id: UUID(), displayName: "Neha", vpa: "neha@upi")
+            ],
+            offers: [
+                Offer(id: UUID(), title: "Start a SIP", subtitle: "Automate investing in 2 mins", ctaTitle: "Explore", deepLink: .wealth)
+            ]
+        )
+    }
 }
 
 struct PreviewLoadDashboardUseCase: LoadDashboardUseCasing {
     var snapshot: DashboardSnapshot = PreviewFactory.dashboardSnapshot
     var error: VaultError?
     func execute() async throws -> DashboardSnapshot {
+        if let error { throw error }
+        return snapshot
+    }
+}
+
+struct PreviewLoadHomeSnapshotUseCase: LoadHomeSnapshotUseCasing {
+    var snapshot: HomeSnapshot = PreviewFactory.homeSnapshot
+    var error: VaultError?
+    func execute(now: Date) async throws -> HomeSnapshot {
         if let error { throw error }
         return snapshot
     }

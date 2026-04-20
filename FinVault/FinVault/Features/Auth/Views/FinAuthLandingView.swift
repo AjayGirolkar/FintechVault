@@ -1,0 +1,58 @@
+//
+//  FinAuthLandingView.swift
+//  ReferenceiOSProject
+//
+//  Created by Ajay Girolkar on 02/10/26.
+//
+
+import SwiftUI
+
+struct FinAuthLandingView: View {
+    @StateObject var viewModel: FinAuthLandingViewModel
+    let onLogin: () -> Void
+    let onSignup: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: FinSpacing.lg) {
+                VStack(spacing: FinSpacing.sm) {
+                    Image(systemName: "bolt.shield.fill")
+                        .font(.system(size: 42))
+                        .foregroundColor(FinColors.textPrimary)
+
+                    Text("FinTrack Pro")
+                        .font(FinTypography.title())
+
+                    Text("Secure, minimal and fast personal finance.")
+                        .font(FinTypography.body())
+                        .foregroundColor(FinColors.textSecondary)
+                }
+                .padding(.top, FinSpacing.xl)
+
+                FinPrimaryButton(title: "Login", action: onLogin)
+                FinSecondaryButton(title: "Sign up", action: onSignup)
+
+                Divider().padding(.vertical, FinSpacing.sm)
+
+                if let error = viewModel.errorMessage {
+                    Text(error)
+                        .font(FinTypography.caption())
+                        .foregroundColor(FinColors.textPrimary)
+                }
+
+                VStack(spacing: FinSpacing.sm) {
+                    FinSocialButton(title: "Continue with Google", systemImage: "g.circle") {
+                        Task { await viewModel.signInWithGoogle() }
+                    }
+                    FinSocialButton(title: "Continue with Apple", systemImage: "apple.logo") {
+                        Task { await viewModel.signInWithApple() }
+                    }
+                }
+
+                Spacer(minLength: FinSpacing.xl)
+            }
+            .padding(FinSpacing.lg)
+        }
+        .background(FinColors.background)
+    }
+}

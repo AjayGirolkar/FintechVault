@@ -1,6 +1,6 @@
 ---
-name: Profile Tab — Session 1 Progress
-description: Domain layer for Profile tab (50-tab-profile.md) — entities, protocols, use cases, mock repos, DI wiring — BUILD SUCCEEDED
+name: Profile Tab — Sessions 1 & 2 Progress
+description: Domain layer + full Presentation layer Part 1 for Profile tab — coordinator, viewModel, header card, root view, stubs — BUILD SUCCEEDED
 type: project
 ---
 
@@ -54,24 +54,63 @@ type: project
 
 **Build status: SUCCEEDED**
 
-## TODO for Session 2 — Presentation Layer Part 1
-1. Rewrite `ProfileTabCoordinator` — NavigationStack state, all route factory methods
-2. `ProfileRootView` — header card + section list (replaces current thin ProfileTabView)
-3. `ProfileViewModel` — loads ProfileSnapshot, handles logout, sheet state
-4. `ProfileHeaderCard` — avatar initials, name, UPI ID, KYC badge component
-5. Wire `ProfileTabView` to use new coordinator + view model
+---
+
+## What was done (Session 2 — Presentation Layer Part 1)
+
+### New: `Features/ProfileTab/ProfileViewModel.swift`
+- `@Observable @MainActor final class ProfileViewModel`
+- State: `.loading | .loaded(ProfileSnapshot) | .error(VaultError)`
+- `showLogoutConfirmation: Bool` — drives confirmationDialog in RootView
+- Init: `(useCase:, onNavigate:, onLogout:)` — navigation via injected closure
+- Methods: `onAppear()`, `navigate(to:)`, `confirmLogout()`, `cancelLogout()`, `logout()`
+
+### New: `Features/ProfileTab/ProfileHeaderCard.swift`
+- Avatar circle with initials (first + last letter, uppercased)
+- Full name + conditional `@displayName` if different
+- `Label(primaryUPIID, systemImage:)` + KYC badge (Capsule, color-coded)
+- KYC colors: full=green, minimum=amber, pending=orange, rejected=red
+- Preview uses `MockUserProfileRepository.seedProfile()`
+
+### New: `Features/ProfileTab/ProfileRootView.swift`
+- Follows `TransactionsRootView` pattern: `@State private var viewModel`, created in `init(coordinator:)` with `[weak coordinator]` capture
+- Sections: My Profile (3 rows), Payments (1), Settings (3), Support (2), Legal (3), Log Out button
+- Each row: icon + title + optional subtitle + chevron via `navRow(…)` helper
+- Header card embedded in list with zero insets, clear background
+- `confirmationDialog` bound to `viewModel.showLogoutConfirmation`
+
+### Rewritten: `Features/ProfileTab/ProfileTabCoordinator.swift`
+- `var path: [ProfileRoute]` + `var sheet: ProfileSheet?`
+- `let onLogout: () -> Void` — internal, accessible to RootView init
+- `let settingsViewModel: SettingsViewModel` — used by `.settingsSecurity` route
+- Methods: `push(_:)`, `popToRoot()`, `dismissSheet()`
+- `var appContainer: AppContainer { container }`
+
+### Rewritten: `Features/ProfileTab/ProfileTabView.swift`
+- `NavigationStack(path: $coordinator.path)` + `ProfileRootView(coordinator:)`
+- `navigationDestination(for: ProfileRoute.self)` — all 17 cases covered
+- `.settingsSecurity` → `SettingsView(viewModel: coordinator.settingsViewModel)`
+- All other routes → `ProfileSubScreenStub(title:)` stubs
+- `.sheet(item: $coordinator.sheet)` — revealPAN/revealAadhaar/confirmDeleteAccount → stubs; confirmLogout → EmptyView (handled in RootView)
+
+### New: `Features/ProfileTab/ProfileSubScreenStubs.swift`
+- `ProfileSubScreenStub` — `ContentUnavailableView` with hammer icon for all unimplemented routes
+
+**Build status: SUCCEEDED**
+
+---
 
 ## TODO for Session 3 — Presentation Part 2
-- PersonalDetailsView + PersonalDetailsViewModel (with reveal + edit)
+- PersonalDetailsView + PersonalDetailsViewModel (reveal PAN/Aadhaar + edit flow)
 - AddressesListView + AddressEditorView + ViewModels
 - BeneficiariesListView + BeneficiaryEditorView + ViewModels
 
 ## TODO for Session 4 — Presentation Part 3
 - SettingsHubView
-- SettingsAppView (theme, lock timer, notif toggles)
+- SettingsAppView (theme picker, lock timer, notification toggles)
 - SettingsSecurityView (re-hosts existing SettingsView content)
-- SettingsPaymentsView
-- SettingsPrivacyView (delete account two-step)
+- SettingsPaymentsView (UPI ID, per-txn limit, daily limit, OTP threshold)
+- SettingsPrivacyView (export data + delete account two-step)
 
 ## TODO for Session 5 — Presentation Part 4
 - FullAuditLogView (paginated, filter by outcome)

@@ -16,10 +16,10 @@ struct MockOperatorsRepository: OperatorsRepositorying {
         Self.plans.filter { $0.operatorID == operatorID }
     }
 
-    static let jioID    = UUID(uuidString: "op000001-0000-0000-0000-000000000001")!
-    static let airtelID = UUID(uuidString: "op000001-0000-0000-0000-000000000002")!
-    static let viID     = UUID(uuidString: "op000001-0000-0000-0000-000000000003")!
-    static let bsnlID   = UUID(uuidString: "op000001-0000-0000-0000-000000000004")!
+    static let jioID    = UUID(uuidString: "op000001-0000-0000-0000-000000000001") ?? UUID()
+    static let airtelID = UUID(uuidString: "op000001-0000-0000-0000-000000000002") ?? UUID()
+    static let viID     = UUID(uuidString: "op000001-0000-0000-0000-000000000003") ?? UUID()
+    static let bsnlID   = UUID(uuidString: "op000001-0000-0000-0000-000000000004") ?? UUID()
 
     static let operators: [MobileOperator] = [
         MobileOperator(id: jioID,    name: "Jio",    icon: "j.circle.fill", prefixes: ["7000","7001","8000","9000","6000","7700","8900"]),

@@ -52,6 +52,9 @@ final class AppContainer {
     lazy var portfolioRepository: any PortfolioRepositorying = MockPortfolioRepository()
     lazy var holdingsRepository: any HoldingsRepositorying = MockHoldingsRepository(sips: MockSIPsRepository.seed())
 
+    lazy var userProfileRepository: any UserProfileRepositorying = MockUserProfileRepository()
+    lazy var addressesRepository: any AddressesRepositorying = MockAddressesRepository()
+
     lazy var paymentsRepository: any PaymentsRepositorying = MockPaymentsRepository()
     lazy var operatorsRepository: any OperatorsRepositorying = MockOperatorsRepository()
     lazy var trainsRepository: any TrainsRepositorying = MockTrainsRepository()
@@ -251,5 +254,67 @@ final class AppContainer {
 
     func makeLoadTransactionHistoryUseCase() -> any LoadTransactionHistoryUseCasing {
         LoadTransactionHistoryUseCase(paymentsRepository: paymentsRepository)
+    }
+
+    func makeLoadProfileUseCase() -> any LoadProfileUseCasing {
+        LoadProfileUseCase(
+            profileRepository: userProfileRepository,
+            addressesRepository: addressesRepository,
+            beneficiariesRepository: beneficiariesRepository
+        )
+    }
+
+    func makeUpdateProfileUseCase() -> any UpdateProfileUseCasing {
+        UpdateProfileUseCase(
+            profileRepository: userProfileRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeUpsertAddressUseCase() -> any UpsertAddressUseCasing {
+        UpsertAddressUseCase(
+            addressesRepository: addressesRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeManageBeneficiariesUseCase() -> any ManageBeneficiariesUseCasing {
+        ManageBeneficiariesUseCase(
+            beneficiariesRepository: beneficiariesRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeRevealSensitiveFieldUseCase() -> any RevealSensitiveFieldUseCasing {
+        RevealSensitiveFieldUseCase(
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeExportDataUseCase() -> any ExportDataUseCasing {
+        ExportDataUseCase(
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeDeleteAccountUseCase() -> any DeleteAccountUseCasing {
+        DeleteAccountUseCase(
+            profileRepository: userProfileRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeUpdatePaymentPreferencesUseCase() -> any UpdatePaymentPreferencesUseCasing {
+        UpdatePaymentPreferencesUseCase(
+            profileRepository: userProfileRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
     }
 }

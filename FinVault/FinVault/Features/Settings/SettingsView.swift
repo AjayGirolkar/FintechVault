@@ -202,6 +202,13 @@ private struct AuditRow: View {
         case .rechargePurchase:            return "Recharge"
         case .travelBooking:               return "Travel booking"
         case .beneficiaryAdd:              return "Beneficiary added"
+        case .beneficiaryRemoved:          return "Beneficiary removed"
+        case .aadhaarRevealed:             return "Aadhaar revealed"
+        case .profileEdited:               return "Profile updated"
+        case .addressEdited:               return "Address updated"
+        case .paymentLimitsChanged:        return "Payment limits changed"
+        case .dataExportRequested:         return "Data export requested"
+        case .accountDeletionRequested:    return "Account deletion requested"
         }
     }
 }

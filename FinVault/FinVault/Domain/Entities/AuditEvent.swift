@@ -28,6 +28,13 @@ struct AuditEvent: Identifiable, Hashable, Sendable {
         case rechargePurchase
         case travelBooking
         case beneficiaryAdd
+        case beneficiaryRemoved
+        case aadhaarRevealed
+        case profileEdited
+        case addressEdited
+        case paymentLimitsChanged
+        case dataExportRequested
+        case accountDeletionRequested
     }
 
     enum Outcome: String, Codable, Sendable {

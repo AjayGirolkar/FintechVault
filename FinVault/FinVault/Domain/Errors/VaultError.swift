@@ -8,6 +8,8 @@ enum VaultError: LocalizedError, Equatable {
     case network(NetworkFailure)
     case validation(ValidationFailure)
     case transfer(TransferFailure)
+    case wealth(WealthFailure)
+    case accounts(AccountsFailure)
 
     var errorDescription: String? {
         switch self {
@@ -18,6 +20,8 @@ enum VaultError: LocalizedError, Equatable {
         case .network(let failure):     return failure.userMessage
         case .validation(let failure):  return failure.userMessage
         case .transfer(let failure):    return failure.userMessage
+        case .wealth(let failure):      return failure.userMessage
+        case .accounts(let failure):    return failure.userMessage
         }
     }
 
@@ -30,6 +34,8 @@ enum VaultError: LocalizedError, Equatable {
         case .network(let failure):     return failure.technicalReason
         case .validation(let failure):  return failure.technicalReason
         case .transfer(let failure):    return failure.technicalReason
+        case .wealth(let failure):      return failure.technicalReason
+        case .accounts(let failure):    return failure.technicalReason
         }
     }
 }
@@ -207,6 +213,62 @@ enum ValidationFailure: Equatable {
         case .otpExpired:               return "issuedAt + ttl < now"
         case .otpMismatch:              return "entered != expected"
         case .unknown:                  return "Unmapped failure"
+        }
+    }
+}
+
+enum WealthFailure: Equatable {
+    case portfolioLoadFailed
+    case holdingNotFound
+    case sipActionFailed
+    case goalSaveFailed
+    case linkingCancelled
+
+    var userMessage: String {
+        switch self {
+        case .portfolioLoadFailed: return "Could not load your portfolio. Try again."
+        case .holdingNotFound:     return "Holding not found."
+        case .sipActionFailed:     return "SIP action could not be completed."
+        case .goalSaveFailed:      return "Could not save your goal."
+        case .linkingCancelled:    return "Account linking cancelled."
+        }
+    }
+
+    var technicalReason: String {
+        switch self {
+        case .portfolioLoadFailed: return "PortfolioRepository.fetchSnapshot threw"
+        case .holdingNotFound:     return "HoldingsRepository.fetchDetail returned nil"
+        case .sipActionFailed:     return "SIPsRepository.updateStatus threw"
+        case .goalSaveFailed:      return "GoalsRepository.upsert threw"
+        case .linkingCancelled:    return "User cancelled biometric during link flow"
+        }
+    }
+}
+
+enum AccountsFailure: Equatable {
+    case cardNotFound
+    case mandateNotFound
+    case panRevealFailed
+    case mandateCreateFailed
+    case mandateRevokeFailed
+
+    var userMessage: String {
+        switch self {
+        case .cardNotFound:          return "Card not found."
+        case .mandateNotFound:       return "Mandate not found."
+        case .panRevealFailed:       return "Could not reveal card number. Try again."
+        case .mandateCreateFailed:   return "Could not create autopay mandate."
+        case .mandateRevokeFailed:   return "Could not revoke autopay mandate."
+        }
+    }
+
+    var technicalReason: String {
+        switch self {
+        case .cardNotFound:          return "CardsRepository.fetchDetail returned nil"
+        case .mandateNotFound:       return "MandatesRepository.fetchDetail returned nil"
+        case .panRevealFailed:       return "CardsRepository.fetchPAN threw"
+        case .mandateCreateFailed:   return "MandatesRepository.create threw"
+        case .mandateRevokeFailed:   return "MandatesRepository.revoke threw"
         }
     }
 }

@@ -187,6 +187,14 @@ private struct AuditRow: View {
         case .transferSucceeded:           return "Transfer succeeded"
         case .transferFailed:              return "Transfer failed"
         case .logout:                       return "Logout"
+        case .wealthAccountLinked:         return "Wealth account linked"
+        case .sipPaused:                   return "SIP paused"
+        case .sipResumed:                  return "SIP resumed"
+        case .sipCancelled:                return "SIP cancelled"
+        case .goalDeleted:                 return "Goal deleted"
+        case .cardPANRevealed:             return "Card PAN revealed"
+        case .autopayCreated:              return "Autopay created"
+        case .autopayRevoked:              return "Autopay revoked"
         }
     }
 }

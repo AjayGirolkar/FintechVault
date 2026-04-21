@@ -13,6 +13,14 @@ struct AuditEvent: Identifiable, Hashable, Sendable {
         case transferSucceeded
         case transferFailed
         case logout
+        case wealthAccountLinked
+        case sipPaused
+        case sipResumed
+        case sipCancelled
+        case goalDeleted
+        case cardPANRevealed
+        case autopayCreated
+        case autopayRevoked
     }
 
     enum Outcome: String, Codable, Sendable {

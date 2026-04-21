@@ -43,6 +43,15 @@ final class AppContainer {
     lazy var notificationsStore: NotificationsStore = NotificationsStore(seed: MockNotificationsRepository.seed())
     lazy var notificationsRepository: any NotificationsRepositorying = MockNotificationsRepository(store: notificationsStore)
 
+    lazy var cardsRepository: any CardsRepositorying = MockCardsRepository()
+    lazy var statementsRepository: any StatementsRepositorying = MockStatementsRepository()
+    lazy var mandatesRepository: any MandatesRepositorying = MockMandatesRepository()
+
+    lazy var sipsRepository: any SIPsRepositorying = MockSIPsRepository()
+    lazy var goalsRepository: any GoalsRepositorying = MockGoalsRepository()
+    lazy var portfolioRepository: any PortfolioRepositorying = MockPortfolioRepository()
+    lazy var holdingsRepository: any HoldingsRepositorying = MockHoldingsRepository(sips: MockSIPsRepository.seed())
+
     func makeUnlockUseCase() -> any UnlockUseCasing {
         UnlockUseCase(biometricAuthenticator: biometricAuthenticator, auditLog: auditLogRepository)
     }
@@ -83,4 +92,81 @@ final class AppContainer {
     }
 
     func makeOTPUseCase() -> any OTPUseCasing { OTPUseCase() }
+
+    func makeLoadAccountsOverviewUseCase() -> any LoadAccountsOverviewUseCasing {
+        LoadAccountsOverviewUseCase(
+            accountsRepository: accountsRepository,
+            cardsRepository: cardsRepository,
+            billersRepository: billersRepository,
+            mandatesRepository: mandatesRepository
+        )
+    }
+
+    func makeLoadCardDetailUseCase() -> any LoadCardDetailUseCasing {
+        LoadCardDetailUseCase(cardsRepository: cardsRepository)
+    }
+
+    func makeRevealCardPANUseCase() -> any RevealCardPANUseCasing {
+        RevealCardPANUseCase(
+            cardsRepository: cardsRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeCreateAutopayMandateUseCase() -> any CreateAutopayMandateUseCasing {
+        CreateAutopayMandateUseCase(
+            mandatesRepository: mandatesRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeRevokeAutopayMandateUseCase() -> any RevokeAutopayMandateUseCasing {
+        RevokeAutopayMandateUseCase(
+            mandatesRepository: mandatesRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeLoadStatementsUseCase() -> any LoadStatementsUseCasing {
+        LoadStatementsUseCase(repository: statementsRepository)
+    }
+
+    func makeLoadPortfolioUseCase() -> any LoadPortfolioUseCasing {
+        LoadPortfolioUseCase(repository: portfolioRepository)
+    }
+
+    func makeLoadHoldingsForClassUseCase() -> any LoadHoldingsForClassUseCasing {
+        LoadHoldingsForClassUseCase(repository: holdingsRepository)
+    }
+
+    func makeLoadHoldingDetailUseCase() -> any LoadHoldingDetailUseCasing {
+        LoadHoldingDetailUseCase(repository: holdingsRepository)
+    }
+
+    func makePauseSIPUseCase() -> any PauseSIPUseCasing {
+        PauseSIPUseCase(sipsRepository: sipsRepository, biometricAuthenticator: biometricAuthenticator, auditLog: auditLogRepository)
+    }
+
+    func makeResumeSIPUseCase() -> any ResumeSIPUseCasing {
+        ResumeSIPUseCase(sipsRepository: sipsRepository, biometricAuthenticator: biometricAuthenticator, auditLog: auditLogRepository)
+    }
+
+    func makeCancelSIPUseCase() -> any CancelSIPUseCasing {
+        CancelSIPUseCase(sipsRepository: sipsRepository, biometricAuthenticator: biometricAuthenticator, auditLog: auditLogRepository)
+    }
+
+    func makeLoadGoalsUseCase() -> any LoadGoalsUseCasing {
+        LoadGoalsUseCase(repository: goalsRepository)
+    }
+
+    func makeUpsertGoalUseCase() -> any UpsertGoalUseCasing {
+        UpsertGoalUseCase(repository: goalsRepository)
+    }
+
+    func makeDeleteGoalUseCase() -> any DeleteGoalUseCasing {
+        DeleteGoalUseCase(repository: goalsRepository, biometricAuthenticator: biometricAuthenticator, auditLog: auditLogRepository)
+    }
 }

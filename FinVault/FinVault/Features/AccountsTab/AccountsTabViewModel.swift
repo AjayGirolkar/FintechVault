@@ -6,21 +6,22 @@ import Foundation
 final class AccountsTabViewModel {
     enum State: Equatable {
         case loading
-        case loaded([Account])
+        case loaded(AccountsOverview)
         case error(VaultError)
     }
 
     private(set) var state: State = .loading
 
-    private let loadDashboard: any LoadDashboardUseCasing
     var onSelectAccount: ((UUID) -> Void)?
+    var onSelectCard: ((UUID) -> Void)?
+    var onOpenBillsManagement: (() -> Void)?
+    var onOpenMandatesList: (() -> Void)?
+    var onOpenStatements: (() -> Void)?
 
-    init(
-        loadDashboard: any LoadDashboardUseCasing,
-        onSelectAccount: ((UUID) -> Void)? = nil
-    ) {
-        self.loadDashboard = loadDashboard
-        self.onSelectAccount = onSelectAccount
+    private let useCase: any LoadAccountsOverviewUseCasing
+
+    init(useCase: any LoadAccountsOverviewUseCasing) {
+        self.useCase = useCase
     }
 
     func onAppear() async {
@@ -31,8 +32,8 @@ final class AccountsTabViewModel {
     func reload() async {
         state = .loading
         do {
-            let snapshot = try await loadDashboard.execute()
-            state = .loaded(snapshot.accounts)
+            let overview = try await useCase.execute()
+            state = .loaded(overview)
         } catch let error as VaultError {
             state = .error(error)
         } catch {
@@ -41,4 +42,8 @@ final class AccountsTabViewModel {
     }
 
     func selectAccount(_ id: UUID) { onSelectAccount?(id) }
+    func selectCard(_ id: UUID) { onSelectCard?(id) }
+    func openBillsManagement() { onOpenBillsManagement?() }
+    func openMandatesList() { onOpenMandatesList?() }
+    func openStatements() { onOpenStatements?() }
 }

@@ -7,6 +7,7 @@ final class RootTabCoordinator {
     var selectedTab: TabID = .home
 
     var homeCoordinator: HomeCoordinator
+    var wealthCoordinator: WealthCoordinator
     var transactionsCoordinator: TransactionsTabCoordinator
     var accountsCoordinator: AccountsTabCoordinator
     var profileCoordinator: ProfileTabCoordinator
@@ -21,6 +22,7 @@ final class RootTabCoordinator {
         self.profileCoordinator = ProfileTabCoordinator(container: container, onLogout: onLogout)
 
         self.homeCoordinator = HomeCoordinator(container: container, preferences: preferences)
+        self.wealthCoordinator = WealthCoordinator(container: container, preferences: preferences)
 
         self.homeCoordinator.configureRouting(
             onOpenWealth: { [weak self] in self?.openWealth() },
@@ -31,6 +33,10 @@ final class RootTabCoordinator {
             onOpenDeepLink: { [weak self] deepLink in self?.openNotificationDeepLink(deepLink) },
             onOpenOffer: { [weak self] deepLink in self?.openOfferDeepLink(deepLink) }
         )
+
+        self.accountsCoordinator.onPayCardBill = { [weak self] _ in
+            self?.selectedTab = .transactions
+        }
 
         self.transactionsCoordinator.onTransferFinished = { [weak self] in
             Task { @MainActor in

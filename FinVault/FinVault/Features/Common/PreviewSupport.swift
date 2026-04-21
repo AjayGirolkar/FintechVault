@@ -203,4 +203,62 @@ struct PreviewOTPUseCase: OTPUseCasing {
         guard entered == challenge.code else { throw VaultError.validation(.otpMismatch) }
     }
 }
+
+// MARK: – Accounts tab previews
+
+struct PreviewLoadAccountsOverviewUseCase: LoadAccountsOverviewUseCasing {
+    var error: VaultError?
+    func execute() async throws -> AccountsOverview {
+        if let error { throw error }
+        let bills = try! await MockBillersRepository().savedBills()
+        return AccountsOverview(
+            accounts: PreviewFactory.accounts,
+            creditCards: MockCardsRepository.seed(),
+            savedBills: bills,
+            mandatesCount: 2
+        )
+    }
+}
+
+struct PreviewLoadCardDetailUseCase: LoadCardDetailUseCasing {
+    var error: VaultError?
+    func execute(cardID: UUID) async throws -> CardDetail {
+        if let error { throw error }
+        let repo = MockCardsRepository()
+        guard let card = try await repo.fetchDetail(id: cardID) else {
+            throw VaultError.accounts(.cardNotFound)
+        }
+        let txns = try await repo.recentTransactions(cardID: cardID, limit: 10)
+        return CardDetail(card: card, recentTransactions: txns)
+    }
+}
+
+struct PreviewRevealCardPANUseCase: RevealCardPANUseCasing {
+    func execute(cardID: UUID) async throws -> String {
+        try? await Task.sleep(for: .seconds(1))
+        return "4321 5135 5865 4821"
+    }
+}
+
+struct PreviewCreateAutopayMandateUseCase: CreateAutopayMandateUseCasing {
+    func execute(_ request: NewMandateRequest) async throws -> AutopayMandate {
+        AutopayMandate(
+            id: UUID(), billID: request.billID,
+            billerName: request.billerName, billerIcon: request.billerIcon,
+            maxAmount: request.maxAmount, frequency: request.frequency,
+            startDate: request.startDate, endDate: request.endDate,
+            status: .active, createdAt: Date()
+        )
+    }
+}
+
+struct PreviewRevokeAutopayMandateUseCase: RevokeAutopayMandateUseCasing {
+    func execute(mandateID: UUID) async throws {}
+}
+
+struct PreviewLoadStatementsUseCase: LoadStatementsUseCasing {
+    func execute(ownerID: UUID) async throws -> [Statement] {
+        MockStatementsRepository.seed(for: ownerID, ownerName: "HDFC Millennia")
+    }
+}
 #endif

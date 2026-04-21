@@ -11,9 +11,11 @@ struct RootTabView: View {
             .tabItem { Label("Home", systemImage: "house") }
             .tag(TabID.home)
 
-            WealthTabView()
-                .tabItem { Label("Wealth", systemImage: "chart.pie") }
-                .tag(TabID.wealth)
+            NavigationStack(path: $coordinator.wealthCoordinator.path) {
+                coordinator.wealthCoordinator.rootView()
+            }
+            .tabItem { Label("Wealth", systemImage: "chart.pie") }
+            .tag(TabID.wealth)
 
             TransactionsTabView(coordinator: coordinator.transactionsCoordinator)
                 .tabItem { Label("Transactions", systemImage: "arrow.left.arrow.right") }

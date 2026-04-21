@@ -9,7 +9,7 @@ last-updated: 2026-04-20
 
 ## 1. Purpose & user story
 
-> *As Rohan, this is where I actually pay things. Scan, UPI, bill, recharge, book a train, or transfer to a bank — and review everything I've paid. As a reviewer, this is where FinVault's flagship transfer flow lives alongside the breadth of a super-app.*
+> *As Ajay, this is where I actually pay things. Scan, UPI, bill, recharge, book a train, or transfer to a bank — and review everything I've paid. As a reviewer, this is where FinVault's flagship transfer flow lives alongside the breadth of a super-app.*
 
 The Transactions tab absorbs the existing FinVault flagship account-to-account transfer flow and adds five other categories: QR/UPI payments, collect requests, bill payments, mobile recharge, and travel (train + flight). It is also the home of unified transaction history.
 

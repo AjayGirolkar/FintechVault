@@ -195,6 +195,13 @@ private struct AuditRow: View {
         case .cardPANRevealed:             return "Card PAN revealed"
         case .autopayCreated:              return "Autopay created"
         case .autopayRevoked:              return "Autopay revoked"
+        case .qrScanned:                   return "QR scanned"
+        case .upiPayment:                  return "UPI payment"
+        case .collectRequest:              return "Collect request"
+        case .billPayment:                 return "Bill payment"
+        case .rechargePurchase:            return "Recharge"
+        case .travelBooking:               return "Travel booking"
+        case .beneficiaryAdd:              return "Beneficiary added"
         }
     }
 }

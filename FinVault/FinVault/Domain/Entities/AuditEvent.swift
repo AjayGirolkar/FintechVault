@@ -21,6 +21,13 @@ struct AuditEvent: Identifiable, Hashable, Sendable {
         case cardPANRevealed
         case autopayCreated
         case autopayRevoked
+        case qrScanned
+        case upiPayment
+        case collectRequest
+        case billPayment
+        case rechargePurchase
+        case travelBooking
+        case beneficiaryAdd
     }
 
     enum Outcome: String, Codable, Sendable {

@@ -52,6 +52,12 @@ final class AppContainer {
     lazy var portfolioRepository: any PortfolioRepositorying = MockPortfolioRepository()
     lazy var holdingsRepository: any HoldingsRepositorying = MockHoldingsRepository(sips: MockSIPsRepository.seed())
 
+    lazy var paymentsRepository: any PaymentsRepositorying = MockPaymentsRepository()
+    lazy var operatorsRepository: any OperatorsRepositorying = MockOperatorsRepository()
+    lazy var trainsRepository: any TrainsRepositorying = MockTrainsRepository()
+    lazy var flightsRepository: any FlightsRepositorying = MockFlightsRepository()
+    lazy var bookingsRepository: any BookingsRepositorying = MockBookingsRepository()
+
     func makeUnlockUseCase() -> any UnlockUseCasing {
         UnlockUseCase(biometricAuthenticator: biometricAuthenticator, auditLog: auditLogRepository)
     }
@@ -168,5 +174,82 @@ final class AppContainer {
 
     func makeDeleteGoalUseCase() -> any DeleteGoalUseCasing {
         DeleteGoalUseCase(repository: goalsRepository, biometricAuthenticator: biometricAuthenticator, auditLog: auditLogRepository)
+    }
+
+    func makeScanQRUseCase() -> any ScanQRUseCasing {
+        ScanQRUseCase()
+    }
+
+    func makePayViaUPIUseCase() -> any PayViaUPIUseCasing {
+        PayViaUPIUseCase(
+            paymentsRepository: paymentsRepository,
+            accountsRepository: accountsRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            appAttestService: appAttestService,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeRequestMoneyUseCase() -> any RequestMoneyUseCasing {
+        RequestMoneyUseCase(
+            paymentsRepository: paymentsRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeFetchBillUseCase() -> any FetchBillUseCasing {
+        FetchBillUseCase(billersRepository: billersRepository)
+    }
+
+    func makePayBillUseCase() -> any PayBillUseCasing {
+        PayBillUseCase(
+            paymentsRepository: paymentsRepository,
+            accountsRepository: accountsRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            appAttestService: appAttestService,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeRechargeUseCase() -> any RechargeUseCasing {
+        RechargeUseCase(
+            paymentsRepository: paymentsRepository,
+            accountsRepository: accountsRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeSearchTrainsUseCase() -> any SearchTrainsUseCasing {
+        SearchTrainsUseCase(trainsRepository: trainsRepository)
+    }
+
+    func makeBookTrainUseCase() -> any BookTrainUseCasing {
+        BookTrainUseCase(
+            bookingsRepository: bookingsRepository,
+            accountsRepository: accountsRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            appAttestService: appAttestService,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeSearchFlightsUseCase() -> any SearchFlightsUseCasing {
+        SearchFlightsUseCase(flightsRepository: flightsRepository)
+    }
+
+    func makeBookFlightUseCase() -> any BookFlightUseCasing {
+        BookFlightUseCase(
+            bookingsRepository: bookingsRepository,
+            accountsRepository: accountsRepository,
+            biometricAuthenticator: biometricAuthenticator,
+            appAttestService: appAttestService,
+            auditLog: auditLogRepository
+        )
+    }
+
+    func makeLoadTransactionHistoryUseCase() -> any LoadTransactionHistoryUseCasing {
+        LoadTransactionHistoryUseCase(paymentsRepository: paymentsRepository)
     }
 }

@@ -9,6 +9,7 @@ import SwiftUI
 
 // MARK: - Payment Method Types
 
+
 enum PaymentMethodType: String, CaseIterable, Identifiable {
     case card = "Card"
     case upi = "UPI"

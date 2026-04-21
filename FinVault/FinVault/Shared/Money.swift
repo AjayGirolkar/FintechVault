@@ -19,6 +19,10 @@ struct Money: Hashable, Codable, Sendable {
     var isNegative: Bool { amount < 0 }
 }
 
+extension Money: Comparable {
+    static func < (lhs: Money, rhs: Money) -> Bool { lhs.amount < rhs.amount }
+}
+
 extension Money {
     static func + (lhs: Money, rhs: Money) -> Money {
         precondition(lhs.currencyCode == rhs.currencyCode, "Cannot add mixed currencies")

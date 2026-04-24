@@ -195,6 +195,11 @@
 			);
 			mainGroup = AB6429532F94DBD900E7D751;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AB64401C2F9BCC3500E7D751 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				AB64401D2F9BCC5000E7D751 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				AB64401E2F9BCC5E00E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AB64295D2F94DBD900E7D751 /* Products */;
 			projectDirPath = "";
@@ -646,6 +651,33 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AB64401C2F9BCC3500E7D751 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.12.1;
+			};
+		};
+		AB64401D2F9BCC5000E7D751 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.1.0;
+			};
+		};
+		AB64401E2F9BCC5E00E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/razorpay/razorpay-pod";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.5.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
 	};
 	rootObject = AB6429542F94DBD900E7D751 /* Project object */;
 }

@@ -8,16 +8,16 @@ final class MockUserProfileRepository: UserProfileRepositorying {
     static func seedProfile() -> UserProfile {
         UserProfile(
             id: UUID(uuidString: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa") ?? UUID(),
-            fullName: "Rohan Sharma",
-            displayName: "Rohan",
+            fullName: "Ajay Girolkar",
+            displayName: "Ajay",
             dateOfBirth: {
                 var comps = DateComponents()
                 comps.year = 1997; comps.month = 8; comps.day = 14
                 return Calendar.current.date(from: comps) ?? Date()
             }(),
-            email: "rohan@example.com",
+            email: "ajay@example.com",
             phone: "+91 98765 43210",
-            primaryUPIID: "rohan@okhdfcbank",
+            primaryUPIID: "ajay@okhdfcbank",
             pan: MaskedIdentifier(masked: "•••••1234F", plaintext: "ABCDE1234F"),
             aadhaar: MaskedIdentifier(masked: "•••• •••• 5678", plaintext: "1234 5678 9012"),
             kycStatus: .full
@@ -26,7 +26,7 @@ final class MockUserProfileRepository: UserProfileRepositorying {
 
     static func seedPaymentPreferences() -> PaymentPreferences {
         PaymentPreferences(
-            defaultUPIID: "rohan@okhdfcbank",
+            defaultUPIID: "ajay@okhdfcbank",
             perTransactionLimit: Money(amount: 100_000),
             dailyLimit: Money(amount: 200_000),
             largeAmountOTPThreshold: Money(amount: 10_000)

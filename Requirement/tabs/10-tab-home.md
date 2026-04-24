@@ -9,7 +9,7 @@ last-updated: 2026-04-20
 
 ## 1. Purpose & user story
 
-> *As Rohan (daily-driver), I open the app and within two taps I can scan a QR, pay a contact, or see my net worth at a glance. As Priya (wealth-tracker), the Home tab tells me my net worth is up/down today and my upcoming bills won't surprise me.*
+> *As Ajay (daily-driver), I open the app and within two taps I can scan a QR, pay a contact, or see my net worth at a glance. As Priya (wealth-tracker), the Home tab tells me my net worth is up/down today and my upcoming bills won't surprise me.*
 
 Home is the **"so, what's going on with my money today"** tab. It's a dashboard, not a destination — every widget funnels the user into a deeper tab (Wealth, Transactions, Accounts). It is not a feed and does not try to be.
 

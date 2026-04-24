@@ -1,6 +1,6 @@
 ---
-name: Profile Tab — Sessions 1 & 2 Progress
-description: Domain layer + full Presentation layer Part 1 for Profile tab — coordinator, viewModel, header card, root view, stubs — BUILD SUCCEEDED
+name: Profile Tab — Sessions 1–3a Progress
+description: Domain layer + Presentation layer through Session 3a — PersonalDetails + Addresses wired; Beneficiaries next
 type: project
 ---
 
@@ -100,19 +100,74 @@ type: project
 
 ---
 
-## TODO for Session 3 — Presentation Part 2
-- PersonalDetailsView + PersonalDetailsViewModel (reveal PAN/Aadhaar + edit flow)
-- AddressesListView + AddressEditorView + ViewModels
-- BeneficiariesListView + BeneficiaryEditorView + ViewModels
+## What was done (Session 3a — Presentation Part 2a: PersonalDetails + Addresses)
 
-## TODO for Session 4 — Presentation Part 3
-- SettingsHubView
+### New: `Features/ProfileTab/PersonalDetailsViewModel.swift`
+- State: loading/loaded(UserProfile)/error
+- Edit mode: `isEditing` bool + draft fields (fullName, displayName, email, phone)
+- Reveal: `panReveal`/`aadhaarReveal` as `RevealState` (.masked/.revealed(String))
+- 15-second auto-mask via `Task.sleep` in `scheduleMask(for:)`
+- Uses: LoadProfileUseCasing, UpdateProfileUseCasing, RevealSensitiveFieldUseCasing
+
+### New: `Features/ProfileTab/PersonalDetailsView.swift`
+- `Form` with sections: Name, Contact, UPI, Identity
+- Edit mode: toolbar Edit/Save/Cancel, inline `TextField` replacements
+- `revealRow` helper: masked value + "Reveal" button → switches to plaintext on success
+- Alert binding for `errorAlert`; toolbar spinner when `isWorking`
+- Accessibility label on revealed fields
+
+### New: `Features/ProfileTab/AddressesListViewModel.swift`
+- State: loading/empty/loaded([Address])/error
+- Uses LoadProfileUseCase for reads, UpsertAddressUseCase for delete/setPrimary
+- `addNew()` / `edit(_:)` navigate via injected `onNavigate` closure
+
+### New: `Features/ProfileTab/AddressesListView.swift`
+- `List` with `AddressRow` (star icon for primary, label, formatted address)
+- Swipe-to-delete (trailing), swipe-to-set-primary (leading, orange star)
+- `+` toolbar button for add new
+- Empty state: `ContentUnavailableView`
+
+### New: `Features/ProfileTab/AddressEditorViewModel.swift`
+- `addressID: UUID?` — nil = new, non-nil = edit (loads existing on appear)
+- Form fields: label, line1, line2, city, stateField, pincode
+- `canSave` computed: all required fields non-empty
+- `didSave: Bool` drives auto-dismiss in view
+
+### New: `Features/ProfileTab/AddressEditorView.swift`
+- `Form` with Label + Address sections
+- Toolbar Save button (disabled when !canSave or isSaving)
+- `.onChange(of: viewModel.didSave)` → dismiss on success
+
+### Updated: `Features/ProfileTab/ProfileTabView.swift`
+- `.personalDetails` → `PersonalDetailsView`
+- `.addressesList` → `AddressesListView`
+- `.addressEditor(let id)` → `AddressEditorView`
+- All other routes still stub
+
+### Updated: `Domain/Errors/VaultError.swift`
+- Added `ValidationFailure.missingField` case
+
+**Build status: TO BE VERIFIED**
+
+---
+
+## TODO for Session 3b — Beneficiaries
+
+- `BeneficiariesListViewModel.swift` — load, delete, setFavourite, addNew, edit
+- `BeneficiariesListView.swift` — list (favourites section first), swipe-delete, star toggle, + button
+- `BeneficiaryEditorViewModel.swift` — new/edit: displayName, vpa, bankName, ifsc
+- `BeneficiaryEditorView.swift` — Form with fields, biometric on save
+- Wire `.beneficiariesList` and `.beneficiaryEditor` in ProfileTabView
+
+## TODO for Session 4 — Settings Hub + App/Payments/Privacy screens
+
+- SettingsHubView (hub rows)
 - SettingsAppView (theme picker, lock timer, notification toggles)
-- SettingsSecurityView (re-hosts existing SettingsView content)
-- SettingsPaymentsView (UPI ID, per-txn limit, daily limit, OTP threshold)
-- SettingsPrivacyView (export data + delete account two-step)
+- SettingsPaymentsView (default UPI, limits)
+- SettingsPrivacyView (hide-amounts, export, delete account two-step)
 
-## TODO for Session 5 — Presentation Part 4
+## TODO for Session 5 — Audit Log + Support + Legal
+
 - FullAuditLogView (paginated, filter by outcome)
 - SupportHubView + SupportTicketView
-- LegalHubView + bundled markdown screens (Terms, Privacy, Licences)
+- LegalHubView + bundled markdown screens

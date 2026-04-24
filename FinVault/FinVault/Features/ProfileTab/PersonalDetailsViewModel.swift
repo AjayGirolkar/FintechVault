@@ -22,6 +22,7 @@ final class PersonalDetailsViewModel {
     private(set) var panReveal: RevealState = .masked
     private(set) var aadhaarReveal: RevealState = .masked
     var errorAlert: VaultError?
+    var onReveal: ((SensitiveField) -> Void)?
 
     var draftFullName: String = ""
     var draftDisplayName: String = ""
@@ -36,11 +37,13 @@ final class PersonalDetailsViewModel {
     init(
         loadUseCase: any LoadProfileUseCasing,
         updateUseCase: any UpdateProfileUseCasing,
-        revealUseCase: any RevealSensitiveFieldUseCasing
+        revealUseCase: any RevealSensitiveFieldUseCasing,
+        onReveal: ((SensitiveField) -> Void)? = nil
     ) {
         self.loadUseCase = loadUseCase
         self.updateUseCase = updateUseCase
         self.revealUseCase = revealUseCase
+        self.onReveal = onReveal
     }
 
     func onAppear() async {

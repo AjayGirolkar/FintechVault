@@ -102,14 +102,20 @@ struct PersonalDetailsView: View {
                     maskedValue: profile.pan.masked,
                     revealState: viewModel.panReveal,
                     isWorking: viewModel.isWorking,
-                    onReveal: { Task { await viewModel.reveal(field: .pan) } }
+                    onReveal: {
+                        if let handler = viewModel.onReveal { handler(.pan) }
+                        else { Task { await viewModel.reveal(field: .pan) } }
+                    }
                 )
                 revealRow(
                     label: "Aadhaar",
                     maskedValue: profile.aadhaar.masked,
                     revealState: viewModel.aadhaarReveal,
                     isWorking: viewModel.isWorking,
-                    onReveal: { Task { await viewModel.reveal(field: .aadhaar) } }
+                    onReveal: {
+                        if let handler = viewModel.onReveal { handler(.aadhaar) }
+                        else { Task { await viewModel.reveal(field: .aadhaar) } }
+                    }
                 )
                 HStack(spacing: 6) {
                     Image(systemName: "lock.fill")

@@ -29,11 +29,17 @@ private struct RootView: View {
 
     var body: some View {
         @Bindable var coordinator = coordinator
-        NavigationStack(path: $coordinator.path) {
-            rootView(for: coordinator.root)
-                .navigationDestination(for: AppCoordinator.Route.self) { route in
-                    destinationView(for: route)
+        Group {
+            if coordinator.root == .tabs {
+                RootTabView(coordinator: coordinator.rootTabCoordinator())
+            } else {
+                NavigationStack(path: $coordinator.path) {
+                    rootView(for: coordinator.root)
+                        .navigationDestination(for: AppCoordinator.Route.self) { route in
+                            destinationView(for: route)
+                        }
                 }
+            }
         }
         .onChange(of: scenePhase) { _, newValue in
             switch newValue {

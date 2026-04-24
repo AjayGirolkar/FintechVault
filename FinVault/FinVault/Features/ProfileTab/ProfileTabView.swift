@@ -24,7 +24,10 @@ struct ProfileTabView: View {
             PersonalDetailsView(viewModel: PersonalDetailsViewModel(
                 loadUseCase: coordinator.appContainer.makeLoadProfileUseCase(),
                 updateUseCase: coordinator.appContainer.makeUpdateProfileUseCase(),
-                revealUseCase: coordinator.appContainer.makeRevealSensitiveFieldUseCase()
+                revealUseCase: coordinator.appContainer.makeRevealSensitiveFieldUseCase(),
+                onReveal: { [weak coordinator] field in
+                    coordinator?.sheet = field == .pan ? .revealPAN : .revealAadhaar
+                }
             ))
         case .addressesList:
             AddressesListView(viewModel: AddressesListViewModel(
@@ -118,11 +121,24 @@ struct ProfileTabView: View {
             .presentationDetents([.large])
 
         case .revealPAN:
-            ProfileSubScreenStub(title: "Reveal PAN")
-                .presentationDetents([.medium])
+            RevealSensitiveFieldSheetView(viewModel: RevealSensitiveFieldSheetViewModel(
+                field: .pan,
+                loadUseCase: coordinator.appContainer.makeLoadProfileUseCase(),
+                revealUseCase: coordinator.appContainer.makeRevealSensitiveFieldUseCase(),
+                onDismiss: { coordinator.dismissSheet() }
+            ))
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
+
         case .revealAadhaar:
-            ProfileSubScreenStub(title: "Reveal Aadhaar")
-                .presentationDetents([.medium])
+            RevealSensitiveFieldSheetView(viewModel: RevealSensitiveFieldSheetViewModel(
+                field: .aadhaar,
+                loadUseCase: coordinator.appContainer.makeLoadProfileUseCase(),
+                revealUseCase: coordinator.appContainer.makeRevealSensitiveFieldUseCase(),
+                onDismiss: { coordinator.dismissSheet() }
+            ))
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
         }
     }
 }

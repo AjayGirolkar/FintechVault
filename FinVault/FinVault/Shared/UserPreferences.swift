@@ -15,6 +15,7 @@ final class UserPreferences {
         static let notifSecurityAlerts = "userPreferences.notif.securityAlerts"
         static let notifBillReminders = "userPreferences.notif.billReminders"
         static let screenshotWarning = "userPreferences.screenshotWarning"
+        static let faceIDEnabled = "userPreferences.faceIDEnabled"
     }
 
     var hideAmounts: Bool {
@@ -60,6 +61,10 @@ final class UserPreferences {
         didSet { UserDefaults.standard.set(screenshotWarning, forKey: Keys.screenshotWarning) }
     }
 
+    var faceIDEnabled: Bool {
+        didSet { UserDefaults.standard.set(faceIDEnabled, forKey: Keys.faceIDEnabled) }
+    }
+
     init(userDefaults: UserDefaults = .standard) {
         self.hideAmounts = userDefaults.bool(forKey: Keys.hideAmounts)
         self.displayName = userDefaults.string(forKey: Keys.displayName) ?? "Ajay"
@@ -74,6 +79,7 @@ final class UserPreferences {
         self.notifSecurityAlerts = userDefaults.object(forKey: Keys.notifSecurityAlerts) as? Bool ?? true
         self.notifBillReminders = userDefaults.object(forKey: Keys.notifBillReminders) as? Bool ?? true
         self.screenshotWarning = userDefaults.object(forKey: Keys.screenshotWarning) as? Bool ?? true
+        self.faceIDEnabled = userDefaults.object(forKey: Keys.faceIDEnabled) as? Bool ?? true
     }
 
     func dismissOffer(id: UUID) {

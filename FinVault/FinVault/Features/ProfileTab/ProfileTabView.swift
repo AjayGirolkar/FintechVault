@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProfileTabView: View {
     @Bindable var coordinator: ProfileTabCoordinator
+    @Environment(UserPreferences.self) private var preferences
 
     var body: some View {
         NavigationStack(path: $coordinator.path) {
@@ -20,39 +21,72 @@ struct ProfileTabView: View {
     private func destinationView(for route: ProfileRoute) -> some View {
         switch route {
         case .personalDetails:
-            ProfileSubScreenStub(title: "Personal Details")
+            PersonalDetailsView(viewModel: PersonalDetailsViewModel(
+                loadUseCase: coordinator.appContainer.makeLoadProfileUseCase(),
+                updateUseCase: coordinator.appContainer.makeUpdateProfileUseCase(),
+                revealUseCase: coordinator.appContainer.makeRevealSensitiveFieldUseCase()
+            ))
         case .addressesList:
-            ProfileSubScreenStub(title: "Saved Addresses")
+            AddressesListView(viewModel: AddressesListViewModel(
+                loadUseCase: coordinator.appContainer.makeLoadProfileUseCase(),
+                addressUseCase: coordinator.appContainer.makeUpsertAddressUseCase(),
+                onNavigate: { [weak coordinator] route in coordinator?.push(route) }
+            ))
         case .addressEditor(let id):
-            ProfileSubScreenStub(title: id == nil ? "Add Address" : "Edit Address")
+            AddressEditorView(viewModel: AddressEditorViewModel(
+                addressID: id,
+                loadUseCase: coordinator.appContainer.makeLoadProfileUseCase(),
+                upsertUseCase: coordinator.appContainer.makeUpsertAddressUseCase()
+            ))
         case .beneficiariesList:
-            ProfileSubScreenStub(title: "Beneficiaries")
+            BeneficiariesListView(viewModel: BeneficiariesListViewModel(
+                useCase: coordinator.appContainer.makeManageBeneficiariesUseCase(),
+                onNavigate: { [weak coordinator] route in coordinator?.push(route) }
+            ))
         case .beneficiaryEditor(let id):
-            ProfileSubScreenStub(title: id == nil ? "Add Beneficiary" : "Edit Beneficiary")
+            BeneficiaryEditorView(viewModel: BeneficiaryEditorViewModel(
+                beneficiaryID: id,
+                useCase: coordinator.appContainer.makeManageBeneficiariesUseCase()
+            ))
         case .settingsHub:
-            ProfileSubScreenStub(title: "Settings")
+            SettingsHubView(viewModel: SettingsHubViewModel(
+                onNavigate: { [weak coordinator] route in coordinator?.push(route) }
+            ))
         case .settingsApp:
-            ProfileSubScreenStub(title: "App Settings")
+            AppSettingsView(viewModel: AppSettingsViewModel(preferences: preferences))
         case .settingsSecurity:
             SettingsView(viewModel: coordinator.settingsViewModel)
         case .settingsPayments:
-            ProfileSubScreenStub(title: "Payment Preferences")
+            PaymentPreferencesView(viewModel: PaymentPreferencesViewModel(
+                loadUseCase: coordinator.appContainer.makeLoadProfileUseCase(),
+                updateUseCase: coordinator.appContainer.makeUpdatePaymentPreferencesUseCase()
+            ))
         case .settingsPrivacy:
-            ProfileSubScreenStub(title: "Privacy & Data")
+            PrivacyDataView(viewModel: PrivacyDataViewModel(
+                exportUseCase: coordinator.appContainer.makeExportDataUseCase(),
+                deleteUseCase: coordinator.appContainer.makeDeleteAccountUseCase(),
+                onAccountDeleted: coordinator.onLogout
+            ))
         case .auditLog:
-            ProfileSubScreenStub(title: "Audit Log")
+            AuditLogView(viewModel: AuditLogViewModel(
+                auditLog: coordinator.appContainer.auditLogRepository
+            ))
         case .supportHub:
-            ProfileSubScreenStub(title: "Help & Support")
+            SupportHubView(viewModel: SupportHubViewModel(
+                onNavigate: { [weak coordinator] route in coordinator?.push(route) }
+            ))
         case .supportTicket:
-            ProfileSubScreenStub(title: "Support Ticket")
+            SupportTicketView()
         case .legalHub:
-            ProfileSubScreenStub(title: "Legal")
+            LegalHubView(
+                onNavigate: { [weak coordinator] route in coordinator?.push(route) }
+            )
         case .legalTerms:
-            ProfileSubScreenStub(title: "Terms & Conditions")
+            LegalTermsView()
         case .legalPrivacyPolicy:
-            ProfileSubScreenStub(title: "Privacy Policy")
+            LegalPrivacyPolicyView()
         case .legalLicences:
-            ProfileSubScreenStub(title: "Open Source Licences")
+            LegalLicencesView()
         }
     }
 
@@ -60,10 +94,29 @@ struct ProfileTabView: View {
     private func sheetView(for sheet: ProfileSheet) -> some View {
         switch sheet {
         case .confirmLogout:
-            EmptyView()
+            ConfirmLogoutView(
+                onLogout: {
+                    coordinator.dismissSheet()
+                    coordinator.onLogout()
+                },
+                onDismiss: { coordinator.dismissSheet() }
+            )
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
+
         case .confirmDeleteAccount:
-            ProfileSubScreenStub(title: "Delete Account")
-                .presentationDetents([.medium])
+            ConfirmDeleteAccountView(
+                viewModel: ConfirmDeleteAccountViewModel(
+                    deleteUseCase: coordinator.appContainer.makeDeleteAccountUseCase(),
+                    onDeleted: {
+                        coordinator.dismissSheet()
+                        coordinator.onLogout()
+                    },
+                    onDismiss: { coordinator.dismissSheet() }
+                )
+            )
+            .presentationDetents([.large])
+
         case .revealPAN:
             ProfileSubScreenStub(title: "Reveal PAN")
                 .presentationDetents([.medium])

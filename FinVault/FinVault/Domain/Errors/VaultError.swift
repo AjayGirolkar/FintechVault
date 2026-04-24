@@ -202,6 +202,7 @@ enum ValidationFailure: Equatable {
     case memoTooLong
     case otpExpired
     case otpMismatch
+    case missingField
     case unknown
 
     var userMessage: String {
@@ -212,6 +213,7 @@ enum ValidationFailure: Equatable {
         case .memoTooLong:              return "Memo is too long."
         case .otpExpired:               return "The verification code expired. Request a new one."
         case .otpMismatch:              return "Incorrect verification code."
+        case .missingField:             return "Please fill in all required fields."
         case .unknown:                  return "Something went wrong."
         }
     }
@@ -224,6 +226,7 @@ enum ValidationFailure: Equatable {
         case .memoTooLong:              return "memo.count > 80"
         case .otpExpired:               return "issuedAt + ttl < now"
         case .otpMismatch:              return "entered != expected"
+        case .missingField:             return "Required form field is empty"
         case .unknown:                  return "Unmapped failure"
         }
     }

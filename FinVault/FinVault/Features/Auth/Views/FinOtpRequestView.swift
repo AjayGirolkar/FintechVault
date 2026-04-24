@@ -1,21 +1,13 @@
-//
-//  FinOtpRequestView.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import SwiftUI
 
 struct FinOtpRequestView: View {
-    @StateObject var viewModel: FinOtpRequestViewModel
-    let context: AuthSessionStore.PendingOtpContext?
+    @Bindable var viewModel: FinOtpRequestViewModel
+    private let verifyViewModel: FinOtpVerifyViewModel
+    @State private var showVerify = false
 
-    @State private var showVerify: Bool = false
-
-    init(viewModel: FinOtpRequestViewModel, context: AuthSessionStore.PendingOtpContext? = nil) {
-        _viewModel = StateObject(wrappedValue: viewModel)
-        self.context = context
+    init(viewModel: FinOtpRequestViewModel, verifyViewModel: FinOtpVerifyViewModel) {
+        self.viewModel = viewModel
+        self.verifyViewModel = verifyViewModel
     }
 
     var body: some View {
@@ -24,14 +16,15 @@ struct FinOtpRequestView: View {
                 VStack(spacing: FinSpacing.sm) {
                     Image(systemName: "lock.rectangle")
                         .font(.system(size: 42))
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.textPrimary)
 
                     Text("OTP Login")
                         .font(FinTypography.sectionTitle())
 
                     Text("Choose SMS or Email link for verification.")
                         .font(FinTypography.body())
-                        .foregroundColor(FinColors.textSecondary)
+                        .foregroundStyle(FinColors.textSecondary)
+                        .multilineTextAlignment(.center)
                 }
 
                 Picker("Channel", selection: $viewModel.channel) {
@@ -49,10 +42,12 @@ struct FinOtpRequestView: View {
                 if let error = viewModel.errorMessage {
                     Text(error)
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.danger)
+                        .foregroundStyle(FinColors.danger)
                 }
 
-                FinPrimaryButton(title: viewModel.isLoading ? "Sending..." : (viewModel.channel == .sms ? "Send SMS Code" : "Send Email Link")) {
+                FinPrimaryButton(
+                    title: viewModel.isLoading ? "Sending..." : (viewModel.channel == .sms ? "Send SMS Code" : "Send Email Link")
+                ) {
                     Task {
                         if await viewModel.sendOtp() {
                             showVerify = true
@@ -61,26 +56,20 @@ struct FinOtpRequestView: View {
                 }
                 .disabled(viewModel.isLoading)
 
-                NavigationLink(isActive: $showVerify) {
-                    FinVerifyOtpView(
-                        viewModel: AuthViewModelFactory(container: AppContainer.shared).makeOtpVerify(),
-                        email: viewModel.email,
-                        phoneNumber: viewModel.phoneNumber,
-                        channel: viewModel.channel,
-                        verificationID: viewModel.verificationID
-                    )
-                } label: {
-                    EmptyView()
-                }
-
                 Spacer(minLength: FinSpacing.xl)
             }
             .padding(FinSpacing.lg)
         }
         .background(FinColors.background)
         .navigationTitle("OTP")
-        .onAppear {
-            viewModel.pendingContext = context
+        .navigationDestination(isPresented: $showVerify) {
+            FinVerifyOtpView(
+                viewModel: verifyViewModel,
+                email: viewModel.email,
+                phoneNumber: viewModel.phoneNumber,
+                channel: viewModel.channel,
+                verificationID: viewModel.verificationID
+            )
         }
     }
 }

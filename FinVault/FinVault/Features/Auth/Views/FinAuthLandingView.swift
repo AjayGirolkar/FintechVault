@@ -1,14 +1,7 @@
-//
-//  FinAuthLandingView.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import SwiftUI
 
 struct FinAuthLandingView: View {
-    @StateObject var viewModel: FinAuthLandingViewModel
+    var viewModel: FinAuthLandingViewModel
     let onLogin: () -> Void
     let onSignup: () -> Void
 
@@ -18,14 +11,15 @@ struct FinAuthLandingView: View {
                 VStack(spacing: FinSpacing.sm) {
                     Image(systemName: "bolt.shield.fill")
                         .font(.system(size: 42))
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.textPrimary)
 
-                    Text("FinTrack Pro")
+                    Text("FinVault")
                         .font(FinTypography.title())
 
                     Text("Secure, minimal and fast personal finance.")
                         .font(FinTypography.body())
-                        .foregroundColor(FinColors.textSecondary)
+                        .foregroundStyle(FinColors.textSecondary)
+                        .multilineTextAlignment(.center)
                 }
                 .padding(.top, FinSpacing.xl)
 
@@ -37,16 +31,20 @@ struct FinAuthLandingView: View {
                 if let error = viewModel.errorMessage {
                     Text(error)
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.danger)
+                        .multilineTextAlignment(.center)
                 }
 
                 VStack(spacing: FinSpacing.sm) {
                     FinSocialButton(title: "Continue with Google", systemImage: "g.circle") {
                         Task { await viewModel.signInWithGoogle() }
                     }
+                    .disabled(viewModel.isLoading)
+
                     FinSocialButton(title: "Continue with Apple", systemImage: "apple.logo") {
                         Task { await viewModel.signInWithApple() }
                     }
+                    .disabled(viewModel.isLoading)
                 }
 
                 Spacer(minLength: FinSpacing.xl)

@@ -1,14 +1,7 @@
-//
-//  FinVerifyOtpView.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import SwiftUI
 
 struct FinVerifyOtpView: View {
-    @StateObject var viewModel: FinOtpVerifyViewModel
+    @Bindable var viewModel: FinOtpVerifyViewModel
     let email: String
     let phoneNumber: String
     let channel: OtpChannel
@@ -21,7 +14,7 @@ struct FinVerifyOtpView: View {
                 VStack(spacing: FinSpacing.sm) {
                     Image(systemName: "checkmark.shield")
                         .font(.system(size: 42))
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.textPrimary)
 
                     Text("Verify")
                         .font(FinTypography.sectionTitle())
@@ -29,19 +22,17 @@ struct FinVerifyOtpView: View {
                     if channel == .sms {
                         Text("Enter the 6 digit OTP sent to")
                             .font(FinTypography.caption())
-                            .foregroundColor(FinColors.textSecondary)
-
+                            .foregroundStyle(FinColors.textSecondary)
                         Text(phoneNumber)
                             .font(FinTypography.caption())
-                            .foregroundColor(FinColors.textPrimary)
+                            .foregroundStyle(FinColors.textPrimary)
                     } else {
                         Text("Tap the link sent to")
                             .font(FinTypography.caption())
-                            .foregroundColor(FinColors.textSecondary)
-
+                            .foregroundStyle(FinColors.textSecondary)
                         Text(email)
                             .font(FinTypography.caption())
-                            .foregroundColor(FinColors.textPrimary)
+                            .foregroundStyle(FinColors.textPrimary)
                     }
                 }
 
@@ -56,19 +47,20 @@ struct FinVerifyOtpView: View {
                 } else {
                     Text("We sent a secure sign-in link to your email.")
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.textSecondary)
+                        .foregroundStyle(FinColors.textSecondary)
+                        .multilineTextAlignment(.center)
                 }
 
                 if let error = viewModel.errorMessage {
                     Text(error)
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.danger)
+                        .foregroundStyle(FinColors.danger)
                 }
 
                 if let success = viewModel.successMessage {
                     Text(success)
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.textPrimary)
                 }
 
                 if channel == .sms {
@@ -91,7 +83,7 @@ struct FinVerifyOtpView: View {
                         viewModel.startTimer()
                     }
                     .font(FinTypography.caption())
-                    .foregroundColor(FinColors.textSecondary)
+                    .foregroundStyle(FinColors.textSecondary)
                 }
 
                 Spacer(minLength: FinSpacing.xl)
@@ -99,11 +91,11 @@ struct FinVerifyOtpView: View {
             .padding(FinSpacing.lg)
         }
         .background(FinColors.background)
+        .navigationTitle("Verify")
         .onAppear {
             if channel == .sms {
                 viewModel.startTimer()
             }
         }
-        .navigationTitle("Verify")
     }
 }

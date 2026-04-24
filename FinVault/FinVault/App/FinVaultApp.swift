@@ -74,6 +74,8 @@ private struct RootView: View {
             SplashView(onReady: coordinator.splashCompleted)
         case .onboarding:
             OnboardingView(viewModel: coordinator.onboardingViewModel())
+        case .auth:
+            FinAuthRootView(factory: coordinator.authViewModelFactory())
         case .unlock:
             UnlockView(viewModel: coordinator.unlockViewModel())
         case .tabs:

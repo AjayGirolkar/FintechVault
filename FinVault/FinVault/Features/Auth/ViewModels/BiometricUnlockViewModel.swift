@@ -1,31 +1,33 @@
-//
-//  BiometricUnlockViewModel.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import Foundation
+import OSLog
 
+@Observable
 @MainActor
-final class BiometricUnlockViewModel: ObservableObject {
-    @Published private(set) var isAvailable: Bool = false
-    @Published private(set) var isUnlocked: Bool = false
-    @Published var errorMessage: String?
+final class BiometricUnlockViewModel {
+    private(set) var isAvailable: Bool = false
+    private(set) var isUnlocked: Bool = false
+    var errorMessage: String?
 
-    private let authenticator: BiometricAuthenticating
+    private let authenticator: any BiometricAuthenticating
+    private let onUnlocked: () -> Void
 
-    init(authenticator: BiometricAuthenticating) {
+    init(authenticator: any BiometricAuthenticating, onUnlocked: @escaping () -> Void) {
         self.authenticator = authenticator
-        isAvailable = authenticator.isBiometricAvailable()
+        switch authenticator.availability() {
+        case .available: isAvailable = true
+        default: isAvailable = false
+        }
+        self.onUnlocked = onUnlocked
     }
 
     func unlock() async {
         do {
-            let success = try await authenticator.authenticate(reason: "Unlock FinTrack Pro")
-            isUnlocked = success
+            try await authenticator.authenticate(reason: "Unlock FinVault")
+            isUnlocked = true
             errorMessage = nil
+            onUnlocked()
         } catch {
+            Logger.security.error("Biometric unlock failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }

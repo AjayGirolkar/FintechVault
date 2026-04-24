@@ -1,42 +1,44 @@
-//
-//  FinLoginViewModel.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import Foundation
+import OSLog
 
+@Observable
 @MainActor
-final class FinLoginViewModel: ObservableObject {
-    @Published var email: String = ""
-    @Published var password: String = ""
-    @Published var rememberMe: Bool = false
-    @Published var errorMessage: String?
-    @Published private(set) var isLoading: Bool = false
+final class FinLoginViewModel {
+    var email: String = ""
+    var password: String = ""
+    var rememberMe: Bool = false
+    var errorMessage: String?
+    private(set) var isLoading: Bool = false
 
-    private let signInUseCase: SignInUseCase
+    private let signInUseCase: any SignInUseCasing
     private let sessionStore: AuthSessionStore
-    private let tokenProvider: TokenProvider
-    private let accountStore: AuthAccountStore
-    private let socialAuthService: SocialAuthServicing
+    private let tokenProvider: any TokenProviding
+    private let accountStore: any AuthUserStoreing
+    private let socialAuthService: any SocialAuthServicing
+    private let onAuthenticated: () -> Void
 
-    init(signInUseCase: SignInUseCase, sessionStore: AuthSessionStore, tokenProvider: TokenProvider, accountStore: AuthAccountStore, socialAuthService: SocialAuthServicing) {
+    init(
+        signInUseCase: any SignInUseCasing,
+        sessionStore: AuthSessionStore,
+        tokenProvider: any TokenProviding,
+        accountStore: any AuthUserStoreing,
+        socialAuthService: any SocialAuthServicing,
+        onAuthenticated: @escaping () -> Void
+    ) {
         self.signInUseCase = signInUseCase
         self.sessionStore = sessionStore
         self.tokenProvider = tokenProvider
         self.accountStore = accountStore
         self.socialAuthService = socialAuthService
+        self.onAuthenticated = onAuthenticated
     }
 
     func signIn() async {
         do {
             try AuthValidator.validateEmail(email)
             try AuthValidator.validatePassword(password)
-
             isLoading = true
             defer { isLoading = false }
-
             let (user, tokens) = try await signInUseCase.execute(email: email, password: password)
             if rememberMe {
                 try await tokenProvider.store(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
@@ -44,7 +46,9 @@ final class FinLoginViewModel: ObservableObject {
             try await accountStore.save(user: user)
             sessionStore.update(user: user)
             errorMessage = nil
+            onAuthenticated()
         } catch {
+            Logger.app.error("Sign in failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }
@@ -65,13 +69,13 @@ final class FinLoginViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let result = try await socialAuthService.signInWithGoogle()
-            let firebaseUser = result.user
-            let profile = UserProfile(id: UUID(), name: firebaseUser.displayName ?? "FinTrack User", email: firebaseUser.email ?? "")
-            try await accountStore.save(user: profile)
-            sessionStore.update(user: profile)
+            let user = try await socialAuthService.signInWithGoogle()
+            try await accountStore.save(user: user)
+            sessionStore.update(user: user)
             errorMessage = nil
+            onAuthenticated()
         } catch {
+            Logger.app.error("Google sign-in failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }
@@ -80,13 +84,13 @@ final class FinLoginViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let result = try await socialAuthService.signInWithApple()
-            let firebaseUser = result.user
-            let profile = UserProfile(id: UUID(), name: firebaseUser.displayName ?? "FinTrack User", email: firebaseUser.email ?? "")
-            try await accountStore.save(user: profile)
-            sessionStore.update(user: profile)
+            let user = try await socialAuthService.signInWithApple()
+            try await accountStore.save(user: user)
+            sessionStore.update(user: user)
             errorMessage = nil
+            onAuthenticated()
         } catch {
+            Logger.app.error("Apple sign-in failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }

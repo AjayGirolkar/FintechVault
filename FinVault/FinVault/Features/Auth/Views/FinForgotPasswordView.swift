@@ -1,16 +1,19 @@
-//
-//  FinForgotPasswordView.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import SwiftUI
 
 struct FinForgotPasswordView: View {
-    @StateObject var viewModel: FinForgotPasswordViewModel
+    @Bindable var viewModel: FinForgotPasswordViewModel
+    @State private var otpVM: FinOtpRequestViewModel
+    @State private var verifyVM: FinOtpVerifyViewModel
     @State private var showOtpFlow = false
-    @State private var otpViewModel: FinOtpRequestViewModel?
+    private let factory: AuthViewModelFactory
+
+    @MainActor
+    init(viewModel: FinForgotPasswordViewModel, factory: AuthViewModelFactory) {
+        self.viewModel = viewModel
+        self.factory = factory
+        _otpVM = State(initialValue: factory.makeOtpRequest())
+        _verifyVM = State(initialValue: factory.makeOtpVerify())
+    }
 
     var body: some View {
         ScrollView {
@@ -18,14 +21,14 @@ struct FinForgotPasswordView: View {
                 VStack(spacing: FinSpacing.sm) {
                     Image(systemName: "questionmark.circle")
                         .font(.system(size: 42))
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.textPrimary)
 
                     Text("Forgot Password?")
                         .font(FinTypography.sectionTitle())
 
                     Text("Please enter the email address associated with your account.")
                         .font(FinTypography.body())
-                        .foregroundColor(FinColors.textSecondary)
+                        .foregroundStyle(FinColors.textSecondary)
                         .multilineTextAlignment(.center)
                 }
 
@@ -34,42 +37,32 @@ struct FinForgotPasswordView: View {
                 if let confirmation = viewModel.confirmationMessage {
                     Text(confirmation)
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.textPrimary)
                 }
 
                 if let error = viewModel.errorMessage {
                     Text(error)
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.danger)
                 }
 
-                FinPrimaryButton(title: "Continue with OTP") {
+                FinPrimaryButton(title: viewModel.isLoading ? "Sending..." : "Continue with OTP") {
                     if viewModel.validateForOtp() {
-                        let otpVM = viewModelFactory.makeOtpRequest(
-                            context: .reset(email: viewModel.email)
-                        )
+                        otpVM.pendingContext = .reset(email: viewModel.email)
                         otpVM.email = viewModel.email
-                        otpViewModel = otpVM
                         showOtpFlow = true
                     }
                 }
                 .disabled(viewModel.isLoading)
-
-                NavigationLink(isActive: $showOtpFlow) {
-                    FinOtpRequestView(viewModel: otpViewModel ?? viewModelFactory.makeOtpRequest())
-                } label: {
-                    EmptyView()
-                }
 
                 Spacer(minLength: FinSpacing.xl)
             }
             .padding(FinSpacing.lg)
         }
         .background(FinColors.background)
-        .navigationTitle("Forgot")
-    }
-
-    private var viewModelFactory: AuthViewModelFactory {
-        AuthViewModelFactory(container: AppContainer.shared)
+        .navigationTitle("Forgot Password")
+        .navigationDestination(isPresented: $showOtpFlow) {
+            FinOtpRequestView(viewModel: otpVM, verifyViewModel: verifyVM)
+        }
     }
 }

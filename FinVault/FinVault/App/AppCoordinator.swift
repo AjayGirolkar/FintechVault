@@ -7,6 +7,7 @@ final class AppCoordinator {
     enum Route: Hashable {
         case splash
         case onboarding
+        case auth
         case unlock
         case tabs
         case dashboard
@@ -27,6 +28,7 @@ final class AppCoordinator {
     let container: AppContainer
     let preferences: UserPreferences
     private let onboardingCompletedKey = "hasCompletedOnboarding"
+    private let authCompletedKey = "hasCompletedAuth"
     private var resumeRootAfterUnlock: Route?
 
     private var dashboardViewModelCache: DashboardViewModel?
@@ -35,6 +37,7 @@ final class AppCoordinator {
     private var unlockViewModelCache: UnlockViewModel?
     private var onboardingViewModelCache: OnboardingViewModel?
     private var rootTabCoordinatorCache: RootTabCoordinator?
+    private var authViewModelFactoryCache: AuthViewModelFactory?
 
     init(container: AppContainer, preferences: UserPreferences) {
         self.container = container
@@ -104,6 +107,16 @@ final class AppCoordinator {
         return vm
     }
 
+    func authViewModelFactory() -> AuthViewModelFactory {
+        if let existing = authViewModelFactoryCache { return existing }
+        let factory = AuthViewModelFactory(
+            container: container,
+            onAuthenticated: { [weak self] in self?.authSucceeded() }
+        )
+        authViewModelFactoryCache = factory
+        return factory
+    }
+
     private func invalidateSessionViewModels() {
         dashboardViewModelCache = nil
         accountDetailViewModelCache.removeAll()
@@ -134,12 +147,24 @@ final class AppCoordinator {
             return
         }
         let completedOnboarding = UserDefaults.standard.bool(forKey: onboardingCompletedKey)
-        replaceRoot(completedOnboarding ? .unlock : .onboarding)
+        guard completedOnboarding else {
+            replaceRoot(.onboarding)
+            return
+        }
+        let isAuthenticated = UserDefaults.standard.bool(forKey: authCompletedKey)
+        replaceRoot(isAuthenticated ? .tabs : .auth)
     }
 
     func completeOnboarding() {
         UserDefaults.standard.set(true, forKey: onboardingCompletedKey)
-        replaceRoot(.unlock)
+        replaceRoot(.auth)
+    }
+
+    func authSucceeded() {
+        Logger.app.info("Auth succeeded; routing to tabs")
+        UserDefaults.standard.set(true, forKey: authCompletedKey)
+        authViewModelFactoryCache = nil
+        replaceRoot(.tabs)
     }
 
     func unlockSucceeded() {
@@ -177,8 +202,11 @@ final class AppCoordinator {
     func logout() {
         invalidateSessionViewModels()
         rootTabCoordinatorCache = nil
+        authViewModelFactoryCache = nil
+        unlockViewModelCache = nil
+        UserDefaults.standard.removeObject(forKey: authCompletedKey)
         path.removeAll()
-        replaceRoot(.unlock)
+        replaceRoot(.auth)
     }
 
     func requireUnlock(resumeTo route: Route) {

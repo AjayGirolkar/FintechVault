@@ -317,4 +317,16 @@ final class AppContainer {
             auditLog: auditLogRepository
         )
     }
+
+    // MARK: - Auth services
+
+    lazy var authSessionStore: AuthSessionStore = AuthSessionStore()
+    lazy var authUserStore: any AuthUserStoreing = MockAuthUserStore()
+    lazy var tokenProvider: any TokenProviding = MockTokenProvider()
+    lazy var signInUseCase: any SignInUseCasing = MockSignInUseCase()
+    lazy var signUpUseCase: any SignUpUseCasing = MockSignUpUseCase()
+    lazy var resetPasswordUseCase: any ResetPasswordUseCasing = MockResetPasswordUseCase()
+    lazy var socialAuthService: any SocialAuthServicing = MockSocialAuthService()
+    lazy var phoneAuthService: any PhoneAuthServicing = MockPhoneAuthService()
+    lazy var emailLinkAuthService: any EmailLinkAuthServicing = MockEmailLinkAuthService()
 }

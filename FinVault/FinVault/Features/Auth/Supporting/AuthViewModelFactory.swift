@@ -1,40 +1,37 @@
-//
-//  AuthViewModelFactory.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import Foundation
 
 @MainActor
 struct AuthViewModelFactory {
     let container: AppContainer
-
-    func makeLogin() -> FinLoginViewModel {
-        FinLoginViewModel(
-            signInUseCase: container.signInUseCase,
-            sessionStore: container.sessionStore,
-            tokenProvider: container.tokenProvider,
-            accountStore: container.accountStore,
-            socialAuthService: container.socialAuthService
-        )
-    }
+    let onAuthenticated: () -> Void
 
     func makeLanding() -> FinAuthLandingViewModel {
         FinAuthLandingViewModel(
             socialAuthService: container.socialAuthService,
-            sessionStore: container.sessionStore,
-            accountStore: container.accountStore
+            sessionStore: container.authSessionStore,
+            accountStore: container.authUserStore,
+            onAuthenticated: onAuthenticated
+        )
+    }
+
+    func makeLogin() -> FinLoginViewModel {
+        FinLoginViewModel(
+            signInUseCase: container.signInUseCase,
+            sessionStore: container.authSessionStore,
+            tokenProvider: container.tokenProvider,
+            accountStore: container.authUserStore,
+            socialAuthService: container.socialAuthService,
+            onAuthenticated: onAuthenticated
         )
     }
 
     func makeSignup() -> FinSignupViewModel {
         FinSignupViewModel(
             signUpUseCase: container.signUpUseCase,
-            sessionStore: container.sessionStore,
+            sessionStore: container.authSessionStore,
             tokenProvider: container.tokenProvider,
-            accountStore: container.accountStore
+            accountStore: container.authUserStore,
+            onAuthenticated: onAuthenticated
         )
     }
 
@@ -43,24 +40,25 @@ struct AuthViewModelFactory {
     }
 
     func makeOtpRequest(context: AuthSessionStore.PendingOtpContext? = nil) -> FinOtpRequestViewModel {
-        let viewModel = FinOtpRequestViewModel(
+        let vm = FinOtpRequestViewModel(
             phoneAuthService: container.phoneAuthService,
             emailLinkAuthService: container.emailLinkAuthService,
-            sessionStore: container.sessionStore
+            sessionStore: container.authSessionStore
         )
-        viewModel.pendingContext = context
-        return viewModel
+        vm.pendingContext = context
+        return vm
     }
 
     func makeOtpVerify() -> FinOtpVerifyViewModel {
         FinOtpVerifyViewModel(
-            sessionStore: container.sessionStore,
+            sessionStore: container.authSessionStore,
             tokenProvider: container.tokenProvider,
-            accountStore: container.accountStore,
+            accountStore: container.authUserStore,
             phoneAuthService: container.phoneAuthService,
             signInUseCase: container.signInUseCase,
             signUpUseCase: container.signUpUseCase,
-            resetPasswordUseCase: container.resetPasswordUseCase
+            resetPasswordUseCase: container.resetPasswordUseCase,
+            onAuthenticated: onAuthenticated
         )
     }
 }

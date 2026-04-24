@@ -1,16 +1,22 @@
-//
-//  FinLoginView.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import SwiftUI
 
 struct FinLoginView: View {
-    @StateObject var viewModel: FinLoginViewModel
+    @Bindable var viewModel: FinLoginViewModel
+    @State private var forgotVM: FinForgotPasswordViewModel
+    @State private var otpVM: FinOtpRequestViewModel
+    @State private var verifyVM: FinOtpVerifyViewModel
+    @State private var showForgot = false
     @State private var showOtpFlow = false
-    @State private var otpViewModel: FinOtpRequestViewModel?
+    private let factory: AuthViewModelFactory
+
+    @MainActor
+    init(viewModel: FinLoginViewModel, factory: AuthViewModelFactory) {
+        self.viewModel = viewModel
+        self.factory = factory
+        _forgotVM = State(initialValue: factory.makeForgotPassword())
+        _otpVM = State(initialValue: factory.makeOtpRequest())
+        _verifyVM = State(initialValue: factory.makeOtpVerify())
+    }
 
     var body: some View {
         ScrollView {
@@ -20,7 +26,7 @@ struct FinLoginView: View {
                         .font(FinTypography.title())
                     Text("Please login to your account")
                         .font(FinTypography.body())
-                        .foregroundColor(FinColors.textSecondary)
+                        .foregroundStyle(FinColors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -35,43 +41,38 @@ struct FinLoginView: View {
                     Toggle("Remember me", isOn: $viewModel.rememberMe)
                         .toggleStyle(SwitchToggleStyle(tint: FinColors.textPrimary))
                     Spacer()
-                    NavigationLink("Forgot password?") {
-                        FinForgotPasswordView(viewModel: viewModelFactory.makeForgotPassword())
+                    Button("Forgot password?") {
+                        showForgot = true
                     }
                     .font(FinTypography.caption())
                 }
 
-                if let errorMessage = viewModel.errorMessage {
-                    Text(errorMessage)
+                if let error = viewModel.errorMessage {
+                    Text(error)
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.danger)
                 }
 
-                FinPrimaryButton(title: "Continue with OTP") {
+                FinPrimaryButton(title: viewModel.isLoading ? "Logging in..." : "Continue with OTP") {
                     if viewModel.validateForOtp() {
-                        let otpVM = viewModelFactory.makeOtpRequest(
-                            context: .login(email: viewModel.email, password: viewModel.password, rememberMe: viewModel.rememberMe)
+                        otpVM.pendingContext = .login(
+                            email: viewModel.email,
+                            password: viewModel.password,
+                            rememberMe: viewModel.rememberMe
                         )
                         otpVM.email = viewModel.email
-                        otpViewModel = otpVM
                         showOtpFlow = true
                     }
                 }
                 .disabled(viewModel.isLoading)
 
                 FinSecondaryButton(title: "Mock Login") {
-                    if viewModel.email.isEmpty { viewModel.email = "demo@fintrack.com" }
+                    if viewModel.email.isEmpty { viewModel.email = "demo@fintechvault.com" }
                     if viewModel.password.isEmpty { viewModel.password = "password123" }
                     viewModel.rememberMe = true
                     Task { await viewModel.signIn() }
                 }
                 .disabled(viewModel.isLoading)
-
-                NavigationLink(isActive: $showOtpFlow) {
-                    FinOtpRequestView(viewModel: otpViewModel ?? viewModelFactory.makeOtpRequest())
-                } label: {
-                    EmptyView()
-                }
 
                 Divider().padding(.vertical, FinSpacing.xs)
 
@@ -82,22 +83,20 @@ struct FinLoginView: View {
                     FinSocialButton(title: "Continue with Apple", systemImage: "apple.logo") {
                         Task { await viewModel.signInWithApple() }
                     }
-                    FinSocialButton(title: "Continue with Microsoft", systemImage: "m.circle") {}
                 }
-
-                NavigationLink("Don’t have an account? Sign up") {
-                    FinSignupView(viewModel: viewModelFactory.makeSignup())
-                }
-                .font(FinTypography.caption())
+                .disabled(viewModel.isLoading)
 
                 Spacer(minLength: FinSpacing.xl)
             }
             .padding(FinSpacing.lg)
         }
         .background(FinColors.background)
-    }
-
-    private var viewModelFactory: AuthViewModelFactory {
-        AuthViewModelFactory(container: AppContainer.shared)
+        .navigationTitle("Login")
+        .navigationDestination(isPresented: $showForgot) {
+            FinForgotPasswordView(viewModel: forgotVM, factory: factory)
+        }
+        .navigationDestination(isPresented: $showOtpFlow) {
+            FinOtpRequestView(viewModel: otpVM, verifyViewModel: verifyVM)
+        }
     }
 }

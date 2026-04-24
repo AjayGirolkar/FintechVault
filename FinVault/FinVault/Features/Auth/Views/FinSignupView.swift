@@ -1,17 +1,20 @@
-//
-//  FinSignupView.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import SwiftUI
 
 struct FinSignupView: View {
-    @StateObject var viewModel: FinSignupViewModel
+    @Bindable var viewModel: FinSignupViewModel
+    @State private var otpVM: FinOtpRequestViewModel
+    @State private var verifyVM: FinOtpVerifyViewModel
     @State private var agreeTerms = false
     @State private var showOtpFlow = false
-    @State private var otpViewModel: FinOtpRequestViewModel?
+    private let factory: AuthViewModelFactory
+
+    @MainActor
+    init(viewModel: FinSignupViewModel, factory: AuthViewModelFactory) {
+        self.viewModel = viewModel
+        self.factory = factory
+        _otpVM = State(initialValue: factory.makeOtpRequest())
+        _verifyVM = State(initialValue: factory.makeOtpVerify())
+    }
 
     var body: some View {
         ScrollView {
@@ -19,9 +22,9 @@ struct FinSignupView: View {
                 VStack(alignment: .leading, spacing: FinSpacing.sm) {
                     Text("Sign up")
                         .font(FinTypography.title())
-                    Text("Let’s keep it quick, just 2 steps and you’re in")
+                    Text("Let's keep it quick, just 2 steps and you're in")
                         .font(FinTypography.body())
-                        .foregroundColor(FinColors.textSecondary)
+                        .foregroundStyle(FinColors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -36,20 +39,21 @@ struct FinSignupView: View {
                 Toggle("I agree with terms and conditions", isOn: $agreeTerms)
                     .toggleStyle(SwitchToggleStyle(tint: FinColors.textPrimary))
 
-                if let errorMessage = viewModel.errorMessage {
-                    Text(errorMessage)
+                if let error = viewModel.errorMessage {
+                    Text(error)
                         .font(FinTypography.caption())
-                        .foregroundColor(FinColors.textPrimary)
+                        .foregroundStyle(FinColors.danger)
                 }
 
-                FinPrimaryButton(title: "Verify with OTP") {
+                FinPrimaryButton(title: viewModel.isLoading ? "Creating account..." : "Verify with OTP") {
                     guard agreeTerms else { return }
                     if viewModel.prepareForOtp() {
-                        let otpVM = viewModelFactory.makeOtpRequest(
-                            context: .signup(name: viewModel.name, email: viewModel.email, password: viewModel.password)
+                        otpVM.pendingContext = .signup(
+                            name: viewModel.name,
+                            email: viewModel.email,
+                            password: viewModel.password
                         )
                         otpVM.email = viewModel.email
-                        otpViewModel = otpVM
                         showOtpFlow = true
                     }
                 }
@@ -62,21 +66,14 @@ struct FinSignupView: View {
                     FinSocialButton(title: "Continue with Apple", systemImage: "apple.logo") {}
                 }
 
-                NavigationLink(isActive: $showOtpFlow) {
-                    FinOtpRequestView(viewModel: otpViewModel ?? viewModelFactory.makeOtpRequest())
-                } label: {
-                    EmptyView()
-                }
-
                 Spacer(minLength: FinSpacing.xl)
             }
             .padding(FinSpacing.lg)
         }
         .background(FinColors.background)
         .navigationTitle("Register")
-    }
-
-    private var viewModelFactory: AuthViewModelFactory {
-        AuthViewModelFactory(container: AppContainer.shared)
+        .navigationDestination(isPresented: $showOtpFlow) {
+            FinOtpRequestView(viewModel: otpVM, verifyViewModel: verifyVM)
+        }
     }
 }

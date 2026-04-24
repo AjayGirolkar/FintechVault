@@ -1,11 +1,5 @@
-//
-//  FinOtpFlowViewModels.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import Foundation
+import OSLog
 
 enum OtpChannel: String, CaseIterable, Identifiable {
     case sms
@@ -14,21 +8,26 @@ enum OtpChannel: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+@Observable
 @MainActor
-final class FinOtpRequestViewModel: ObservableObject {
-    @Published var channel: OtpChannel = .sms
-    @Published var email: String = ""
-    @Published var phoneNumber: String = ""
-    @Published var errorMessage: String?
-    @Published private(set) var isLoading: Bool = false
-    @Published private(set) var verificationID: String?
+final class FinOtpRequestViewModel {
+    var channel: OtpChannel = .sms
+    var email: String = ""
+    var phoneNumber: String = ""
+    var errorMessage: String?
+    private(set) var isLoading: Bool = false
+    private(set) var verificationID: String?
 
-    private let phoneAuthService: PhoneAuthServicing
-    private let emailLinkAuthService: EmailLinkAuthServicing
+    private let phoneAuthService: any PhoneAuthServicing
+    private let emailLinkAuthService: any EmailLinkAuthServicing
     private let sessionStore: AuthSessionStore
     var pendingContext: AuthSessionStore.PendingOtpContext?
 
-    init(phoneAuthService: PhoneAuthServicing, emailLinkAuthService: EmailLinkAuthServicing, sessionStore: AuthSessionStore) {
+    init(
+        phoneAuthService: any PhoneAuthServicing,
+        emailLinkAuthService: any EmailLinkAuthServicing,
+        sessionStore: AuthSessionStore
+    ) {
         self.phoneAuthService = phoneAuthService
         self.emailLinkAuthService = emailLinkAuthService
         self.sessionStore = sessionStore
@@ -46,11 +45,8 @@ final class FinOtpRequestViewModel: ObservableObject {
             switch channel {
             case .sms:
                 let trimmed = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard trimmed.hasPrefix("+") && trimmed.count >= 8 else {
+                guard trimmed.hasPrefix("+"), trimmed.count >= 8 else {
                     throw AuthValidationError.invalidPhone
-                }
-                if case .reset(let email) = sessionStore.pendingOtpContext, email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    throw AuthValidationError.invalidEmail
                 }
                 verificationID = try await phoneAuthService.sendCode(to: phoneNumber)
                 errorMessage = nil
@@ -59,42 +55,45 @@ final class FinOtpRequestViewModel: ObservableObject {
                 try AuthValidator.validateEmail(email)
                 try await emailLinkAuthService.sendLink(to: email)
                 sessionStore.pendingEmailLink = email
-                UserDefaults.standard.set(email, forKey: "fintrack.pendingEmail")
                 verificationID = nil
                 errorMessage = nil
                 return true
             }
         } catch {
+            Logger.app.error("OTP send failed: \(error)")
             errorMessage = error.localizedDescription
             return false
         }
     }
 }
 
+@Observable
 @MainActor
-final class FinOtpVerifyViewModel: ObservableObject {
-    @Published var code: String = ""
-    @Published var timeRemaining: Int = 49
-    @Published var errorMessage: String?
-    @Published var successMessage: String?
-    @Published private(set) var isLoading: Bool = false
+final class FinOtpVerifyViewModel {
+    var code: String = ""
+    var timeRemaining: Int = 49
+    var errorMessage: String?
+    var successMessage: String?
+    private(set) var isLoading: Bool = false
 
     private let sessionStore: AuthSessionStore
-    private let tokenProvider: TokenProvider
-    private let accountStore: AuthAccountStore
-    private let phoneAuthService: PhoneAuthServicing
-    private let signInUseCase: SignInUseCase
-    private let signUpUseCase: SignUpUseCase
-    private let resetPasswordUseCase: ResetPasswordUseCase
+    private let tokenProvider: any TokenProviding
+    private let accountStore: any AuthUserStoreing
+    private let phoneAuthService: any PhoneAuthServicing
+    private let signInUseCase: any SignInUseCasing
+    private let signUpUseCase: any SignUpUseCasing
+    private let resetPasswordUseCase: any ResetPasswordUseCasing
+    private let onAuthenticated: () -> Void
 
     init(
         sessionStore: AuthSessionStore,
-        tokenProvider: TokenProvider,
-        accountStore: AuthAccountStore,
-        phoneAuthService: PhoneAuthServicing,
-        signInUseCase: SignInUseCase,
-        signUpUseCase: SignUpUseCase,
-        resetPasswordUseCase: ResetPasswordUseCase
+        tokenProvider: any TokenProviding,
+        accountStore: any AuthUserStoreing,
+        phoneAuthService: any PhoneAuthServicing,
+        signInUseCase: any SignInUseCasing,
+        signUpUseCase: any SignUpUseCasing,
+        resetPasswordUseCase: any ResetPasswordUseCasing,
+        onAuthenticated: @escaping () -> Void
     ) {
         self.sessionStore = sessionStore
         self.tokenProvider = tokenProvider
@@ -103,6 +102,7 @@ final class FinOtpVerifyViewModel: ObservableObject {
         self.signInUseCase = signInUseCase
         self.signUpUseCase = signUpUseCase
         self.resetPasswordUseCase = resetPasswordUseCase
+        self.onAuthenticated = onAuthenticated
     }
 
     func startTimer() {
@@ -119,30 +119,16 @@ final class FinOtpVerifyViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let result = try await phoneAuthService.verify(verificationID: verificationID, code: code)
-            let firebaseUser = result.user
-            try await completeOtpFlow(
-                verifiedEmail: firebaseUser.email,
-                verifiedPhone: firebaseUser.phoneNumber
-            )
+            let user = try await phoneAuthService.verify(verificationID: verificationID, code: code)
+            try await completeOtpFlow(verifiedUser: user)
             errorMessage = nil
         } catch {
+            Logger.app.error("OTP verify failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }
 
-    func completeEmailLinkFlow(verifiedEmail: String) async {
-        isLoading = true
-        defer { isLoading = false }
-        do {
-            try await completeOtpFlow(verifiedEmail: verifiedEmail, verifiedPhone: nil)
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func completeOtpFlow(verifiedEmail: String?, verifiedPhone: String?) async throws {
+    private func completeOtpFlow(verifiedUser: AuthUser) async throws {
         guard let context = sessionStore.pendingOtpContext else {
             throw AuthValidationError.invalidEmail
         }
@@ -155,29 +141,21 @@ final class FinOtpVerifyViewModel: ObservableObject {
             }
             try await accountStore.save(user: user)
             sessionStore.update(user: user)
+            sessionStore.clearPendingOtpContext()
+            onAuthenticated()
 
         case .signup(let name, let email, let password):
             let (user, tokens) = try await signUpUseCase.execute(name: name, email: email, password: password)
             try await tokenProvider.store(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
             try await accountStore.save(user: user)
             sessionStore.update(user: user)
+            sessionStore.clearPendingOtpContext()
+            onAuthenticated()
 
         case .reset(let email):
             try await resetPasswordUseCase.execute(email: email)
             successMessage = "Reset link sent to \(email)"
+            sessionStore.clearPendingOtpContext()
         }
-
-        if case .reset = context {
-            return
-        }
-
-        if sessionStore.currentUser == nil {
-            let fallbackEmail = verifiedEmail ?? ""
-            let profile = UserProfile(id: UUID(), name: "FinTrack User", email: fallbackEmail.isEmpty ? (verifiedPhone ?? "") : fallbackEmail)
-            try await accountStore.save(user: profile)
-            sessionStore.update(user: profile)
-        }
-
-        sessionStore.clearPendingOtpContext()
     }
 }

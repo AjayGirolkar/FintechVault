@@ -1,38 +1,40 @@
-//
-//  FinAuthLandingViewModel.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import Foundation
+import OSLog
 
+@Observable
 @MainActor
-final class FinAuthLandingViewModel: ObservableObject {
-    @Published private(set) var errorMessage: String?
-    @Published private(set) var isLoading: Bool = false
+final class FinAuthLandingViewModel {
+    private(set) var errorMessage: String?
+    private(set) var isLoading: Bool = false
 
-    private let socialAuthService: SocialAuthServicing
+    private let socialAuthService: any SocialAuthServicing
     private let sessionStore: AuthSessionStore
-    private let accountStore: AuthAccountStore
+    private let accountStore: any AuthUserStoreing
+    private let onAuthenticated: () -> Void
 
-    init(socialAuthService: SocialAuthServicing, sessionStore: AuthSessionStore, accountStore: AuthAccountStore) {
+    init(
+        socialAuthService: any SocialAuthServicing,
+        sessionStore: AuthSessionStore,
+        accountStore: any AuthUserStoreing,
+        onAuthenticated: @escaping () -> Void
+    ) {
         self.socialAuthService = socialAuthService
         self.sessionStore = sessionStore
         self.accountStore = accountStore
+        self.onAuthenticated = onAuthenticated
     }
 
     func signInWithGoogle() async {
         isLoading = true
         defer { isLoading = false }
         do {
-            let result = try await socialAuthService.signInWithGoogle()
-            let firebaseUser = result.user
-            let profile = UserProfile(id: UUID(), name: firebaseUser.displayName ?? "FinTrack User", email: firebaseUser.email ?? "")
-            try await accountStore.save(user: profile)
-            sessionStore.update(user: profile)
+            let user = try await socialAuthService.signInWithGoogle()
+            try await accountStore.save(user: user)
+            sessionStore.update(user: user)
             errorMessage = nil
+            onAuthenticated()
         } catch {
+            Logger.app.error("Google sign-in failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }
@@ -41,13 +43,13 @@ final class FinAuthLandingViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let result = try await socialAuthService.signInWithApple()
-            let firebaseUser = result.user
-            let profile = UserProfile(id: UUID(), name: firebaseUser.displayName ?? "FinTrack User", email: firebaseUser.email ?? "")
-            try await accountStore.save(user: profile)
-            sessionStore.update(user: profile)
+            let user = try await socialAuthService.signInWithApple()
+            try await accountStore.save(user: user)
+            sessionStore.update(user: user)
             errorMessage = nil
+            onAuthenticated()
         } catch {
+            Logger.app.error("Apple sign-in failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }

@@ -1,22 +1,17 @@
-//
-//  FinForgotPasswordViewModel.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import Foundation
+import OSLog
 
+@Observable
 @MainActor
-final class FinForgotPasswordViewModel: ObservableObject {
-    @Published var email: String = ""
-    @Published var confirmationMessage: String?
-    @Published var errorMessage: String?
-    @Published private(set) var isLoading: Bool = false
+final class FinForgotPasswordViewModel {
+    var email: String = ""
+    var confirmationMessage: String?
+    var errorMessage: String?
+    private(set) var isLoading: Bool = false
 
-    private let resetUseCase: ResetPasswordUseCase
+    private let resetUseCase: any ResetPasswordUseCasing
 
-    init(resetUseCase: ResetPasswordUseCase) {
+    init(resetUseCase: any ResetPasswordUseCasing) {
         self.resetUseCase = resetUseCase
     }
 
@@ -29,6 +24,7 @@ final class FinForgotPasswordViewModel: ObservableObject {
             confirmationMessage = "Reset link sent to \(email)"
             errorMessage = nil
         } catch {
+            Logger.app.error("Password reset failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }

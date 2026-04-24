@@ -1,30 +1,33 @@
-//
-//  FinSignupViewModel.swift
-//  ReferenceiOSProject
-//
-//  Created by Ajay Girolkar on 02/10/26.
-//
-
 import Foundation
+import OSLog
 
+@Observable
 @MainActor
-final class FinSignupViewModel: ObservableObject {
-    @Published var name: String = ""
-    @Published var email: String = ""
-    @Published var password: String = ""
-    @Published var errorMessage: String?
-    @Published private(set) var isLoading: Bool = false
+final class FinSignupViewModel {
+    var name: String = ""
+    var email: String = ""
+    var password: String = ""
+    var errorMessage: String?
+    private(set) var isLoading: Bool = false
 
-    private let signUpUseCase: SignUpUseCase
+    private let signUpUseCase: any SignUpUseCasing
     private let sessionStore: AuthSessionStore
-    private let tokenProvider: TokenProvider
-    private let accountStore: AuthAccountStore
+    private let tokenProvider: any TokenProviding
+    private let accountStore: any AuthUserStoreing
+    private let onAuthenticated: () -> Void
 
-    init(signUpUseCase: SignUpUseCase, sessionStore: AuthSessionStore, tokenProvider: TokenProvider, accountStore: AuthAccountStore) {
+    init(
+        signUpUseCase: any SignUpUseCasing,
+        sessionStore: AuthSessionStore,
+        tokenProvider: any TokenProviding,
+        accountStore: any AuthUserStoreing,
+        onAuthenticated: @escaping () -> Void
+    ) {
         self.signUpUseCase = signUpUseCase
         self.sessionStore = sessionStore
         self.tokenProvider = tokenProvider
         self.accountStore = accountStore
+        self.onAuthenticated = onAuthenticated
     }
 
     func signUp() async {
@@ -32,16 +35,16 @@ final class FinSignupViewModel: ObservableObject {
             try AuthValidator.validateName(name)
             try AuthValidator.validateEmail(email)
             try AuthValidator.validatePassword(password)
-
             isLoading = true
             defer { isLoading = false }
-
             let (user, tokens) = try await signUpUseCase.execute(name: name, email: email, password: password)
             try await tokenProvider.store(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
             try await accountStore.save(user: user)
             sessionStore.update(user: user)
             errorMessage = nil
+            onAuthenticated()
         } catch {
+            Logger.app.error("Sign up failed: \(error)")
             errorMessage = error.localizedDescription
         }
     }

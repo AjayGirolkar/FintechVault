@@ -35,6 +35,7 @@ final class PaymentViewModel: ObservableObject {
     @Published var showSuccessScreen = false
     @Published var currentOrderId: String?
     @Published var currentPaymentId: String?
+    @Published var currentReceipt: PaymentReceipt?
     
     // Amount
     let amount: Double
@@ -185,6 +186,10 @@ final class PaymentViewModel: ObservableObject {
                 
                 if verified {
                     paymentStatus = .succeeded
+                    currentReceipt = buildReceipt(
+                        paymentId: paymentId,
+                        orderId: order.id
+                    )
                     showSuccessScreen = true
                     print("✅ Payment verified successfully")
                 } else {
@@ -289,6 +294,47 @@ final class PaymentViewModel: ObservableObject {
         paymentStatus = nil
         errorMessage = nil
         showSuccessScreen = false
+        currentReceipt = nil
+    }
+
+    private func buildReceipt(paymentId: String, orderId: String) -> PaymentReceipt {
+        let kind: PaymentReceipt.Kind = {
+            switch selectedPaymentMethod {
+            case .upi:        return .upiSend
+            case .netBanking: return .bankTransfer
+            case .card, .wallet: return .billPayment
+            }
+        }()
+
+        let counterparty: String = {
+            switch selectedPaymentMethod {
+            case .card:       return cardHolderName.isEmpty ? "Card Payment" : cardHolderName
+            case .upi:        return upiId.isEmpty ? (selectedUPIApp?.rawValue ?? "UPI") : upiId
+            case .netBanking: return selectedBank?.rawValue ?? "Net Banking"
+            case .wallet:     return selectedWallet?.rawValue ?? "Wallet"
+            }
+        }()
+
+        let suffix: String = {
+            switch selectedPaymentMethod {
+            case .card:
+                let digits = cardNumber.filter { $0.isNumber }
+                return digits.count >= 4 ? String(digits.suffix(4)) : "••••"
+            default:
+                return "••••"
+            }
+        }()
+
+        return PaymentReceipt(
+            id: UUID(),
+            kind: kind,
+            amount: Money(amount: Decimal(amount), currencyCode: currency),
+            counterpartyName: counterparty,
+            referenceID: paymentId,
+            note: nil,
+            completedAt: Date(),
+            sourceAccountSuffix: suffix
+        )
     }
     
     func formatCardNumber(_ input: String) -> String {

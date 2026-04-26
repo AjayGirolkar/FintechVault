@@ -18,11 +18,10 @@ struct FinPaymentView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                if viewModel.showSuccessScreen {
+                if viewModel.showSuccessScreen, let receipt = viewModel.currentReceipt {
                     PaymentSuccessView(
-                        amount: viewModel.formattedAmount,
-                        paymentMethod: viewModel.selectedPaymentMethod,
-                        onDismiss: { dismiss() }
+                        receipt: receipt,
+                        onDone: { dismiss() }
                     )
                 } else {
                     mainContent

@@ -14,3 +14,6 @@ Claude/.env
 Claude/.tmp/
 Claude/credentials.json
 Claude/token.json
+
+# Xcode secrets — never commit
+FinVault/Secrets.xcconfig

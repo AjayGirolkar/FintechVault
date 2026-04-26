@@ -17,20 +17,12 @@ struct PaymentConfiguration {
         // TODO: Replace with your actual Razorpay keys
         // Get keys from: https://dashboard.razorpay.com/app/keys
         
-        /// Razorpay Key ID (Public key - safe to store in app)
-        /// Test Mode: Starts with "rzp_test_"
-        /// Live Mode: Starts with "rzp_live_"
         static var keyId: String {
-            // You can add your test key here, or load from environment
-            #if DEBUG
-            return ProcessInfo.processInfo.environment["RAZORPAY_KEY_ID"] ?? "rzp_test_YOUR_KEY_HERE"
-            #else
-            return ProcessInfo.processInfo.environment["RAZORPAY_KEY_ID"] ?? "rzp_live_YOUR_KEY_HERE"
-            #endif
+            Bundle.main.object(forInfoDictionaryKey: "RAZORPAY_KEY_ID") as? String ?? ""
         }
         
         /// Company/App name shown in Razorpay checkout
-        static let companyName = "FinTrackPro"
+        static let companyName = "FinVault"
         
         /// Company logo URL (optional)
         static let companyLogo: String? = nil
@@ -38,9 +30,8 @@ struct PaymentConfiguration {
         /// Theme color for Razorpay checkout (hex format)
         static let themeColor = "#3399cc"
         
-        /// Enable/disable Razorpay integration
         static var isEnabled: Bool {
-            return !keyId.contains("YOUR_KEY_HERE")
+            !keyId.isEmpty && !keyId.contains("YOUR_KEY_HERE")
         }
     }
     

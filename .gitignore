@@ -17,3 +17,6 @@ Claude/token.json
 
 # Xcode secrets — never commit
 FinVault/Secrets.xcconfig
+FinVault/FinVault/Secrets.*.xcconfig
+**/Secrets.Debug.xcconfig
+**/Secrets.Release.xcconfig

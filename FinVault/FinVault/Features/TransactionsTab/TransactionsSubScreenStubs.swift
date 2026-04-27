@@ -33,6 +33,10 @@ final class SendMoneyUPIViewModel {
         self.onCancel = onCancel
     }
 
+    var canPay: Bool {
+        !vpa.isEmpty && vpa.contains("@") && !amount.isEmpty
+    }
+
     func onAppear() async {
         do {
             accounts = try await accountsRepository.fetchAccounts()
@@ -42,6 +46,7 @@ final class SendMoneyUPIViewModel {
     }
 
     func resolveVPA() async {
+        guard vpa.contains("@") else { resolvedName = nil; return }
         isResolvingVPA = true
         resolvedName = try? await useCase.resolveVPA(vpa)
         isResolvingVPA = false
@@ -84,6 +89,7 @@ struct SendMoneyUPIView: View {
                     .keyboardType(.emailAddress)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
+                    .onChange(of: viewModel.vpa) { _, _ in Task { await viewModel.resolveVPA() } }
                     .onSubmit { Task { await viewModel.resolveVPA() } }
                 if viewModel.isResolvingVPA {
                     HStack { Spacer(); ProgressView(); Spacer() }
@@ -119,7 +125,7 @@ struct SendMoneyUPIView: View {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: viewModel.cancel) }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Pay") { Task { await viewModel.pay() } }
-                    .disabled(viewModel.vpa.isEmpty || viewModel.amount.isEmpty || viewModel.resolvedName == nil)
+                    .disabled(!viewModel.canPay)
             }
         }
         .task { await viewModel.onAppear() }

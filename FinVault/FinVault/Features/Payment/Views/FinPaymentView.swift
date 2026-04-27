@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct FinPaymentView: View {
-    @StateObject private var viewModel: PaymentViewModel
+    @State private var viewModel: PaymentViewModel
     @Environment(\.dismiss) private var dismiss
-    
+
     init(amount: Double, currency: String = "INR") {
-        _viewModel = StateObject(wrappedValue: PaymentViewModel(amount: amount, currency: currency))
+        _viewModel = State(wrappedValue: PaymentViewModel(amount: amount, currency: currency))
     }
     
     var body: some View {
@@ -45,18 +45,27 @@ struct FinPaymentView: View {
                 amountSection
                 paymentMethodSelector
                 paymentDetailsSection
-                
+
                 Spacer(minLength: 20)
-                
+
                 if let error = viewModel.errorMessage {
                     errorBanner(error)
                 }
-                
+
                 payButton
             }
             .padding()
         }
         .background(Color(.systemGroupedBackground))
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+            }
+        }
     }
     
     // MARK: - Amount Section
@@ -118,6 +127,10 @@ struct FinPaymentView: View {
                 NetBankingPaymentView(viewModel: viewModel)
             case .wallet:
                 WalletPaymentView(viewModel: viewModel)
+            case .bankTransfer:
+                BankTransferPaymentView(viewModel: viewModel)
+            case .billPayment:
+                BillerPickerView(viewModel: viewModel)
             }
         }
     }

@@ -15,24 +15,30 @@ enum PaymentMethodType: String, CaseIterable, Identifiable {
     case upi = "UPI"
     case netBanking = "Net Banking"
     case wallet = "Wallet"
-    
+    case bankTransfer = "Bank Transfer"
+    case billPayment = "Bill Payment"
+
     var id: String { rawValue }
-    
+
     var icon: String {
         switch self {
-        case .card: return "creditcard.fill"
-        case .upi: return "arrow.up.right.square.fill"
-        case .netBanking: return "building.columns.fill"
-        case .wallet: return "wallet.pass.fill"
+        case .card:         return "creditcard.fill"
+        case .upi:          return "arrow.up.right.square.fill"
+        case .netBanking:   return "building.columns.fill"
+        case .wallet:       return "wallet.pass.fill"
+        case .bankTransfer: return "arrow.left.arrow.right.square.fill"
+        case .billPayment:  return "doc.text.fill"
         }
     }
-    
+
     var color: Color {
         switch self {
-        case .card: return .blue
-        case .upi: return .green
-        case .netBanking: return .orange
-        case .wallet: return .purple
+        case .card:         return .blue
+        case .upi:          return .green
+        case .netBanking:   return .orange
+        case .wallet:       return .purple
+        case .bankTransfer: return .teal
+        case .billPayment:  return .red
         }
     }
 }

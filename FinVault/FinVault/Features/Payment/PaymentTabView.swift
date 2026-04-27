@@ -29,6 +29,15 @@ struct PaymentTabView: View {
             }
             .navigationTitle("Payments")
             .background(Color(.systemGroupedBackground))
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    }
+                }
+            }
             .sheet(isPresented: $showPaymentSheet) {
                 FinPaymentView(amount: selectedAmount, currency: "INR")
             }
@@ -113,11 +122,13 @@ struct PaymentTabView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Payment Methods")
                 .font(.headline)
-            
+
             FeatureRow(icon: "creditcard.fill", title: "Cards", description: "Credit & Debit Cards", color: .blue)
             FeatureRow(icon: "arrow.up.right.square.fill", title: "UPI", description: "PhonePe, Google Pay & more", color: .green)
             FeatureRow(icon: "building.columns.fill", title: "Net Banking", description: "All major banks supported", color: .orange)
             FeatureRow(icon: "wallet.pass.fill", title: "Wallets", description: "Digital wallets", color: .purple)
+            FeatureRow(icon: "arrow.left.arrow.right.square.fill", title: "Bank Transfer", description: "NEFT/IMPS via IFSC", color: .teal)
+            FeatureRow(icon: "doc.text.fill", title: "Bill Payment", description: "Electricity, DTH, Gas & more", color: .red)
         }
         .padding()
         .background(Color(.systemBackground))

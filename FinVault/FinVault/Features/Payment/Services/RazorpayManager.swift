@@ -8,11 +8,10 @@
 
 import Foundation
 import UIKit
+import os
 
-// Conditional import - only if SDK is properly linked
-#if canImport(RazorpayCheckout)
-import RazorpayCheckout
-#endif
+import Razorpay
+import RazorpayCore
 
 // MARK: - Razorpay Manager
 
@@ -21,17 +20,12 @@ import RazorpayCheckout
 /// Add package: https://github.com/razorpay/razorpay-pod
 @MainActor
 class RazorpayManager: NSObject {
-    
-    // MARK: - Singleton
-    
+
     static let shared = RazorpayManager()
-    
-    // MARK: - Properties
-    
-    #if canImport(RazorpayCheckout)
+
+    private static let logger = Logger(subsystem: "com.ajaygirolkar.fintechvault", category: "payment")
+
     private var razorpay: RazorpayCheckout?
-    #endif
-    
     private var paymentCompletion: ((Result<RazorpayPaymentResult, Error>) -> Void)?
     private var currentOrderId: String?
     
@@ -45,20 +39,13 @@ class RazorpayManager: NSObject {
     // MARK: - Setup
     
     private func setupRazorpay() {
-        #if canImport(RazorpayCheckout)
         let keyId = PaymentConfiguration.Razorpay.keyId
-        guard !keyId.contains("YOUR_KEY_HERE") else {
-            print("⚠️ Razorpay SDK: Key not configured. Add your key in PaymentConfiguration.swift")
+        guard !keyId.isEmpty && !keyId.contains("YOUR_KEY_HERE") else {
+            Self.logger.warning("Razorpay key not configured — set RAZORPAY_KEY_ID in Secrets.xcconfig")
             return
         }
-        
         razorpay = RazorpayCheckout.initWithKey(keyId, andDelegate: self)
-        print("✅ Razorpay SDK initialized with key: \(keyId.prefix(15))...")
-        #else
-        print("⚠️ Razorpay SDK not linked to target")
-        print("   Follow steps in FIX_RAZORPAY_SDK.md to link RazorpayCheckout")
-        print("   Using test mode for now...")
-        #endif
+        Self.logger.info("Razorpay SDK initialized with key: \(keyId.prefix(12))...")
     }
     
     // MARK: - Public Methods
@@ -69,7 +56,6 @@ class RazorpayManager: NSObject {
         paymentDetails: PaymentDetails,
         completion: @escaping (Result<RazorpayPaymentResult, Error>) -> Void
     ) {
-        #if canImport(RazorpayCheckout)
         guard let razorpay = razorpay else {
             completion(.failure(RazorpayError.sdkNotInitialized))
             return
@@ -83,16 +69,20 @@ class RazorpayManager: NSObject {
             "key": PaymentConfiguration.Razorpay.keyId,
             "amount": Int(order.amount * 100), // Convert to paise
             "currency": order.currency,
-            "order_id": order.id,
             "name": PaymentConfiguration.Razorpay.companyName,
             "theme": ["color": PaymentConfiguration.Razorpay.themeColor]
         ]
-        
+
+        // Only include order_id when it's a real Razorpay order (not a mock/dev order)
+        if !order.id.hasPrefix("order_test_") {
+            options["order_id"] = order.id
+        }
+
         // Add company logo if available
         if let logo = PaymentConfiguration.Razorpay.companyLogo {
             options["image"] = logo
         }
-        
+
         // Add receipt if available
         if let receipt = order.receipt {
             options["receipt"] = receipt
@@ -125,49 +115,37 @@ class RazorpayManager: NSObject {
             options["wallet"] = wallet
         }
         
-        print("🚀 Launching Razorpay checkout...")
-        print("   Order ID: \(order.id)")
-        print("   Amount: \(order.currency) \(order.amount)")
-        
-        // Launch Razorpay checkout
+        Self.logger.info("Launching Razorpay checkout for order: \(order.id, privacy: .private)")
         razorpay.open(options)
-        #else
-        // SDK not linked - return error
-        print("❌ Razorpay SDK not linked to target")
-        print("   Follow steps in FIX_RAZORPAY_SDK.md")
-        completion(.failure(RazorpayError.sdkNotLinked))
-        #endif
     }
     
     /// Check if Razorpay SDK is available and configured
     nonisolated static var isAvailable: Bool {
-        #if canImport(RazorpayCheckout)
         let keyId = PaymentConfiguration.Razorpay.keyId
-        return !keyId.contains("YOUR_KEY_HERE")
-        #else
-        return false
-        #endif
+        return !keyId.isEmpty && !keyId.contains("YOUR_KEY_HERE")
     }
 }
 
 // MARK: - Razorpay Delegate
 
-#if canImport(RazorpayCheckout)
 extension RazorpayManager: RazorpayPaymentCompletionProtocol {
     
-    func onPaymentSuccess(_ payment_id: String, andData response: [AnyHashable: Any]?) {
-        print("✅ Razorpay payment success!")
-        print("   Payment ID: \(payment_id)")
+    func onPaymentSuccess(_ payment_id: String) {
+        onPaymentSuccess(payment_id, andData: [:])
+    }
+    
+    func onPaymentSuccess(_ payment_id: String, andData response: [AnyHashable: Any]) {
+        RazorpayManager.logger.info("Razorpay payment success: \(payment_id, privacy: .private)")
         
         // Extract signature if available
-        let signature = response?["razorpay_signature"] as? String
-        let orderId = response?["razorpay_order_id"] as? String ?? currentOrderId ?? ""
+        let signature = response["razorpay_signature"] as? String
+        let orderId = response["razorpay_order_id"] as? String ?? currentOrderId ?? ""
         
         let result = RazorpayPaymentResult(
             paymentId: payment_id,
             orderId: orderId,
             signature: signature,
-            response: response
+            response: response as [AnyHashable: Any]
         )
         
         paymentCompletion?(.success(result))
@@ -175,10 +153,12 @@ extension RazorpayManager: RazorpayPaymentCompletionProtocol {
         currentOrderId = nil
     }
     
-    func onPaymentError(_ code: Int32, description: String, andData response: [AnyHashable: Any]?) {
-        print("❌ Razorpay payment error!")
-        print("   Code: \(code)")
-        print("   Description: \(description)")
+    func onPaymentError(_ code: Int32, description: String) {
+        onPaymentError(code, description: description, andData: [:])
+    }
+    
+    func onPaymentError(_ code: Int32, description: String, andData response: [AnyHashable: Any]) {
+        RazorpayManager.logger.error("Razorpay error \(code): \(description, privacy: .public)")
         
         let error = RazorpayError.paymentFailed(code: Int(code), message: description)
         paymentCompletion?(.failure(error))
@@ -186,7 +166,6 @@ extension RazorpayManager: RazorpayPaymentCompletionProtocol {
         currentOrderId = nil
     }
 }
-#endif
 
 // MARK: - Razorpay Payment Result
 

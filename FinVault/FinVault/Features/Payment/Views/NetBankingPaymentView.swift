@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct NetBankingPaymentView: View {
-    @ObservedObject var viewModel: PaymentViewModel
+    @Bindable var viewModel: PaymentViewModel
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {

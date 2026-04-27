@@ -6,14 +6,14 @@
 //
 
 import Foundation
+import os
 
 // MARK: - Payment Backend Service
 
-/// Handles communication with backend payment APIs
 class PaymentBackendService {
-    
-    // MARK: - Properties
-    
+
+    private static let logger = Logger(subsystem: "com.ajaygirolkar.fintechvault", category: "payment")
+
     private let baseURL: String
     private let session: URLSession
     
@@ -81,10 +81,9 @@ class PaymentBackendService {
     /// Verify payment signature on backend
     func verifyPayment(orderId: String, paymentId: String, signature: String) async throws -> Bool {
         
-        // If backend is not configured, simulate verification
         guard PaymentConfiguration.Backend.isEnabled else {
-            print("🧪 Test Mode: Simulating payment verification...")
-            try await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
+            Self.logger.debug("Backend disabled — simulating verification")
+            try await Task.sleep(nanoseconds: 1_000_000_000)
             return true
         }
         
@@ -130,10 +129,9 @@ class PaymentBackendService {
     /// Get payment status from backend
     func getPaymentStatus(paymentId: String) async throws -> PaymentStatus {
         
-        // If backend is not configured, return mock status
         guard PaymentConfiguration.Backend.isEnabled else {
-            print("🧪 Test Mode: Returning mock payment status...")
-            try await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
+            Self.logger.debug("Backend disabled — returning mock status")
+            try await Task.sleep(nanoseconds: 500_000_000)
             return .succeeded
         }
         
@@ -170,8 +168,7 @@ class PaymentBackendService {
     
     /// Create a mock order for testing
     private func createMockOrder(amount: Double, currency: String, receipt: String) -> PaymentOrder {
-        print("🧪 Test Mode: Creating mock order...")
-        
+        Self.logger.debug("Creating mock order")
         return PaymentOrder(
             id: "order_test_\(UUID().uuidString.prefix(14))",
             amount: amount,

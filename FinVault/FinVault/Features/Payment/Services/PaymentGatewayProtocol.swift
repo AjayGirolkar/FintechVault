@@ -47,24 +47,34 @@ struct PaymentOrder: Codable {
 // MARK: - Payment Details
 
 struct PaymentDetails {
-    // Card details
+    // Card
     var cardNumber: String?
     var cardHolderName: String?
     var expiryMonth: String?
     var expiryYear: String?
     var cvv: String?
-    
-    // UPI details
+
+    // UPI
     var upiId: String?
     var upiApp: UPIApp?
-    
+
     // Net Banking
     var bankCode: String?
-    
+
     // Wallet
     var walletProvider: String?
-    
-    // Customer details
+
+    // Bank Transfer
+    var bankAccountNumber: String?
+    var ifscCode: String?
+    var beneficiaryName: String?
+
+    // Bill Payment
+    var billerCategory: String?
+    var billerName: String?
+    var billerCustomerId: String?
+
+    // Customer
     var customerEmail: String?
     var customerPhone: String?
     var customerName: String?

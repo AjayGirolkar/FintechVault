@@ -7,16 +7,14 @@
 
 import Foundation
 import UIKit
+import os
 
 // MARK: - Razorpay Service
 
-/// Razorpay payment gateway implementation
-/// Note: Requires Razorpay SDK to be installed via Swift Package Manager
-/// Add package: https://github.com/razorpay/razorpay-pod
 class RazorpayService: PaymentGatewayProtocol {
-    
-    // MARK: - Properties
-    
+
+    private static let logger = Logger(subsystem: "com.ajaygirolkar.fintechvault", category: "payment")
+
     private let keyId: String
     private let backendService: PaymentBackendService
     
@@ -103,9 +101,8 @@ class RazorpayService: PaymentGatewayProtocol {
         paymentDetails: PaymentDetails
     ) async throws -> PaymentResult {
         
-        // Check if Razorpay SDK is available and configured
         guard RazorpayManager.isAvailable else {
-            print("⚠️ Razorpay SDK not available. Using test mode.")
+            Self.logger.warning("Razorpay SDK unavailable — falling back to simulation")
             return try await simulatePayment(order: order, paymentMethod: paymentMethod)
         }
         
@@ -154,10 +151,7 @@ class RazorpayService: PaymentGatewayProtocol {
         paymentMethod: PaymentMethodType
     ) async throws -> PaymentResult {
         
-        print("🧪 Test Mode: Simulating payment...")
-        print("   Order ID: \(order.id)")
-        print("   Amount: \(order.currency) \(order.amount)")
-        print("   Method: \(paymentMethod.rawValue)")
+        Self.logger.debug("Simulating payment — order: \(order.id, privacy: .private) method: \(paymentMethod.rawValue, privacy: .public)")
         
         // Simulate network delay
         try await Task.sleep(nanoseconds: 2_000_000_000) // 2 seconds

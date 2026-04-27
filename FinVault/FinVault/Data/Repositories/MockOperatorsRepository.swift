@@ -7,9 +7,11 @@ struct MockOperatorsRepository: OperatorsRepositorying {
         let digits = phone.filter { $0.isNumber }
         let prefix4 = String(digits.prefix(4))
         let prefix3 = String(digits.prefix(3))
-        return Self.operators.first { op in
-            op.prefixes.contains(prefix4) || op.prefixes.contains(prefix3)
+        if let match = Self.operators.first(where: { $0.prefixes.contains(prefix4) || $0.prefixes.contains(prefix3) }) {
+            return match
         }
+        // Fallback: any 10-digit number gets Jio (dev/demo mode)
+        return digits.count == 10 ? Self.operators.first : nil
     }
 
     func plans(for operatorID: UUID) async throws -> [RechargePlan] {

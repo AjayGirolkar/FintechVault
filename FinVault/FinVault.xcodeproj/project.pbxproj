@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AB6449FC2F9F663800E7D751 /* RazorpayCheckout in Frameworks */ = {isa = PBXBuildFile; productRef = AB6449FB2F9F663800E7D751 /* RazorpayCheckout */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		AB64296A2F94DBDC00E7D751 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB6449FC2F9F663800E7D751 /* RazorpayCheckout in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 				AB64295E2F94DBD900E7D751 /* FinVault */,
 				AB64296C2F94DBDC00E7D751 /* FinVaultTests */,
 				AB6429762F94DBDC00E7D751 /* FinVaultUITests */,
+				AB6449FA2F9F663800E7D751 /* Frameworks */,
 				AB64295D2F94DBD900E7D751 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,6 +96,13 @@
 				AB6429732F94DBDC00E7D751 /* FinVaultUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AB6449FA2F9F663800E7D751 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,6 +125,7 @@
 			);
 			name = FinVault;
 			packageProductDependencies = (
+				AB6449FB2F9F663800E7D751 /* RazorpayCheckout */,
 			);
 			productName = FinVault;
 			productReference = AB64295C2F94DBD900E7D751 /* FinVault.app */;
@@ -198,7 +212,7 @@
 			packageReferences = (
 				AB64401C2F9BCC3500E7D751 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				AB64401D2F9BCC5000E7D751 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
-				AB64401E2F9BCC5E00E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */,
+				AB6449F92F9E278900E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AB64295D2F94DBD900E7D751 /* Products */;
@@ -406,21 +420,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B7N28739PP;
 				ENABLE_PREVIEWS = YES;
-				EXCLUDED_SOURCE_FILE_NAMES = (
-					CardPaymentView.swift,
-					FinPaymentView.swift,
-					NetBankingPaymentView.swift,
-					PaymentBackendService.swift,
-					PaymentConfiguration.swift,
-					PaymentGatewayProtocol.swift,
-					PaymentModels.swift,
-					PaymentTabView.swift,
-					PaymentViewModel.swift,
-					RazorpayManager.swift,
-					RazorpayService.swift,
-					UPIPaymentView.swift,
-					WalletPaymentView.swift,
-				);
+				EXCLUDED_SOURCE_FILE_NAMES = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FinVault uses the camera to scan UPI QR codes for payments.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Allow FinVault to access camera for biometrics";
@@ -457,21 +457,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B7N28739PP;
 				ENABLE_PREVIEWS = YES;
-				EXCLUDED_SOURCE_FILE_NAMES = (
-					CardPaymentView.swift,
-					FinPaymentView.swift,
-					NetBankingPaymentView.swift,
-					PaymentBackendService.swift,
-					PaymentConfiguration.swift,
-					PaymentGatewayProtocol.swift,
-					PaymentModels.swift,
-					PaymentTabView.swift,
-					PaymentViewModel.swift,
-					RazorpayManager.swift,
-					RazorpayService.swift,
-					UPIPaymentView.swift,
-					WalletPaymentView.swift,
-				);
+				EXCLUDED_SOURCE_FILE_NAMES = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FinVault uses the camera to scan UPI QR codes for payments.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Allow FinVault to access camera for biometrics";
@@ -639,7 +625,7 @@
 				minimumVersion = 9.1.0;
 			};
 		};
-		AB64401E2F9BCC5E00E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */ = {
+		AB6449F92F9E278900E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/razorpay/razorpay-pod";
 			requirement = {
@@ -648,6 +634,14 @@
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AB6449FB2F9F663800E7D751 /* RazorpayCheckout */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB6449F92F9E278900E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */;
+			productName = RazorpayCheckout;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AB6429542F94DBD900E7D751 /* Project object */;
 }

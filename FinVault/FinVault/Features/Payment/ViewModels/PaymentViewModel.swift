@@ -1,294 +1,204 @@
-//
-//  PaymentViewModel.swift
-//  ReferenceiOSProject
-//
-//  Created for FinTrackPro Payment Module
-//
-
 import SwiftUI
-internal import Combine
+import Observation
+import os
 
+@Observable
 @MainActor
-final class PaymentViewModel: ObservableObject {
-    // MARK: - Published Properties
-    
-    @Published var selectedPaymentMethod: PaymentMethodType = .card
-    @Published var selectedCardType: CardType = .credit
-    @Published var selectedUPIApp: UPIApp?
-    @Published var selectedBank: BankName?
-    @Published var selectedWallet: WalletProvider?
-    
-    // Card Details
-    @Published var cardNumber: String = ""
-    @Published var cardHolderName: String = ""
-    @Published var expiryMonth: String = ""
-    @Published var expiryYear: String = ""
-    @Published var cvv: String = ""
-    
-    // UPI Details
-    @Published var upiId: String = ""
-    
-    // Payment State
-    @Published var isProcessing = false
-    @Published var paymentStatus: PaymentStatus?
-    @Published var errorMessage: String?
-    @Published var showSuccessScreen = false
-    @Published var currentOrderId: String?
-    @Published var currentPaymentId: String?
-    @Published var currentReceipt: PaymentReceipt?
-    
-    // Amount
+final class PaymentViewModel {
+
+    // MARK: - Selection
+
+    var selectedPaymentMethod: PaymentMethodType = .card
+    var selectedCardType: CardType = .credit
+    var selectedUPIApp: UPIApp?
+    var selectedBank: BankName?
+    var selectedWallet: WalletProvider?
+
+    // MARK: - Card
+
+    var cardNumber: String = ""
+    var cardHolderName: String = ""
+    var expiryMonth: String = ""
+    var expiryYear: String = ""
+    var cvv: String = ""
+
+    // MARK: - UPI
+
+    var upiId: String = ""
+
+    // MARK: - Bank Transfer
+
+    var bankAccountNumber: String = ""
+    var confirmBankAccountNumber: String = ""
+    var ifscCode: String = ""
+    var beneficiaryName: String = ""
+
+    // MARK: - Bill Payment
+
+    var selectedBillerCategory: BillerCategory = .electricity
+    var selectedBiller: String = ""
+    var billerCustomerId: String = ""
+
+    // MARK: - State
+
+    var isProcessing = false
+    var paymentStatus: PaymentStatus?
+    var errorMessage: String?
+    var showSuccessScreen = false
+    var currentOrderId: String?
+    var currentPaymentId: String?
+    var currentReceipt: PaymentReceipt?
+
+    // MARK: - Saved Cards
+
+    var savedCards: [SavedCard] = []
+    var selectedSavedCard: SavedCard?
+    var showAddNewCard = false
+
+    // MARK: - Static
+
     let amount: Double
     let currency: String
-    
-    // Saved Cards
-    @Published var savedCards: [SavedCard] = []
-    @Published var selectedSavedCard: SavedCard?
-    @Published var showAddNewCard = false
-    
+
     // MARK: - Dependencies
-    
+
     private let paymentService: PaymentGatewayProtocol
-    
-    // MARK: - Initialization
-    
-    init(amount: Double, 
+    private static let logger = Logger(subsystem: "com.ajaygirolkar.fintechvault", category: "payment")
+
+    // MARK: - Init
+
+    init(amount: Double,
          currency: String = "INR",
          paymentService: PaymentGatewayProtocol = RazorpayService()) {
         self.amount = amount
         self.currency = currency
         self.paymentService = paymentService
         loadSavedCards()
-        
-        // Print configuration info in debug mode
-        #if DEBUG
-        print(PaymentConfiguration.debugInfo)
-        #endif
     }
-    
-    // MARK: - Computed Properties
-    
+
+    // MARK: - Computed
+
     var formattedAmount: String {
-        if currency == "INR" {
-            return "₹\(String(format: "%.2f", amount))"
-        } else {
-            return "$\(String(format: "%.2f", amount))"
-        }
+        currency == "INR" ? "₹\(String(format: "%.2f", amount))" : "$\(String(format: "%.2f", amount))"
     }
-    
+
     var isCardFormValid: Bool {
-        if selectedSavedCard != nil {
-            return true
-        }
-        
-        return !cardNumber.isEmpty &&
-               cardNumber.count == 16 &&
-               !cardHolderName.isEmpty &&
-               !expiryMonth.isEmpty &&
-               !expiryYear.isEmpty &&
-               !cvv.isEmpty &&
-               cvv.count == 3
+        if selectedSavedCard != nil { return true }
+        return !cardNumber.isEmpty && cardNumber.count == 16
+            && !cardHolderName.isEmpty
+            && !expiryMonth.isEmpty && !expiryYear.isEmpty
+            && cvv.count == 3
     }
-    
+
     var isUPIFormValid: Bool {
-        return !upiId.isEmpty && upiId.contains("@")
+        !upiId.isEmpty && upiId.contains("@")
     }
-    
-    var isNetBankingFormValid: Bool {
-        return selectedBank != nil
+
+    var isNetBankingFormValid: Bool { selectedBank != nil }
+
+    var isWalletFormValid: Bool { selectedWallet != nil }
+
+    var isBankTransferFormValid: Bool {
+        !bankAccountNumber.isEmpty
+            && bankAccountNumber == confirmBankAccountNumber
+            && ifscCode.count == 11
+            && !beneficiaryName.isEmpty
     }
-    
-    var isWalletFormValid: Bool {
-        return selectedWallet != nil
+
+    var isBillPaymentFormValid: Bool {
+        !selectedBiller.isEmpty && !billerCustomerId.isEmpty
     }
-    
+
     var canProceedWithPayment: Bool {
+        // When Razorpay is available, its checkout UI handles all method-specific entry
+        if RazorpayManager.isAvailable { return true }
         switch selectedPaymentMethod {
-        case .card:
-            return isCardFormValid
-        case .upi:
-            return selectedUPIApp != nil || isUPIFormValid
-        case .netBanking:
-            return isNetBankingFormValid
-        case .wallet:
-            return isWalletFormValid
+        case .card:         return isCardFormValid
+        case .upi:          return selectedUPIApp != nil || isUPIFormValid
+        case .netBanking:   return isNetBankingFormValid
+        case .wallet:       return isWalletFormValid
+        case .bankTransfer: return isBankTransferFormValid
+        case .billPayment:  return isBillPaymentFormValid
         }
     }
-    
+
     // MARK: - Methods
-    
+
     func loadSavedCards() {
         savedCards = [
-            SavedCard(
-                type: .credit,
-                lastFourDigits: "4242",
-                cardHolderName: "John Doe",
-                expiryMonth: "12",
-                expiryYear: "25",
-                bankName: "HDFC Bank"
-            ),
-            SavedCard(
-                type: .debit,
-                lastFourDigits: "5678",
-                cardHolderName: "John Doe",
-                expiryMonth: "08",
-                expiryYear: "26",
-                bankName: "ICICI Bank"
-            )
+            SavedCard(type: .credit, lastFourDigits: "4242", cardHolderName: "Ajay Girolkar",
+                      expiryMonth: "12", expiryYear: "25", bankName: "HDFC Bank"),
+            SavedCard(type: .debit,  lastFourDigits: "5678", cardHolderName: "Ajay Girolkar",
+                      expiryMonth: "08", expiryYear: "26", bankName: "ICICI Bank")
         ]
     }
-    
+
     func selectPaymentMethod(_ method: PaymentMethodType) {
         selectedPaymentMethod = method
         errorMessage = nil
     }
-    
+
     func processPayment() async {
         isProcessing = true
         errorMessage = nil
         paymentStatus = .processing
-        
+
         do {
-            // Step 1: Create order
             let receipt = "receipt_\(UUID().uuidString.prefix(10))"
-            let order = try await paymentService.createOrder(
-                amount: amount,
-                currency: currency,
-                receipt: receipt
-            )
-            
+            let order = try await paymentService.createOrder(amount: amount, currency: currency, receipt: receipt)
             currentOrderId = order.id
-            
-            print("✅ Order created: \(order.id)")
-            
-            // Step 2: Prepare payment details
+            Self.logger.info("Order created: \(order.id, privacy: .private)")
+
             let paymentDetails = preparePaymentDetails()
-            
-            // Step 3: Process payment
             let result = try await paymentService.processPayment(
                 order: order,
                 paymentMethod: selectedPaymentMethod,
                 paymentDetails: paymentDetails
             )
-            
             currentPaymentId = result.paymentId
-            
-            // Step 4: Verify payment if successful
-            if result.isSuccess, 
-               let paymentId = result.paymentId,
-               let signature = result.signature {
-                
-                let verified = try await paymentService.verifyPayment(
-                    orderId: order.id,
-                    paymentId: paymentId,
-                    signature: signature
-                )
-                
-                if verified {
-                    paymentStatus = .succeeded
-                    currentReceipt = buildReceipt(
-                        paymentId: paymentId,
-                        orderId: order.id
+
+            if result.isSuccess, let paymentId = result.paymentId {
+                let signature = result.signature ?? ""
+                if !signature.isEmpty && PaymentConfiguration.Backend.isEnabled {
+                    // Full server-side signature verification
+                    let verified = try await paymentService.verifyPayment(
+                        orderId: order.id, paymentId: paymentId, signature: signature
                     )
-                    showSuccessScreen = true
-                    print("✅ Payment verified successfully")
+                    if verified {
+                        paymentStatus = .succeeded
+                        currentReceipt = buildReceipt(paymentId: paymentId, orderId: order.id)
+                        showSuccessScreen = true
+                        Self.logger.info("Payment verified: \(paymentId, privacy: .private)")
+                    } else {
+                        paymentStatus = .failed
+                        errorMessage = "Payment verification failed"
+                    }
                 } else {
-                    paymentStatus = .failed
-                    errorMessage = "Payment verification failed"
-                    print("❌ Payment verification failed")
+                    // Dev/test mode: trust Razorpay success callback directly
+                    paymentStatus = .succeeded
+                    currentReceipt = buildReceipt(paymentId: paymentId, orderId: order.id)
+                    showSuccessScreen = true
+                    Self.logger.info("Payment accepted (dev mode): \(paymentId, privacy: .private)")
                 }
             } else {
                 paymentStatus = .failed
                 errorMessage = result.errorMessage ?? "Payment failed"
-                print("❌ Payment failed: \(result.errorMessage ?? "Unknown error")")
+                Self.logger.error("Payment failed: \(result.errorMessage ?? "unknown", privacy: .public)")
             }
-            
+
         } catch let error as PaymentGatewayError {
             paymentStatus = .failed
             errorMessage = error.errorDescription
-            print("❌ Payment error: \(error.errorDescription ?? "Unknown error")")
+            Self.logger.error("Gateway error: \(error.localizedDescription, privacy: .public)")
         } catch {
             paymentStatus = .failed
-            errorMessage = "An unexpected error occurred: \(error.localizedDescription)"
-            print("❌ Unexpected error: \(error.localizedDescription)")
+            errorMessage = "An unexpected error occurred"
+            Self.logger.error("Unexpected error: \(error.localizedDescription, privacy: .public)")
         }
-        
+
         isProcessing = false
     }
-    
-    private func preparePaymentDetails() -> PaymentDetails {
-        var details = PaymentDetails()
-        
-        // Add payment method specific details
-        switch selectedPaymentMethod {
-        case .card:
-            if let savedCard = selectedSavedCard {
-                // Use saved card
-                details.cardHolderName = savedCard.cardHolderName
-                details.cardNumber = savedCard.lastFourDigits
-            } else {
-                // Use manually entered card
-                details.cardNumber = cardNumber.replacingOccurrences(of: " ", with: "")
-                details.cardHolderName = cardHolderName
-                details.expiryMonth = expiryMonth
-                details.expiryYear = expiryYear
-                details.cvv = cvv
-            }
-            
-        case .upi:
-            if let upiApp = selectedUPIApp {
-                details.upiApp = upiApp
-            }
-            if !upiId.isEmpty {
-                details.upiId = upiId
-            }
-            
-        case .netBanking:
-            if let bank = selectedBank {
-                details.bankCode = getBankCode(for: bank)
-            }
-            
-        case .wallet:
-            if let wallet = selectedWallet {
-                details.walletProvider = getWalletCode(for: wallet)
-            }
-        }
-        
-        // Add customer details (you can get these from user profile)
-        details.customerEmail = "user@example.com" // TODO: Get from user profile
-        details.customerPhone = "+919876543210" // TODO: Get from user profile
-        details.customerName = cardHolderName.isEmpty ? "Customer" : cardHolderName
-        
-        return details
-    }
-    
-    private func getBankCode(for bank: BankName) -> String {
-        switch bank {
-        case .sbi: return "SBIN"
-        case .hdfc: return "HDFC"
-        case .icici: return "ICIC"
-        case .axis: return "UTIB"
-        case .kotak: return "KKBK"
-        case .pnb: return "PUNB"
-        case .bob: return "BARB"
-        case .canara: return "CNRB"
-        case .yes: return "YESB"
-        case .idfc: return "IDFB"
-        case .other: return "OTHER"
-        }
-    }
-    
-    private func getWalletCode(for wallet: WalletProvider) -> String {
-        switch wallet {
-        case .paytm: return "paytm"
-        case .phonePe: return "phonepe"
-        case .amazonPay: return "amazonpay"
-        case .mobikwik: return "mobikwik"
-        case .freecharge: return "freecharge"
-        case .other: return "other"
-        }
-    }
-    
+
     func resetPayment() {
         isProcessing = false
         paymentStatus = nil
@@ -297,29 +207,101 @@ final class PaymentViewModel: ObservableObject {
         currentReceipt = nil
     }
 
+    func formatCardNumber(_ input: String) -> String {
+        let digits = String(input.filter(\.isNumber).prefix(16))
+        var formatted = ""
+        for (i, c) in digits.enumerated() {
+            if i > 0 && i % 4 == 0 { formatted += " " }
+            formatted.append(c)
+        }
+        return formatted
+    }
+
+    func formatExpiryDate(_ input: String) -> String {
+        let digits = String(input.filter(\.isNumber).prefix(4))
+        guard digits.count >= 2 else { return digits }
+        let month = String(digits.prefix(2))
+        let year = String(digits.dropFirst(2))
+        return year.isEmpty ? month : "\(month)/\(year)"
+    }
+
+    // MARK: - Private
+
+    private func preparePaymentDetails() -> PaymentDetails {
+        var details = PaymentDetails()
+        details.customerEmail = "ajaygirolkar@gmail.com" // TODO: pull from UserProfile
+        details.customerPhone = "+919876543210"           // TODO: pull from UserProfile
+
+        switch selectedPaymentMethod {
+        case .card:
+            if let saved = selectedSavedCard {
+                details.cardHolderName = saved.cardHolderName
+                details.cardNumber = saved.lastFourDigits
+            } else {
+                details.cardNumber = cardNumber.replacingOccurrences(of: " ", with: "")
+                details.cardHolderName = cardHolderName
+                details.expiryMonth = expiryMonth
+                details.expiryYear = expiryYear
+                details.cvv = cvv
+            }
+            details.customerName = details.cardHolderName ?? "Customer"
+
+        case .upi:
+            details.upiApp = selectedUPIApp
+            if !upiId.isEmpty { details.upiId = upiId }
+            details.customerName = "Customer"
+
+        case .netBanking:
+            details.bankCode = getBankCode(for: selectedBank)
+            details.customerName = "Customer"
+
+        case .wallet:
+            details.walletProvider = getWalletCode(for: selectedWallet)
+            details.customerName = "Customer"
+
+        case .bankTransfer:
+            details.bankAccountNumber = bankAccountNumber
+            details.ifscCode = ifscCode
+            details.beneficiaryName = beneficiaryName
+            details.customerName = beneficiaryName
+
+        case .billPayment:
+            details.billerCategory = selectedBillerCategory.rawValue
+            details.billerName = selectedBiller
+            details.billerCustomerId = billerCustomerId
+            details.customerName = "Customer"
+        }
+
+        return details
+    }
+
     private func buildReceipt(paymentId: String, orderId: String) -> PaymentReceipt {
         let kind: PaymentReceipt.Kind = {
             switch selectedPaymentMethod {
-            case .upi:        return .upiSend
-            case .netBanking: return .bankTransfer
-            case .card, .wallet: return .billPayment
+            case .upi:                      return .upiSend
+            case .netBanking, .bankTransfer: return .bankTransfer
+            case .card, .wallet, .billPayment: return .billPayment
             }
         }()
 
         let counterparty: String = {
             switch selectedPaymentMethod {
-            case .card:       return cardHolderName.isEmpty ? "Card Payment" : cardHolderName
-            case .upi:        return upiId.isEmpty ? (selectedUPIApp?.rawValue ?? "UPI") : upiId
-            case .netBanking: return selectedBank?.rawValue ?? "Net Banking"
-            case .wallet:     return selectedWallet?.rawValue ?? "Wallet"
+            case .card:         return cardHolderName.isEmpty ? "Card Payment" : cardHolderName
+            case .upi:          return upiId.isEmpty ? (selectedUPIApp?.rawValue ?? "UPI") : upiId
+            case .netBanking:   return selectedBank?.rawValue ?? "Net Banking"
+            case .wallet:       return selectedWallet?.rawValue ?? "Wallet"
+            case .bankTransfer: return beneficiaryName.isEmpty ? "Bank Transfer" : beneficiaryName
+            case .billPayment:  return selectedBiller.isEmpty ? "Bill Payment" : selectedBiller
             }
         }()
 
         let suffix: String = {
             switch selectedPaymentMethod {
             case .card:
-                let digits = cardNumber.filter { $0.isNumber }
+                let digits = cardNumber.filter(\.isNumber)
                 return digits.count >= 4 ? String(digits.suffix(4)) : "••••"
+            case .bankTransfer:
+                return bankAccountNumber.count >= 4 ? String(bankAccountNumber.suffix(4)) : "••••"
             default:
                 return "••••"
             }
@@ -336,30 +318,85 @@ final class PaymentViewModel: ObservableObject {
             sourceAccountSuffix: suffix
         )
     }
-    
-    func formatCardNumber(_ input: String) -> String {
-        let digits = input.filter { $0.isNumber }
-        let limited = String(digits.prefix(16))
-        
-        var formatted = ""
-        for (index, character) in limited.enumerated() {
-            if index > 0 && index % 4 == 0 {
-                formatted += " "
-            }
-            formatted.append(character)
+
+    private func getBankCode(for bank: BankName?) -> String {
+        switch bank {
+        case .sbi:    return "SBIN"
+        case .hdfc:   return "HDFC"
+        case .icici:  return "ICIC"
+        case .axis:   return "UTIB"
+        case .kotak:  return "KKBK"
+        case .pnb:    return "PUNB"
+        case .bob:    return "BARB"
+        case .canara: return "CNRB"
+        case .yes:    return "YESB"
+        case .idfc:   return "IDFB"
+        case .other, .none: return "OTHER"
         }
-        return formatted
     }
-    
-    func formatExpiryDate(_ input: String) -> String {
-        let digits = input.filter { $0.isNumber }
-        let limited = String(digits.prefix(4))
-        
-        if limited.count >= 2 {
-            let month = String(limited.prefix(2))
-            let year = String(limited.dropFirst(2))
-            return year.isEmpty ? month : "\(month)/\(year)"
+
+    private func getWalletCode(for wallet: WalletProvider?) -> String {
+        switch wallet {
+        case .paytm:      return "paytm"
+        case .phonePe:    return "phonepe"
+        case .amazonPay:  return "amazonpay"
+        case .mobikwik:   return "mobikwik"
+        case .freecharge: return "freecharge"
+        case .other, .none: return "other"
         }
-        return limited
+    }
+}
+
+// MARK: - BillerCategory
+
+enum BillerCategory: String, CaseIterable, Identifiable {
+    case electricity = "Electricity"
+    case dth = "DTH"
+    case gas = "Gas"
+    case water = "Water"
+    case broadband = "Broadband"
+    case postpaid = "Postpaid"
+    case insurance = "Insurance"
+    case creditCard = "Credit Card"
+
+    var id: String { rawValue }
+
+    var icon: String {
+        switch self {
+        case .electricity: return "bolt.fill"
+        case .dth:         return "tv.fill"
+        case .gas:         return "flame.fill"
+        case .water:       return "drop.fill"
+        case .broadband:   return "wifi"
+        case .postpaid:    return "phone.fill"
+        case .insurance:   return "shield.fill"
+        case .creditCard:  return "creditcard.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .electricity: return .yellow
+        case .dth:         return .purple
+        case .gas:         return .orange
+        case .water:       return .blue
+        case .broadband:   return .green
+        case .postpaid:    return .teal
+        case .insurance:   return .red
+        case .creditCard:  return .indigo
+        }
+    }
+
+    var billers: [String] {
+        switch self {
+        case .electricity: return ["MSEDCL", "BESCOM", "TNEB", "UPPCL", "WBSEDCL"]
+        case .dth:         return ["Tata Play", "Airtel DTH", "Sun Direct", "Dish TV", "Videocon D2H"]
+        case .gas:         return ["Indane Gas", "HP Gas", "Bharat Gas", "IGL", "MGL"]
+        case .water:       return ["BWSSB", "MCGM", "DJB", "Chennai Metro Water"]
+        case .broadband:   return ["Airtel Fiber", "JioFiber", "ACT Fibernet", "BSNL Broadband"]
+        case .postpaid:    return ["Airtel", "Jio", "Vi", "BSNL", "MTNL"]
+        case .insurance:   return ["LIC", "HDFC Life", "Max Life", "SBI Life", "ICICI Lombard"]
+        case .creditCard:  return ["HDFC CC", "ICICI CC", "SBI CC", "Axis CC", "Kotak CC"]
+        }
     }
 }

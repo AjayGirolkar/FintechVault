@@ -1,0 +1,56 @@
+[
+  {
+    "id": "c3000003-0000-0000-0000-000000000001",
+    "accountID": "33333333-3333-3333-3333-333333333333",
+    "date": "2026-04-28T00:00:00Z",
+    "merchant": "Employer Payroll",
+    "memo": "Bonus credit",
+    "amount": { "amount": "5000.00", "currencyCode": "INR" },
+    "direction": "credit"
+  },
+  {
+    "id": "c3000003-0000-0000-0000-000000000002",
+    "accountID": "33333333-3333-3333-3333-333333333333",
+    "date": "2026-04-25T00:00:00Z",
+    "merchant": "Zerodha",
+    "memo": "Stock purchase – INFY",
+    "amount": { "amount": "1840.00", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "c3000003-0000-0000-0000-000000000003",
+    "accountID": "33333333-3333-3333-3333-333333333333",
+    "date": "2026-04-21T00:00:00Z",
+    "merchant": "Dividend Credit",
+    "memo": "HDFC Bank dividend",
+    "amount": { "amount": "320.50", "currencyCode": "INR" },
+    "direction": "credit"
+  },
+  {
+    "id": "c3000003-0000-0000-0000-000000000004",
+    "accountID": "33333333-3333-3333-3333-333333333333",
+    "date": "2026-04-15T00:00:00Z",
+    "merchant": "Employer Payroll",
+    "memo": "ESOP vest",
+    "amount": { "amount": "12500.00", "currencyCode": "INR" },
+    "direction": "credit"
+  },
+  {
+    "id": "c3000003-0000-0000-0000-000000000005",
+    "accountID": "33333333-3333-3333-3333-333333333333",
+    "date": "2026-04-10T00:00:00Z",
+    "merchant": "Zerodha",
+    "memo": "Stock purchase – TCS",
+    "amount": { "amount": "3400.00", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "c3000003-0000-0000-0000-000000000006",
+    "accountID": "33333333-3333-3333-3333-333333333333",
+    "date": "2026-04-01T00:00:00Z",
+    "merchant": "Dividend Credit",
+    "memo": "TCS dividend",
+    "amount": { "amount": "450.00", "currencyCode": "INR" },
+    "direction": "credit"
+  }
+]

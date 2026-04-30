@@ -1,7 +1,7 @@
 import Foundation
 
-struct AppNotification: Identifiable, Sendable, Equatable {
-    enum DeepLink: Sendable, Equatable, Hashable {
+struct AppNotification: Identifiable, Codable, Sendable, Equatable {
+    enum DeepLink: String, Codable, Sendable, Equatable, Hashable {
         case wealth
         case transactions
         case accounts

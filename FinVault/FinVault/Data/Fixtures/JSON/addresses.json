@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "label": "Home",
+    "line1": "12A, MG Road",
+    "line2": "Indiranagar",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "pincode": "560038",
+    "isPrimary": true
+  },
+  {
+    "id": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "label": "Office",
+    "line1": "Brigade Tech Park, Tower C",
+    "line2": null,
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "pincode": "560001",
+    "isPrimary": false
+  }
+]

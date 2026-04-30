@@ -1,6 +1,6 @@
 import Foundation
 
-struct Beneficiary: Identifiable, Sendable, Equatable {
+struct Beneficiary: Identifiable, Sendable, Equatable, Codable {
     let id: UUID
     let displayName: String
     let vpa: String?

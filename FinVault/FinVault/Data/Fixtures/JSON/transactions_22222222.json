@@ -1,0 +1,56 @@
+[
+  {
+    "id": "c2000002-0000-0000-0000-000000000001",
+    "accountID": "22222222-2222-2222-2222-222222222222",
+    "date": "2026-04-28T00:00:00Z",
+    "merchant": "Employer Payroll",
+    "memo": "Salary savings",
+    "amount": { "amount": "3200.00", "currencyCode": "INR" },
+    "direction": "credit"
+  },
+  {
+    "id": "c2000002-0000-0000-0000-000000000002",
+    "accountID": "22222222-2222-2222-2222-222222222222",
+    "date": "2026-04-25T00:00:00Z",
+    "merchant": "Amazon",
+    "memo": "Annual Prime",
+    "amount": { "amount": "139.00", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "c2000002-0000-0000-0000-000000000003",
+    "accountID": "22222222-2222-2222-2222-222222222222",
+    "date": "2026-04-14T00:00:00Z",
+    "merchant": "Employer Payroll",
+    "memo": "Salary savings",
+    "amount": { "amount": "3200.00", "currencyCode": "INR" },
+    "direction": "credit"
+  },
+  {
+    "id": "c2000002-0000-0000-0000-000000000004",
+    "accountID": "22222222-2222-2222-2222-222222222222",
+    "date": "2026-04-10T00:00:00Z",
+    "merchant": "Home Depot",
+    "memo": null,
+    "amount": { "amount": "245.60", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "c2000002-0000-0000-0000-000000000005",
+    "accountID": "22222222-2222-2222-2222-222222222222",
+    "date": "2026-04-01T00:00:00Z",
+    "merchant": "Employer Payroll",
+    "memo": "Salary savings",
+    "amount": { "amount": "3200.00", "currencyCode": "INR" },
+    "direction": "credit"
+  },
+  {
+    "id": "c2000002-0000-0000-0000-000000000006",
+    "accountID": "22222222-2222-2222-2222-222222222222",
+    "date": "2026-03-30T00:00:00Z",
+    "merchant": "Apple",
+    "memo": "iPhone purchase",
+    "amount": { "amount": "999.00", "currencyCode": "INR" },
+    "direction": "debit"
+  }
+]

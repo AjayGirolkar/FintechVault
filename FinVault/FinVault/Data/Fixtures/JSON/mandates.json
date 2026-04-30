@@ -1,0 +1,26 @@
+[
+  {
+    "id": "dddddddd-dddd-dddd-dddd-dddddddddd01",
+    "billID": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
+    "billerName": "BESCOM",
+    "billerIcon": "bolt.fill",
+    "maxAmount": { "amount": "2000", "currencyCode": "INR" },
+    "frequency": "monthly",
+    "startDate": "2026-01-28T00:00:00Z",
+    "endDate": null,
+    "status": "active",
+    "createdAt": "2026-01-28T00:00:00Z"
+  },
+  {
+    "id": "dddddddd-dddd-dddd-dddd-dddddddddd02",
+    "billID": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2",
+    "billerName": "Airtel",
+    "billerIcon": "antenna.radiowaves.left.and.right",
+    "maxAmount": { "amount": "800", "currencyCode": "INR" },
+    "frequency": "monthly",
+    "startDate": "2025-10-28T00:00:00Z",
+    "endDate": "2026-10-28T00:00:00Z",
+    "status": "active",
+    "createdAt": "2025-10-28T00:00:00Z"
+  }
+]

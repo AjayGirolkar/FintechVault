@@ -1,0 +1,38 @@
+[
+  {
+    "id": "cc020001-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "date": "2026-04-28T10:00:00Z",
+    "merchant": "Amazon",
+    "memo": "Prime order",
+    "amount": { "amount": "2499", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc020002-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "date": "2026-04-26T14:00:00Z",
+    "merchant": "Amazon",
+    "memo": "Books",
+    "amount": { "amount": "459", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc020003-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "date": "2026-04-23T00:00:00Z",
+    "merchant": "Audible",
+    "memo": "Subscription",
+    "amount": { "amount": "199", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc020004-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "date": "2026-04-20T18:00:00Z",
+    "merchant": "Amazon Fresh",
+    "memo": "Groceries",
+    "amount": { "amount": "780", "currencyCode": "INR" },
+    "direction": "debit"
+  }
+]

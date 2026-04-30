@@ -1,0 +1,44 @@
+[
+  {
+    "id": "11111111-0005-0000-0000-000000000001",
+    "assetClass": "Mutual Funds",
+    "symbol": "PPFAS",
+    "name": "PPFAS Flexi Cap",
+    "quantity": 500,
+    "quantityUnit": "units",
+    "averageBuyPrice": { "amount": "22", "currencyCode": "INR" },
+    "currentPrice": { "amount": "25.4", "currencyCode": "INR" },
+    "currentValue": { "amount": "12700", "currencyCode": "INR" },
+    "investedValue": { "amount": "11000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "25.4", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.2
+  },
+  {
+    "id": "11111111-0006-0000-0000-000000000001",
+    "assetClass": "Mutual Funds",
+    "symbol": "HDFC-INDEX",
+    "name": "HDFC Nifty 50 Index",
+    "quantity": 800,
+    "quantityUnit": "units",
+    "averageBuyPrice": { "amount": "17", "currencyCode": "INR" },
+    "currentPrice": { "amount": "19.2", "currencyCode": "INR" },
+    "currentValue": { "amount": "15360", "currencyCode": "INR" },
+    "investedValue": { "amount": "13600", "currencyCode": "INR" },
+    "dayDelta": { "amount": "-23.04", "currencyCode": "INR" },
+    "dayDeltaPercent": -0.15
+  },
+  {
+    "id": "11111111-0007-0000-0000-000000000001",
+    "assetClass": "Mutual Funds",
+    "symbol": "MIRAE-EB",
+    "name": "Mirae Emerging Bluechip",
+    "quantity": 200,
+    "quantityUnit": "units",
+    "averageBuyPrice": { "amount": "85", "currencyCode": "INR" },
+    "currentPrice": { "amount": "96.5", "currencyCode": "INR" },
+    "currentValue": { "amount": "19300", "currencyCode": "INR" },
+    "investedValue": { "amount": "17000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "57.9", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.3
+  }
+]

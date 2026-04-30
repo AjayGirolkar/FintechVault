@@ -1,0 +1,58 @@
+[
+  {
+    "id": "11111111-0001-0000-0000-000000000001",
+    "assetClass": "Stocks",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries",
+    "quantity": 25,
+    "quantityUnit": "shares",
+    "averageBuyPrice": { "amount": "2160", "currencyCode": "INR" },
+    "currentPrice": { "amount": "2864", "currencyCode": "INR" },
+    "currentValue": { "amount": "71600", "currencyCode": "INR" },
+    "investedValue": { "amount": "54000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "644.4", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.9
+  },
+  {
+    "id": "11111111-0002-0000-0000-000000000001",
+    "assetClass": "Stocks",
+    "symbol": "TCS",
+    "name": "Tata Consultancy Services",
+    "quantity": 18,
+    "quantityUnit": "shares",
+    "averageBuyPrice": { "amount": "3200", "currencyCode": "INR" },
+    "currentPrice": { "amount": "3720", "currencyCode": "INR" },
+    "currentValue": { "amount": "66960", "currencyCode": "INR" },
+    "investedValue": { "amount": "57600", "currencyCode": "INR" },
+    "dayDelta": { "amount": "-200.88", "currencyCode": "INR" },
+    "dayDeltaPercent": -0.3
+  },
+  {
+    "id": "11111111-0003-0000-0000-000000000001",
+    "assetClass": "Stocks",
+    "symbol": "INFY",
+    "name": "Infosys",
+    "quantity": 30,
+    "quantityUnit": "shares",
+    "averageBuyPrice": { "amount": "1400", "currencyCode": "INR" },
+    "currentPrice": { "amount": "1522", "currencyCode": "INR" },
+    "currentValue": { "amount": "45660", "currencyCode": "INR" },
+    "investedValue": { "amount": "42000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "228.3", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.5
+  },
+  {
+    "id": "11111111-0004-0000-0000-000000000001",
+    "assetClass": "Stocks",
+    "symbol": "HDFCBANK",
+    "name": "HDFC Bank",
+    "quantity": 15,
+    "quantityUnit": "shares",
+    "averageBuyPrice": { "amount": "1600", "currencyCode": "INR" },
+    "currentPrice": { "amount": "1678", "currencyCode": "INR" },
+    "currentValue": { "amount": "25170", "currencyCode": "INR" },
+    "investedValue": { "amount": "24000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "-25.17", "currencyCode": "INR" },
+    "dayDeltaPercent": -0.1
+  }
+]

@@ -1,0 +1,162 @@
+{
+  "netWorth": { "amount": "1279700", "currencyCode": "INR" },
+  "netWorthDelta": { "amount": "1281.91", "currencyCode": "INR" },
+  "netWorthDeltaPercent": 0.1002,
+  "allTimeDelta": { "amount": "133150", "currencyCode": "INR" },
+  "allTimeDeltaPercent": 11.61,
+  "netWorthHistory": [
+    { "date": "2026-01-29T00:00:00Z", "price": 1126136.0 },
+    { "date": "2026-02-08T00:00:00Z", "price": 1139804.0 },
+    { "date": "2026-02-18T00:00:00Z", "price": 1158952.0 },
+    { "date": "2026-02-28T00:00:00Z", "price": 1153230.0 },
+    { "date": "2026-03-10T00:00:00Z", "price": 1182616.0 },
+    { "date": "2026-03-20T00:00:00Z", "price": 1208880.0 },
+    { "date": "2026-03-30T00:00:00Z", "price": 1221340.0 },
+    { "date": "2026-04-09T00:00:00Z", "price": 1245080.0 },
+    { "date": "2026-04-19T00:00:00Z", "price": 1263924.0 },
+    { "date": "2026-04-29T00:00:00Z", "price": 1279700.0 }
+  ],
+  "assetClasses": [
+    {
+      "id": "aa000001-0000-0000-0000-000000000001",
+      "assetClass": "Stocks",
+      "currentValue": { "amount": "209390", "currencyCode": "INR" },
+      "investedValue": { "amount": "177600", "currencyCode": "INR" },
+      "dayDelta": { "amount": "646.65", "currencyCode": "INR" },
+      "dayDeltaPercent": 0.31,
+      "allTimeDeltaPercent": 17.9,
+      "sparkline": [196000, 198500, 202100, 199800, 204300, 206700, 207900, 208100, 209000, 209390],
+      "allocationPercent": 16.36
+    },
+    {
+      "id": "aa000002-0000-0000-0000-000000000001",
+      "assetClass": "Mutual Funds",
+      "currentValue": { "amount": "47360", "currencyCode": "INR" },
+      "investedValue": { "amount": "41600", "currencyCode": "INR" },
+      "dayDelta": { "amount": "60.26", "currencyCode": "INR" },
+      "dayDeltaPercent": 0.13,
+      "allTimeDeltaPercent": 13.84,
+      "sparkline": [44100, 44500, 45200, 44900, 45600, 46100, 46400, 46900, 47200, 47360],
+      "allocationPercent": 3.70
+    },
+    {
+      "id": "aa000003-0000-0000-0000-000000000001",
+      "assetClass": "NPS",
+      "currentValue": { "amount": "220000", "currencyCode": "INR" },
+      "investedValue": { "amount": "185000", "currencyCode": "INR" },
+      "dayDelta": { "amount": "110", "currencyCode": "INR" },
+      "dayDeltaPercent": 0.05,
+      "allTimeDeltaPercent": 18.92,
+      "sparkline": [207000, 209000, 211500, 210800, 213200, 215600, 216900, 218100, 219400, 220000],
+      "allocationPercent": 17.19
+    },
+    {
+      "id": "aa000004-0000-0000-0000-000000000001",
+      "assetClass": "EPF",
+      "currentValue": { "amount": "180000", "currencyCode": "INR" },
+      "investedValue": { "amount": "150000", "currencyCode": "INR" },
+      "dayDelta": { "amount": "0", "currencyCode": "INR" },
+      "dayDeltaPercent": 0.0,
+      "allTimeDeltaPercent": 20.0,
+      "sparkline": [168000, 170000, 172000, 173000, 174500, 176000, 177500, 178500, 179500, 180000],
+      "allocationPercent": 14.07
+    },
+    {
+      "id": "aa000005-0000-0000-0000-000000000001",
+      "assetClass": "Fixed Deposits",
+      "currentValue": { "amount": "160600", "currencyCode": "INR" },
+      "investedValue": { "amount": "150000", "currencyCode": "INR" },
+      "dayDelta": { "amount": "0", "currencyCode": "INR" },
+      "dayDeltaPercent": 0.0,
+      "allTimeDeltaPercent": 7.07,
+      "sparkline": [152500, 153500, 154500, 155500, 156500, 157500, 158500, 159500, 160100, 160600],
+      "allocationPercent": 12.55
+    },
+    {
+      "id": "aa000006-0000-0000-0000-000000000001",
+      "assetClass": "Gold",
+      "currentValue": { "amount": "310000", "currencyCode": "INR" },
+      "investedValue": { "amount": "290000", "currencyCode": "INR" },
+      "dayDelta": { "amount": "465", "currencyCode": "INR" },
+      "dayDeltaPercent": 0.15,
+      "allTimeDeltaPercent": 6.9,
+      "sparkline": [288000, 291000, 295000, 293000, 297000, 301000, 304000, 306500, 308500, 310000],
+      "allocationPercent": 24.22
+    },
+    {
+      "id": "aa000007-0000-0000-0000-000000000001",
+      "assetClass": "Cash",
+      "currentValue": { "amount": "152350", "currencyCode": "INR" },
+      "investedValue": { "amount": "152350", "currencyCode": "INR" },
+      "dayDelta": { "amount": "0", "currencyCode": "INR" },
+      "dayDeltaPercent": 0.0,
+      "allTimeDeltaPercent": 0.0,
+      "sparkline": [152350, 152350, 152350, 152350, 152350, 152350, 152350, 152350, 152350, 152350],
+      "allocationPercent": 11.90
+    }
+  ],
+  "sips": [
+    {
+      "id": "22222222-0001-0000-0000-000000000001",
+      "fundName": "PPFAS Flexi Cap",
+      "monthlyAmount": { "amount": "5000", "currencyCode": "INR" },
+      "status": { "type": "active" },
+      "startDate": "2024-10-28T00:00:00Z",
+      "nextInstallmentDate": "2026-05-10T00:00:00Z",
+      "totalInstallments": 24,
+      "completedInstallments": 18,
+      "linkedHoldingID": "11111111-0005-0000-0000-000000000001"
+    },
+    {
+      "id": "22222222-0002-0000-0000-000000000001",
+      "fundName": "HDFC Nifty 50 Index",
+      "monthlyAmount": { "amount": "3000", "currencyCode": "INR" },
+      "status": { "type": "active" },
+      "startDate": "2025-04-28T00:00:00Z",
+      "nextInstallmentDate": "2026-05-06T00:00:00Z",
+      "totalInstallments": 36,
+      "completedInstallments": 12,
+      "linkedHoldingID": "11111111-0006-0000-0000-000000000001"
+    },
+    {
+      "id": "22222222-0003-0000-0000-000000000001",
+      "fundName": "Mirae Emerging Bluechip",
+      "monthlyAmount": { "amount": "2000", "currencyCode": "INR" },
+      "status": { "type": "paused" },
+      "startDate": "2025-10-28T00:00:00Z",
+      "nextInstallmentDate": null,
+      "totalInstallments": 24,
+      "completedInstallments": 6,
+      "linkedHoldingID": "11111111-0007-0000-0000-000000000001"
+    }
+  ],
+  "goals": [
+    {
+      "id": "33333333-0001-0000-0000-000000000001",
+      "icon": "house.fill",
+      "name": "Down Payment",
+      "targetAmount": { "amount": "2000000", "currencyCode": "INR" },
+      "currentAmount": { "amount": "1240000", "currencyCode": "INR" },
+      "targetDate": "2029-04-28T00:00:00Z",
+      "monthlyContribution": { "amount": "25000", "currencyCode": "INR" },
+      "linkedHoldingIDs": [
+        "11111111-0005-0000-0000-000000000001",
+        "11111111-0004-0000-0000-000000000001"
+      ]
+    },
+    {
+      "id": "33333333-0002-0000-0000-000000000001",
+      "icon": "airplane.departure",
+      "name": "Retirement",
+      "targetAmount": { "amount": "10000000", "currencyCode": "INR" },
+      "currentAmount": { "amount": "1800000", "currencyCode": "INR" },
+      "targetDate": "2046-04-28T00:00:00Z",
+      "monthlyContribution": { "amount": "15000", "currencyCode": "INR" },
+      "linkedHoldingIDs": [
+        "11111111-0008-0000-0000-000000000001",
+        "11111111-0009-0000-0000-000000000001",
+        "11111111-0005-0000-0000-000000000001"
+      ]
+    }
+  ]
+}

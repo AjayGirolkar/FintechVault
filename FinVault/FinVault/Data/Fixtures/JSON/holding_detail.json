@@ -1,0 +1,29 @@
+{
+  "holding": {
+    "id": "11111111-0001-0000-0000-000000000001",
+    "assetClass": "Stocks",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries",
+    "quantity": 25,
+    "quantityUnit": "shares",
+    "averageBuyPrice": { "amount": "2160", "currencyCode": "INR" },
+    "currentPrice": { "amount": "2864", "currencyCode": "INR" },
+    "currentValue": { "amount": "71600", "currencyCode": "INR" },
+    "investedValue": { "amount": "54000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "644.4", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.9
+  },
+  "priceHistory": [
+    { "date": "2026-01-29T00:00:00Z", "price": 2519.0 },
+    { "date": "2026-02-08T00:00:00Z", "price": 2548.5 },
+    { "date": "2026-02-18T00:00:00Z", "price": 2601.0 },
+    { "date": "2026-02-28T00:00:00Z", "price": 2580.0 },
+    { "date": "2026-03-10T00:00:00Z", "price": 2640.0 },
+    { "date": "2026-03-20T00:00:00Z", "price": 2698.0 },
+    { "date": "2026-03-30T00:00:00Z", "price": 2725.0 },
+    { "date": "2026-04-09T00:00:00Z", "price": 2780.0 },
+    { "date": "2026-04-19T00:00:00Z", "price": 2838.5 },
+    { "date": "2026-04-29T00:00:00Z", "price": 2864.0 }
+  ],
+  "linkedSIPs": []
+}

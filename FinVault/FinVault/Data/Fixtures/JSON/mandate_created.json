@@ -1,0 +1,12 @@
+{
+  "id": "dddddddd-dddd-dddd-dddd-dddddddddd03",
+  "billID": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3",
+  "billerName": "New Biller",
+  "billerIcon": "creditcard",
+  "maxAmount": { "amount": "1000", "currencyCode": "INR" },
+  "frequency": "monthly",
+  "startDate": "2026-04-28T00:00:00Z",
+  "endDate": null,
+  "status": "active",
+  "createdAt": "2026-04-28T00:00:00Z"
+}

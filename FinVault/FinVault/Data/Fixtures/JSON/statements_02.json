@@ -1,0 +1,56 @@
+[
+  {
+    "id": "55550002-0002-0002-0002-000000000001",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "ownerName": "ICICI Amazon Pay",
+    "periodStart": "2026-03-28T00:00:00Z",
+    "periodEnd": "2026-04-28T00:00:00Z",
+    "closingBalance": { "amount": "4290", "currencyCode": "INR" },
+    "isPDFAvailable": false
+  },
+  {
+    "id": "55550002-0002-0002-0002-000000000002",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "ownerName": "ICICI Amazon Pay",
+    "periodStart": "2026-02-28T00:00:00Z",
+    "periodEnd": "2026-03-28T00:00:00Z",
+    "closingBalance": { "amount": "6750", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  },
+  {
+    "id": "55550002-0002-0002-0002-000000000003",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "ownerName": "ICICI Amazon Pay",
+    "periodStart": "2026-01-28T00:00:00Z",
+    "periodEnd": "2026-02-28T00:00:00Z",
+    "closingBalance": { "amount": "11200", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  },
+  {
+    "id": "55550002-0002-0002-0002-000000000004",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "ownerName": "ICICI Amazon Pay",
+    "periodStart": "2025-12-28T00:00:00Z",
+    "periodEnd": "2026-01-28T00:00:00Z",
+    "closingBalance": { "amount": "8900", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  },
+  {
+    "id": "55550002-0002-0002-0002-000000000005",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "ownerName": "ICICI Amazon Pay",
+    "periodStart": "2025-11-28T00:00:00Z",
+    "periodEnd": "2025-12-28T00:00:00Z",
+    "closingBalance": { "amount": "14300", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  },
+  {
+    "id": "55550002-0002-0002-0002-000000000006",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "ownerName": "ICICI Amazon Pay",
+    "periodStart": "2025-10-28T00:00:00Z",
+    "periodEnd": "2025-11-28T00:00:00Z",
+    "closingBalance": { "amount": "3180", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  }
+]

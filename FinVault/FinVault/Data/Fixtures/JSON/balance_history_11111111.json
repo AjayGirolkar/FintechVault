@@ -1,0 +1,18 @@
+[
+  { "date": "2026-03-30T00:00:00Z", "balance": { "amount": "5921.45", "currencyCode": "INR" } },
+  { "date": "2026-04-01T00:00:00Z", "balance": { "amount": "5876.23", "currencyCode": "INR" } },
+  { "date": "2026-04-03T00:00:00Z", "balance": { "amount": "6015.67", "currencyCode": "INR" } },
+  { "date": "2026-04-05T00:00:00Z", "balance": { "amount": "5987.34", "currencyCode": "INR" } },
+  { "date": "2026-04-07T00:00:00Z", "balance": { "amount": "6089.45", "currencyCode": "INR" } },
+  { "date": "2026-04-09T00:00:00Z", "balance": { "amount": "6045.12", "currencyCode": "INR" } },
+  { "date": "2026-04-11T00:00:00Z", "balance": { "amount": "6134.56", "currencyCode": "INR" } },
+  { "date": "2026-04-13T00:00:00Z", "balance": { "amount": "6098.78", "currencyCode": "INR" } },
+  { "date": "2026-04-15T00:00:00Z", "balance": { "amount": "6167.89", "currencyCode": "INR" } },
+  { "date": "2026-04-17T00:00:00Z", "balance": { "amount": "6201.34", "currencyCode": "INR" } },
+  { "date": "2026-04-19T00:00:00Z", "balance": { "amount": "6256.78", "currencyCode": "INR" } },
+  { "date": "2026-04-21T00:00:00Z", "balance": { "amount": "6289.45", "currencyCode": "INR" } },
+  { "date": "2026-04-23T00:00:00Z", "balance": { "amount": "6334.67", "currencyCode": "INR" } },
+  { "date": "2026-04-25T00:00:00Z", "balance": { "amount": "6398.23", "currencyCode": "INR" } },
+  { "date": "2026-04-27T00:00:00Z", "balance": { "amount": "6445.89", "currencyCode": "INR" } },
+  { "date": "2026-04-28T00:00:00Z", "balance": { "amount": "6482.19", "currencyCode": "INR" } }
+]

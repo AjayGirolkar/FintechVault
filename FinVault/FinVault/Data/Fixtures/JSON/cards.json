@@ -1,0 +1,53 @@
+[
+  {
+    "id": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "issuer": "HDFC",
+    "productName": "Millennia",
+    "lastFour": "4821",
+    "expiryMonth": 6,
+    "expiryYear": 27,
+    "network": "visa",
+    "gradientHint": "teal",
+    "outstanding": { "amount": "12340", "currencyCode": "INR" },
+    "availableCredit": { "amount": "87660", "currencyCode": "INR" },
+    "creditLimit": { "amount": "100000", "currencyCode": "INR" },
+    "minimumDue": { "amount": "840", "currencyCode": "INR" },
+    "totalDue": { "amount": "12340", "currencyCode": "INR" },
+    "dueDate": "2026-05-05T00:00:00Z",
+    "rewardPoints": 1820
+  },
+  {
+    "id": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "issuer": "ICICI",
+    "productName": "Amazon Pay",
+    "lastFour": "9173",
+    "expiryMonth": 3,
+    "expiryYear": 26,
+    "network": "visa",
+    "gradientHint": "cobalt",
+    "outstanding": { "amount": "4290", "currencyCode": "INR" },
+    "availableCredit": { "amount": "45710", "currencyCode": "INR" },
+    "creditLimit": { "amount": "50000", "currencyCode": "INR" },
+    "minimumDue": { "amount": "300", "currencyCode": "INR" },
+    "totalDue": { "amount": "4290", "currencyCode": "INR" },
+    "dueDate": "2026-05-10T00:00:00Z",
+    "rewardPoints": 3400
+  },
+  {
+    "id": "cccccccc-cccc-cccc-cccc-cccccccccc03",
+    "issuer": "SBI",
+    "productName": "SimplyCLICK",
+    "lastFour": "7201",
+    "expiryMonth": 11,
+    "expiryYear": 28,
+    "network": "mastercard",
+    "gradientHint": "rose",
+    "outstanding": { "amount": "0", "currencyCode": "INR" },
+    "availableCredit": { "amount": "200000", "currencyCode": "INR" },
+    "creditLimit": { "amount": "200000", "currencyCode": "INR" },
+    "minimumDue": { "amount": "0", "currencyCode": "INR" },
+    "totalDue": { "amount": "0", "currencyCode": "INR" },
+    "dueDate": "2026-05-18T00:00:00Z",
+    "rewardPoints": 750
+  }
+]

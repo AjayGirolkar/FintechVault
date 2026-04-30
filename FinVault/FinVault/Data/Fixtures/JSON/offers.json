@@ -1,0 +1,23 @@
+[
+  {
+    "id": "cccccccc-cccc-cccc-cccc-ccccccccccc1",
+    "title": "Start a SIP",
+    "subtitle": "Automate investing in 2 mins",
+    "ctaTitle": "Explore",
+    "deepLink": "wealth"
+  },
+  {
+    "id": "cccccccc-cccc-cccc-cccc-ccccccccccc2",
+    "title": "Pay bills on time",
+    "subtitle": "Set reminders for due dates",
+    "ctaTitle": "View bills",
+    "deepLink": "accounts"
+  },
+  {
+    "id": "cccccccc-cccc-cccc-cccc-ccccccccccc3",
+    "title": "Scan & pay faster",
+    "subtitle": "Try QR payments (demo)",
+    "ctaTitle": "Scan",
+    "deepLink": "transactions"
+  }
+]

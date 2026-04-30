@@ -1,0 +1,35 @@
+[
+  {
+    "id": "22222222-0001-0000-0000-000000000001",
+    "fundName": "PPFAS Flexi Cap",
+    "monthlyAmount": { "amount": "5000", "currencyCode": "INR" },
+    "status": { "type": "active" },
+    "startDate": "2024-10-28T00:00:00Z",
+    "nextInstallmentDate": "2026-05-10T00:00:00Z",
+    "totalInstallments": 24,
+    "completedInstallments": 18,
+    "linkedHoldingID": "11111111-0005-0000-0000-000000000001"
+  },
+  {
+    "id": "22222222-0002-0000-0000-000000000001",
+    "fundName": "HDFC Nifty 50 Index",
+    "monthlyAmount": { "amount": "3000", "currencyCode": "INR" },
+    "status": { "type": "active" },
+    "startDate": "2025-04-28T00:00:00Z",
+    "nextInstallmentDate": "2026-05-06T00:00:00Z",
+    "totalInstallments": 36,
+    "completedInstallments": 12,
+    "linkedHoldingID": "11111111-0006-0000-0000-000000000001"
+  },
+  {
+    "id": "22222222-0003-0000-0000-000000000001",
+    "fundName": "Mirae Emerging Bluechip",
+    "monthlyAmount": { "amount": "2000", "currencyCode": "INR" },
+    "status": { "type": "paused" },
+    "startDate": "2025-10-28T00:00:00Z",
+    "nextInstallmentDate": null,
+    "totalInstallments": 24,
+    "completedInstallments": 6,
+    "linkedHoldingID": "11111111-0007-0000-0000-000000000001"
+  }
+]

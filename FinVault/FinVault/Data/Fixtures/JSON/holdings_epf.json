@@ -1,0 +1,16 @@
+[
+  {
+    "id": "11111111-0009-0000-0000-000000000001",
+    "assetClass": "EPF",
+    "symbol": "EPF",
+    "name": "Employee Provident Fund",
+    "quantity": 1,
+    "quantityUnit": "account",
+    "averageBuyPrice": { "amount": "150000", "currencyCode": "INR" },
+    "currentPrice": { "amount": "180000", "currencyCode": "INR" },
+    "currentValue": { "amount": "180000", "currencyCode": "INR" },
+    "investedValue": { "amount": "150000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "0", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.0
+  }
+]

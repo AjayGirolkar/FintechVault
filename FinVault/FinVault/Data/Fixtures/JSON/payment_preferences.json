@@ -1,0 +1,6 @@
+{
+  "defaultUPIID": "ajay@okhdfcbank",
+  "perTransactionLimit": { "amount": "100000", "currencyCode": "INR" },
+  "dailyLimit": { "amount": "200000", "currencyCode": "INR" },
+  "largeAmountOTPThreshold": { "amount": "10000", "currencyCode": "INR" }
+}

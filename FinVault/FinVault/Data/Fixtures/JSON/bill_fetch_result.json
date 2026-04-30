@@ -1,0 +1,9 @@
+{
+  "billerID": "b0000001-0000-0000-0000-000000000001",
+  "billerName": "BESCOM",
+  "consumerNumber": "12345678",
+  "amount": { "amount": "1240", "currencyCode": "INR" },
+  "dueDate": "2026-05-03T00:00:00Z",
+  "isAmountEditable": false,
+  "billID": "f1000001-0000-0000-0000-000000000001"
+}

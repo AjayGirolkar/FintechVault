@@ -1,0 +1,119 @@
+[
+  {
+    "id": "b0000001-0000-0000-0000-000000000001",
+    "name": "BESCOM",
+    "category": "electricity",
+    "icon": "bolt.fill",
+    "regions": ["Karnataka"],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "RR Number"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-000000000002",
+    "name": "MSEDCL",
+    "category": "electricity",
+    "icon": "bolt.fill",
+    "regions": ["Maharashtra"],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Consumer Number"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-000000000003",
+    "name": "TATA Sky",
+    "category": "dth",
+    "icon": "tv.fill",
+    "regions": [],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Subscriber ID"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-000000000004",
+    "name": "Dish TV",
+    "category": "dth",
+    "icon": "tv.fill",
+    "regions": [],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Subscriber ID"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-000000000005",
+    "name": "BWSSB",
+    "category": "water",
+    "icon": "drop.fill",
+    "regions": ["Karnataka"],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Account Number"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-000000000006",
+    "name": "Mahanagar Gas",
+    "category": "gas",
+    "icon": "flame.fill",
+    "regions": ["Maharashtra"],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "BP Number"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-000000000007",
+    "name": "Airtel Postpaid",
+    "category": "postpaid",
+    "icon": "phone.fill",
+    "regions": [],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Mobile Number"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-000000000008",
+    "name": "Jio Postpaid",
+    "category": "postpaid",
+    "icon": "phone.fill",
+    "regions": [],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Mobile Number"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-000000000009",
+    "name": "ACT Fibernet",
+    "category": "broadband",
+    "icon": "wifi",
+    "regions": ["Bangalore", "Hyderabad"],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Account ID"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-00000000000a",
+    "name": "HDFC Credit Card",
+    "category": "creditCard",
+    "icon": "creditcard.fill",
+    "regions": [],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Card Number"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-00000000000b",
+    "name": "LIC Premium",
+    "category": "insurance",
+    "icon": "shield.fill",
+    "regions": [],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Policy Number"
+  },
+  {
+    "id": "b0000001-0000-0000-0000-00000000000c",
+    "name": "Netflix",
+    "category": "subscriptions",
+    "icon": "play.rectangle.fill",
+    "regions": [],
+    "requiresConsumerNumber": false,
+    "consumerNumberLabel": ""
+  },
+  {
+    "id": "b0000001-0000-0000-0000-00000000000d",
+    "name": "BBMP Property Tax",
+    "category": "municipalTax",
+    "icon": "building.columns.fill",
+    "regions": ["Karnataka"],
+    "requiresConsumerNumber": true,
+    "consumerNumberLabel": "Application Number"
+  }
+]

@@ -22,9 +22,21 @@ enum AssetClass: String, CaseIterable, Hashable, Codable, Sendable {
         case .cash:         return "banknote"
         }
     }
+
+    var mockFileName: String {
+        switch self {
+        case .stocks:       return "stocks"
+        case .mutualFund:   return "mutualfund"
+        case .nps:          return "nps"
+        case .epf:          return "epf"
+        case .fixedDeposit: return "fixeddeposit"
+        case .gold:         return "gold"
+        case .cash:         return "cash"
+        }
+    }
 }
 
-struct AssetClassSummary: Identifiable, Hashable, Sendable {
+struct AssetClassSummary: Identifiable, Hashable, Codable, Sendable {
     let id: UUID
     let assetClass: AssetClass
     let currentValue: Money
@@ -36,7 +48,7 @@ struct AssetClassSummary: Identifiable, Hashable, Sendable {
     var allocationPercent: Double
 }
 
-struct Holding: Identifiable, Hashable, Sendable {
+struct Holding: Identifiable, Hashable, Codable, Sendable {
     let id: UUID
     let assetClass: AssetClass
     let symbol: String
@@ -51,12 +63,12 @@ struct Holding: Identifiable, Hashable, Sendable {
     let dayDeltaPercent: Double
 }
 
-struct PricePoint: Hashable, Sendable {
+struct PricePoint: Hashable, Codable, Sendable {
     let date: Date
     let price: Double
 }
 
-struct SIP: Identifiable, Hashable, Sendable {
+struct SIP: Identifiable, Hashable, Codable, Sendable {
     enum Status: Hashable, Sendable {
         case active
         case paused
@@ -84,7 +96,7 @@ struct SIP: Identifiable, Hashable, Sendable {
     var isActive: Bool { if case .active = status { return true }; return false }
 }
 
-struct FinancialGoal: Identifiable, Hashable, Sendable {
+struct FinancialGoal: Identifiable, Hashable, Codable, Sendable {
     let id: UUID
     let icon: String
     var name: String
@@ -103,7 +115,7 @@ struct FinancialGoal: Identifiable, Hashable, Sendable {
     var isOverdue: Bool { targetDate < Date() }
 }
 
-struct PortfolioSnapshot: Sendable {
+struct PortfolioSnapshot: Sendable, Codable {
     let netWorth: Money
     let netWorthDelta: Money
     let netWorthDeltaPercent: Double
@@ -119,8 +131,48 @@ struct PortfolioSnapshot: Sendable {
     }
 }
 
-struct HoldingDetail: Sendable {
+struct HoldingDetail: Sendable, Decodable {
     let holding: Holding
     let priceHistory: [PricePoint]
     let linkedSIPs: [SIP]
+}
+
+// MARK: - SIP.Status Codable
+
+extension SIP.Status: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case type, cancelledOn
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .active:
+            try container.encode("active", forKey: .type)
+        case .paused:
+            try container.encode("paused", forKey: .type)
+        case .cancelled(let date):
+            try container.encode("cancelled", forKey: .type)
+            try container.encode(date, forKey: .cancelledOn)
+        }
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let type = try container.decode(String.self, forKey: .type)
+        switch type {
+        case "active":
+            self = .active
+        case "paused":
+            self = .paused
+        case "cancelled":
+            let date = try container.decode(Date.self, forKey: .cancelledOn)
+            self = .cancelled(on: date)
+        default:
+            throw DecodingError.dataCorruptedError(
+                forKey: .type, in: container,
+                debugDescription: "Unknown SIP status '\(type)'"
+            )
+        }
+    }
 }

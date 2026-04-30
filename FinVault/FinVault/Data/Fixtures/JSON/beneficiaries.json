@@ -1,0 +1,56 @@
+[
+  {
+    "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
+    "displayName": "Anita",
+    "vpa": "anita@upi",
+    "isFavourite": true,
+    "bankName": null,
+    "accountNumberSuffix": null,
+    "ifsc": null
+  },
+  {
+    "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2",
+    "displayName": "Rahul",
+    "vpa": "rahul@upi",
+    "isFavourite": true,
+    "bankName": null,
+    "accountNumberSuffix": null,
+    "ifsc": null
+  },
+  {
+    "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb3",
+    "displayName": "Meera",
+    "vpa": "meera@upi",
+    "isFavourite": false,
+    "bankName": null,
+    "accountNumberSuffix": null,
+    "ifsc": null
+  },
+  {
+    "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb4",
+    "displayName": "Vikram",
+    "vpa": "vikram@upi",
+    "isFavourite": false,
+    "bankName": null,
+    "accountNumberSuffix": null,
+    "ifsc": null
+  },
+  {
+    "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb5",
+    "displayName": "Neha",
+    "vpa": "neha@upi",
+    "isFavourite": false,
+    "bankName": null,
+    "accountNumberSuffix": null,
+    "ifsc": null
+  },
+  {
+    "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb6",
+    "displayName": "Arjun",
+    "vpa": "arjun@upi",
+    "isFavourite": false,
+    "bankName": null,
+    "accountNumberSuffix": null,
+    "ifsc": null
+  }
+]

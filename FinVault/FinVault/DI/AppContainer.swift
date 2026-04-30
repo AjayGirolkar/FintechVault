@@ -11,6 +11,20 @@ final class AppContainer {
     var isUITesting: Bool { launchArguments.contains("-uiTest") }
     var fakeBiometricSuccess: Bool { launchArguments.contains("-fakeBiometricSuccess") }
     var fakeBiometricFailure: Bool { launchArguments.contains("-fakeBiometricFailure") }
+    var useLiveAPI: Bool {
+        launchArguments.contains("-liveAPI") ||
+        ProcessInfo.processInfo.environment["FINVAULT_USE_LIVE_API"] == "1"
+    }
+    var liveAPIBaseURL: URL {
+        let str = ProcessInfo.processInfo.environment["FINVAULT_API_BASE_URL"] ?? "https://api.finvault.app"
+        return URL(string: str) ?? URL(string: "https://api.finvault.app")!
+    }
+
+    lazy var apiClient: APIClient = {
+        useLiveAPI
+            ? APIClient(mode: .live(baseURL: liveAPIBaseURL))
+            : APIClient(mode: .mock)
+    }()
 
     lazy var keychainService: any KeychainServicing = KeychainService()
     lazy var cryptoService: any CryptoServicing = CryptoService(keychain: keychainService)
@@ -32,28 +46,89 @@ final class AppContainer {
 
     lazy var secureStore: SecureStoreActor = SecureStoreActor(crypto: cryptoService)
 
-    lazy var accountsRepository: any AccountsRepositorying = MockAccountsRepository(store: secureStore)
-    lazy var transactionsRepository: any TransactionsRepositorying = MockTransactionsRepository(store: secureStore)
+    lazy var accountsRepository: any AccountsRepositorying = {
+        useLiveAPI
+            ? LiveAccountsRepository(apiClient: apiClient) as any AccountsRepositorying
+            : MockAccountsRepository(store: secureStore) as any AccountsRepositorying
+    }()
+    lazy var transactionsRepository: any TransactionsRepositorying = {
+        useLiveAPI
+            ? LiveTransactionsRepository(apiClient: apiClient) as any TransactionsRepositorying
+            : MockTransactionsRepository(store: secureStore) as any TransactionsRepositorying
+    }()
     lazy var auditLogRepository: any AuditLogRepositorying = MockAuditLogRepository(store: secureStore)
 
-    lazy var billersRepository: any BillersRepositorying = MockBillersRepository()
-    lazy var beneficiariesRepository: any BeneficiariesRepositorying = MockBeneficiariesRepository()
-    lazy var offersRepository: any OffersRepositorying = MockOffersRepository()
+    lazy var billersRepository: any BillersRepositorying = {
+        useLiveAPI
+            ? LiveBillersRepository(apiClient: apiClient) as any BillersRepositorying
+            : MockBillersRepository() as any BillersRepositorying
+    }()
+    
+    lazy var beneficiariesRepository: any BeneficiariesRepositorying = {
+        useLiveAPI
+            ? LiveBeneficiariesRepository(apiClient: apiClient) as any BeneficiariesRepositorying
+            : MockBeneficiariesRepository() as any BeneficiariesRepositorying
+    }()
+    lazy var offersRepository: any OffersRepositorying = {
+        useLiveAPI
+            ? LiveOffersRepository(apiClient: apiClient) as any OffersRepositorying
+            : MockOffersRepository() as any OffersRepositorying
+    }()
 
     lazy var notificationsStore: NotificationsStore = NotificationsStore(seed: MockNotificationsRepository.seed())
-    lazy var notificationsRepository: any NotificationsRepositorying = MockNotificationsRepository(store: notificationsStore)
+    lazy var notificationsRepository: any NotificationsRepositorying = {
+        useLiveAPI
+            ? LiveNotificationsRepository(apiClient: apiClient) as any NotificationsRepositorying
+            : MockNotificationsRepository(store: notificationsStore) as any NotificationsRepositorying
+    }()
 
-    lazy var cardsRepository: any CardsRepositorying = MockCardsRepository()
-    lazy var statementsRepository: any StatementsRepositorying = MockStatementsRepository()
-    lazy var mandatesRepository: any MandatesRepositorying = MockMandatesRepository()
+    lazy var cardsRepository: any CardsRepositorying = {
+        useLiveAPI
+            ? LiveCardsRepository(apiClient: apiClient) as any CardsRepositorying
+            : MockCardsRepository() as any CardsRepositorying
+    }()
+    lazy var statementsRepository: any StatementsRepositorying = {
+        useLiveAPI
+            ? LiveStatementsRepository(apiClient: apiClient) as any StatementsRepositorying
+            : MockStatementsRepository() as any StatementsRepositorying
+    }()
+    lazy var mandatesRepository: any MandatesRepositorying = {
+        useLiveAPI
+            ? LiveMandatesRepository(apiClient: apiClient) as any MandatesRepositorying
+            : MockMandatesRepository() as any MandatesRepositorying
+    }()
 
-    lazy var sipsRepository: any SIPsRepositorying = MockSIPsRepository()
-    lazy var goalsRepository: any GoalsRepositorying = MockGoalsRepository()
-    lazy var portfolioRepository: any PortfolioRepositorying = MockPortfolioRepository()
-    lazy var holdingsRepository: any HoldingsRepositorying = MockHoldingsRepository(sips: MockSIPsRepository.seed())
+    lazy var sipsRepository: any SIPsRepositorying = {
+        useLiveAPI
+            ? LiveSIPsRepository(apiClient: apiClient) as any SIPsRepositorying
+            : MockSIPsRepository() as any SIPsRepositorying
+    }()
+    lazy var goalsRepository: any GoalsRepositorying = {
+        useLiveAPI
+            ? LiveGoalsRepository(apiClient: apiClient) as any GoalsRepositorying
+            : MockGoalsRepository() as any GoalsRepositorying
+    }()
+    lazy var portfolioRepository: any PortfolioRepositorying = {
+        useLiveAPI
+            ? LivePortfolioRepository(apiClient: apiClient) as any PortfolioRepositorying
+            : MockPortfolioRepository() as any PortfolioRepositorying
+    }()
+    lazy var holdingsRepository: any HoldingsRepositorying = {
+        useLiveAPI
+            ? LiveHoldingsRepository(apiClient: apiClient) as any HoldingsRepositorying
+            : MockHoldingsRepository(sips: MockSIPsRepository.seed()) as any HoldingsRepositorying
+    }()
 
-    lazy var userProfileRepository: any UserProfileRepositorying = MockUserProfileRepository()
-    lazy var addressesRepository: any AddressesRepositorying = MockAddressesRepository()
+    lazy var userProfileRepository: any UserProfileRepositorying = {
+        useLiveAPI
+            ? LiveUserProfileRepository(apiClient: apiClient) as any UserProfileRepositorying
+            : MockUserProfileRepository() as any UserProfileRepositorying
+    }()
+    lazy var addressesRepository: any AddressesRepositorying = {
+        useLiveAPI
+            ? LiveAddressesRepository(apiClient: apiClient) as any AddressesRepositorying
+            : MockAddressesRepository() as any AddressesRepositorying
+    }()
 
     lazy var paymentsRepository: any PaymentsRepositorying = MockPaymentsRepository()
     lazy var operatorsRepository: any OperatorsRepositorying = MockOperatorsRepository()

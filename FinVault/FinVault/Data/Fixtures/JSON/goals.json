@@ -1,0 +1,29 @@
+[
+  {
+    "id": "33333333-0001-0000-0000-000000000001",
+    "icon": "house.fill",
+    "name": "Down Payment",
+    "targetAmount": { "amount": "2000000", "currencyCode": "INR" },
+    "currentAmount": { "amount": "1240000", "currencyCode": "INR" },
+    "targetDate": "2029-04-28T00:00:00Z",
+    "monthlyContribution": { "amount": "25000", "currencyCode": "INR" },
+    "linkedHoldingIDs": [
+      "11111111-0005-0000-0000-000000000001",
+      "11111111-0004-0000-0000-000000000001"
+    ]
+  },
+  {
+    "id": "33333333-0002-0000-0000-000000000001",
+    "icon": "airplane.departure",
+    "name": "Retirement",
+    "targetAmount": { "amount": "10000000", "currencyCode": "INR" },
+    "currentAmount": { "amount": "1800000", "currencyCode": "INR" },
+    "targetDate": "2046-04-28T00:00:00Z",
+    "monthlyContribution": { "amount": "15000", "currencyCode": "INR" },
+    "linkedHoldingIDs": [
+      "11111111-0008-0000-0000-000000000001",
+      "11111111-0009-0000-0000-000000000001",
+      "11111111-0005-0000-0000-000000000001"
+    ]
+  }
+]

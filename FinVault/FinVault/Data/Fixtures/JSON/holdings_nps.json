@@ -1,0 +1,16 @@
+[
+  {
+    "id": "11111111-0008-0000-0000-000000000001",
+    "assetClass": "NPS",
+    "symbol": "NPS-T1",
+    "name": "NPS Tier I — Equity",
+    "quantity": 1,
+    "quantityUnit": "account",
+    "averageBuyPrice": { "amount": "185000", "currencyCode": "INR" },
+    "currentPrice": { "amount": "220000", "currencyCode": "INR" },
+    "currentValue": { "amount": "220000", "currencyCode": "INR" },
+    "investedValue": { "amount": "185000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "110", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.05
+  }
+]

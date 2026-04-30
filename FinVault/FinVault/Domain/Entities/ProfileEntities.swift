@@ -1,6 +1,6 @@
 import Foundation
 
-struct UserProfile: Identifiable, Sendable, Hashable {
+struct UserProfile: Identifiable, Sendable, Hashable, Codable {
     let id: UUID
     var fullName: String
     var displayName: String
@@ -13,9 +13,25 @@ struct UserProfile: Identifiable, Sendable, Hashable {
     var kycStatus: KYCStatus
 }
 
-struct MaskedIdentifier: Sendable, Hashable {
+struct MaskedIdentifier: Sendable, Hashable, Codable {
     let masked: String
     let plaintext: String
+
+    init(masked: String, plaintext: String) {
+        self.masked = masked
+        self.plaintext = plaintext
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        masked = try container.decode(String.self, forKey: .masked)
+        // Live API never sends plaintext — default to empty; mock JSON may include it
+        plaintext = try container.decodeIfPresent(String.self, forKey: .plaintext) ?? ""
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case masked, plaintext
+    }
 }
 
 enum KYCStatus: String, Codable, CaseIterable, Sendable {
@@ -34,7 +50,7 @@ enum KYCStatus: String, Codable, CaseIterable, Sendable {
     }
 }
 
-struct Address: Identifiable, Sendable, Hashable {
+struct Address: Identifiable, Sendable, Hashable, Codable {
     let id: UUID
     var label: String
     var line1: String
@@ -75,21 +91,21 @@ enum LockTimer: Int, Codable, CaseIterable, Sendable {
     }
 }
 
-struct NotificationPreferences: Sendable, Hashable {
+struct NotificationPreferences: Sendable, Hashable, Codable {
     var transactionAlerts: Bool
     var promotionalOffers: Bool
     var securityAlerts: Bool
     var billReminders: Bool
 }
 
-struct PaymentPreferences: Sendable, Hashable {
+struct PaymentPreferences: Sendable, Hashable, Codable {
     var defaultUPIID: String
     var perTransactionLimit: Money
     var dailyLimit: Money
     var largeAmountOTPThreshold: Money
 }
 
-struct SupportTicket: Identifiable, Sendable, Hashable {
+struct SupportTicket: Identifiable, Sendable, Hashable, Codable {
     let id: UUID
     let createdAt: Date
     let subject: String

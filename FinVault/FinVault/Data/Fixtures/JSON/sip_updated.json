@@ -1,0 +1,11 @@
+{
+  "id": "22222222-0003-0000-0000-000000000001",
+  "fundName": "Mirae Emerging Bluechip",
+  "monthlyAmount": { "amount": "2000", "currencyCode": "INR" },
+  "status": { "type": "active" },
+  "startDate": "2025-10-28T00:00:00Z",
+  "nextInstallmentDate": "2026-05-28T00:00:00Z",
+  "totalInstallments": 24,
+  "completedInstallments": 6,
+  "linkedHoldingID": "11111111-0007-0000-0000-000000000001"
+}

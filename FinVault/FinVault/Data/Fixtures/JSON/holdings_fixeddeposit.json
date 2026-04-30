@@ -1,0 +1,30 @@
+[
+  {
+    "id": "11111111-0010-0000-0000-000000000001",
+    "assetClass": "Fixed Deposits",
+    "symbol": "SBI-FD",
+    "name": "SBI Fixed Deposit (7.1%)",
+    "quantity": 1,
+    "quantityUnit": "deposit",
+    "averageBuyPrice": { "amount": "100000", "currencyCode": "INR" },
+    "currentPrice": { "amount": "107100", "currencyCode": "INR" },
+    "currentValue": { "amount": "107100", "currencyCode": "INR" },
+    "investedValue": { "amount": "100000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "0", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.0
+  },
+  {
+    "id": "11111111-0011-0000-0000-000000000001",
+    "assetClass": "Fixed Deposits",
+    "symbol": "HDFC-FD",
+    "name": "HDFC FD (7.0%)",
+    "quantity": 1,
+    "quantityUnit": "deposit",
+    "averageBuyPrice": { "amount": "50000", "currencyCode": "INR" },
+    "currentPrice": { "amount": "53500", "currencyCode": "INR" },
+    "currentValue": { "amount": "53500", "currencyCode": "INR" },
+    "investedValue": { "amount": "50000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "0", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.0
+  }
+]

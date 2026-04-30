@@ -1,0 +1,23 @@
+[
+  {
+    "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
+    "billerName": "BESCOM",
+    "nickname": "Electricity",
+    "dueDate": "2026-04-30T00:00:00Z",
+    "amountDue": { "amount": "1240", "currencyCode": "INR" }
+  },
+  {
+    "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2",
+    "billerName": "Airtel",
+    "nickname": "Mobile",
+    "dueDate": "2026-05-03T00:00:00Z",
+    "amountDue": { "amount": "399", "currencyCode": "INR" }
+  },
+  {
+    "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3",
+    "billerName": "BWSSB",
+    "nickname": "Water",
+    "dueDate": "2026-05-07T00:00:00Z",
+    "amountDue": { "amount": "580", "currencyCode": "INR" }
+  }
+]

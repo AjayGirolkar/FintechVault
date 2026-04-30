@@ -1,0 +1,92 @@
+[
+  {
+    "id": "cc010001-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-28T09:00:00Z",
+    "merchant": "Amazon",
+    "memo": "Electronics",
+    "amount": { "amount": "12499", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010002-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-27T13:00:00Z",
+    "merchant": "Zomato",
+    "memo": "Food delivery",
+    "amount": { "amount": "620", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010003-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-26T20:00:00Z",
+    "merchant": "Swiggy",
+    "memo": "Dinner",
+    "amount": { "amount": "480", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010004-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-25T18:00:00Z",
+    "merchant": "BookMyShow",
+    "memo": "Movie tickets",
+    "amount": { "amount": "840", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010005-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-24T15:00:00Z",
+    "merchant": "Myntra",
+    "memo": "Clothing",
+    "amount": { "amount": "1990", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010006-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-23T11:00:00Z",
+    "merchant": "Bigbasket",
+    "memo": "Groceries",
+    "amount": { "amount": "1240", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010007-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-21T00:00:00Z",
+    "merchant": "Netflix",
+    "memo": "Subscription",
+    "amount": { "amount": "649", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010008-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-20T09:00:00Z",
+    "merchant": "Uber",
+    "memo": "Cab",
+    "amount": { "amount": "240", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010009-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-19T12:00:00Z",
+    "merchant": "Apollo Pharmacy",
+    "memo": "Medicines",
+    "amount": { "amount": "380", "currencyCode": "INR" },
+    "direction": "debit"
+  },
+  {
+    "id": "cc010010-0000-0000-0000-000000000001",
+    "accountID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "date": "2026-04-17T16:00:00Z",
+    "merchant": "Croma",
+    "memo": "Accessories",
+    "amount": { "amount": "599", "currencyCode": "INR" },
+    "direction": "debit"
+  }
+]

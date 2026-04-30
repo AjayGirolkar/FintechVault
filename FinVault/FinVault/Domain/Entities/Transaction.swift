@@ -1,6 +1,6 @@
 import Foundation
 
-struct Transaction: Identifiable, Hashable, Sendable {
+struct Transaction: Identifiable, Hashable, Codable, Sendable {
     enum Direction: String, Codable, Sendable {
         case credit
         case debit

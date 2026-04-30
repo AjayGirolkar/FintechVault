@@ -1,0 +1,16 @@
+[
+  {
+    "id": "11111111-0012-0000-0000-000000000001",
+    "assetClass": "Gold",
+    "symbol": "GOLD",
+    "name": "Digital Gold",
+    "quantity": 50,
+    "quantityUnit": "grams",
+    "averageBuyPrice": { "amount": "5800", "currencyCode": "INR" },
+    "currentPrice": { "amount": "6200", "currencyCode": "INR" },
+    "currentValue": { "amount": "310000", "currencyCode": "INR" },
+    "investedValue": { "amount": "290000", "currencyCode": "INR" },
+    "dayDelta": { "amount": "465", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.15
+  }
+]

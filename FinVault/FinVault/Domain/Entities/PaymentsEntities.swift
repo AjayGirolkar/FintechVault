@@ -40,7 +40,7 @@ struct PaymentReceipt: Identifiable, Hashable, Sendable {
 
 // MARK: - Billers
 
-struct Biller: Identifiable, Hashable, Sendable {
+struct Biller: Identifiable, Hashable, Codable, Sendable {
     enum Category: String, CaseIterable, Codable, Hashable, Sendable {
         case electricity, dth, gas, water, lpg, broadband, postpaid, insurance
         case creditCard, education, municipalTax, rent, subscriptions
@@ -91,7 +91,7 @@ struct Biller: Identifiable, Hashable, Sendable {
     let consumerNumberLabel: String
 }
 
-struct BillFetchResult: Sendable, Hashable {
+struct BillFetchResult: Codable, Sendable, Hashable {
     let billerID: UUID
     let billerName: String
     let consumerNumber: String

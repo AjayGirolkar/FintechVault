@@ -1,0 +1,18 @@
+{
+  "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "fullName": "Ajay Girolkar",
+  "displayName": "Ajay",
+  "dateOfBirth": "1997-08-14T00:00:00Z",
+  "email": "ajay@example.com",
+  "phone": "+91 98765 43210",
+  "primaryUPIID": "ajay@okhdfcbank",
+  "pan": {
+    "masked": "•••••1234F",
+    "plaintext": "ABCDE1234F"
+  },
+  "aadhaar": {
+    "masked": "•••• •••• 5678",
+    "plaintext": "1234 5678 9012"
+  },
+  "kycStatus": "full"
+}

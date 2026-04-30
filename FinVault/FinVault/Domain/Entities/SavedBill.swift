@@ -1,6 +1,6 @@
 import Foundation
 
-struct SavedBill: Identifiable, Sendable, Equatable {
+struct SavedBill: Identifiable, Codable, Sendable, Equatable {
     let id: UUID
     let billerName: String
     let nickname: String?

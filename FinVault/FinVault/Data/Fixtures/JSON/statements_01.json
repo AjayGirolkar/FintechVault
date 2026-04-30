@@ -1,0 +1,56 @@
+[
+  {
+    "id": "55550001-0001-0001-0001-000000000001",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "ownerName": "HDFC Millennia",
+    "periodStart": "2026-03-28T00:00:00Z",
+    "periodEnd": "2026-04-28T00:00:00Z",
+    "closingBalance": { "amount": "12340", "currencyCode": "INR" },
+    "isPDFAvailable": false
+  },
+  {
+    "id": "55550001-0001-0001-0001-000000000002",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "ownerName": "HDFC Millennia",
+    "periodStart": "2026-02-28T00:00:00Z",
+    "periodEnd": "2026-03-28T00:00:00Z",
+    "closingBalance": { "amount": "9870", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  },
+  {
+    "id": "55550001-0001-0001-0001-000000000003",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "ownerName": "HDFC Millennia",
+    "periodStart": "2026-01-28T00:00:00Z",
+    "periodEnd": "2026-02-28T00:00:00Z",
+    "closingBalance": { "amount": "15200", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  },
+  {
+    "id": "55550001-0001-0001-0001-000000000004",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "ownerName": "HDFC Millennia",
+    "periodStart": "2025-12-28T00:00:00Z",
+    "periodEnd": "2026-01-28T00:00:00Z",
+    "closingBalance": { "amount": "22100", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  },
+  {
+    "id": "55550001-0001-0001-0001-000000000005",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "ownerName": "HDFC Millennia",
+    "periodStart": "2025-11-28T00:00:00Z",
+    "periodEnd": "2025-12-28T00:00:00Z",
+    "closingBalance": { "amount": "18450", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  },
+  {
+    "id": "55550001-0001-0001-0001-000000000006",
+    "ownerID": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "ownerName": "HDFC Millennia",
+    "periodStart": "2025-10-28T00:00:00Z",
+    "periodEnd": "2025-11-28T00:00:00Z",
+    "closingBalance": { "amount": "7320", "currencyCode": "INR" },
+    "isPDFAvailable": true
+  }
+]

@@ -8,6 +8,47 @@
 
 /* Begin PBXBuildFile section */
 		AB6449FC2F9F663800E7D751 /* RazorpayCheckout in Frameworks */ = {isa = PBXBuildFile; productRef = AB6449FB2F9F663800E7D751 /* RazorpayCheckout */; };
+		AB644AC32FA1C89700E7D751 /* 01-unit-tests-current.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AB32FA1C89700E7D751 /* 01-unit-tests-current.md */; };
+		AB644AC42FA1C89700E7D751 /* 02-error-handling.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A962FA1C89700E7D751 /* 02-error-handling.md */; };
+		AB644AC52FA1C89700E7D751 /* 02-folder-structure.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A8E2FA1C89700E7D751 /* 02-folder-structure.md */; };
+		AB644AC62FA1C89700E7D751 /* 04-design-system.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A9F2FA1C89700E7D751 /* 04-design-system.md */; };
+		AB644AC72FA1C89700E7D751 /* 04-transfer-flow.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644ABB2FA1C89700E7D751 /* 04-transfer-flow.md */; };
+		AB644AC82FA1C89700E7D751 /* 04-navigation.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A932FA1C89700E7D751 /* 04-navigation.md */; };
+		AB644AC92FA1C89700E7D751 /* 02-mvvm-coordinator.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A912FA1C89700E7D751 /* 02-mvvm-coordinator.md */; };
+		AB644ACA2FA1C89700E7D751 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AC02FA1C89700E7D751 /* README.md */; };
+		AB644ACB2FA1C89700E7D751 /* 03-fixtures-demo-seed.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AA72FA1C89700E7D751 /* 03-fixtures-demo-seed.md */; };
+		AB644ACC2FA1C89700E7D751 /* 03-environment-injection.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A9E2FA1C89700E7D751 /* 03-environment-injection.md */; };
+		AB644ACD2FA1C89700E7D751 /* 01-mock-repositories.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AA52FA1C89700E7D751 /* 01-mock-repositories.md */; };
+		AB644ACE2FA1C89700E7D751 /* 03-dependency-injection.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A922FA1C89700E7D751 /* 03-dependency-injection.md */; };
+		AB644ACF2FA1C89700E7D751 /* 03-task-cancellation.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A9A2FA1C89700E7D751 /* 03-task-cancellation.md */; };
+		AB644AD02FA1C89700E7D751 /* 04-cryptokit.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AAC2FA1C89700E7D751 /* 04-cryptokit.md */; };
+		AB644AD12FA1C89700E7D751 /* PROGRESS.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644ABF2FA1C89700E7D751 /* PROGRESS.md */; };
+		AB644AD22FA1C89700E7D751 /* 05-certificate-pinning.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AAD2FA1C89700E7D751 /* 05-certificate-pinning.md */; };
+		AB644AD32FA1C89700E7D751 /* 03-tabs-overview.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644ABA2FA1C89700E7D751 /* 03-tabs-overview.md */; };
+		AB644AD42FA1C89700E7D751 /* 01-keychain.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AA92FA1C89700E7D751 /* 01-keychain.md */; };
+		AB644AD52FA1C89700E7D751 /* 02-mainactor-actors.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A992FA1C89700E7D751 /* 02-mainactor-actors.md */; };
+		AB644AD62FA1C89700E7D751 /* 03-app-attest.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AAB2FA1C89700E7D751 /* 03-app-attest.md */; };
+		AB644AD72FA1C89700E7D751 /* 01-project-overview.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A8D2FA1C89700E7D751 /* 01-project-overview.md */; };
+		AB644AD82FA1C89700E7D751 /* 01-entities.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AA12FA1C89700E7D751 /* 01-entities.md */; };
+		AB644AD92FA1C89700E7D751 /* 01-oslog-subsystems.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AB62FA1C89700E7D751 /* 01-oslog-subsystems.md */; };
+		AB644ADA2FA1C89700E7D751 /* 01-observable-pattern.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A9C2FA1C89700E7D751 /* 01-observable-pattern.md */; };
+		AB644ADB2FA1C89700E7D751 /* ROADMAP.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AC12FA1C89700E7D751 /* ROADMAP.md */; };
+		AB644ADC2FA1C89700E7D751 /* 01-pinned-url-session.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AB02FA1C89700E7D751 /* 01-pinned-url-session.md */; };
+		AB644ADD2FA1C89700E7D751 /* 01-swift-essentials.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A952FA1C89700E7D751 /* 01-swift-essentials.md */; };
+		AB644ADE2FA1C89700E7D751 /* 01-auth.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AB82FA1C89700E7D751 /* 01-auth.md */; };
+		AB644ADF2FA1C89700E7D751 /* 05-other-features.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644ABC2FA1C89700E7D751 /* 05-other-features.md */; };
+		AB644AE02FA1C89700E7D751 /* 02-repository-protocols.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AA22FA1C89700E7D751 /* 02-repository-protocols.md */; };
+		AB644AE12FA1C89700E7D751 /* 02-retry-policy.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AB12FA1C89700E7D751 /* 02-retry-policy.md */; };
+		AB644AE22FA1C89700E7D751 /* HANDOFF.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644ABE2FA1C89700E7D751 /* HANDOFF.md */; };
+		AB644AE32FA1C89700E7D751 /* 01-async-await.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A982FA1C89700E7D751 /* 01-async-await.md */; };
+		AB644AE42FA1C89700E7D751 /* 02-navigation-stack.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A9D2FA1C89700E7D751 /* 02-navigation-stack.md */; };
+		AB644AE52FA1C89700E7D751 /* 02-payment-razorpay.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AB92FA1C89700E7D751 /* 02-payment-razorpay.md */; };
+		AB644AE62FA1C89700E7D751 /* 02-secure-store-actor.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AA62FA1C89700E7D751 /* 02-secure-store-actor.md */; };
+		AB644AE72FA1C89700E7D751 /* 01-clean-architecture.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644A902FA1C89700E7D751 /* 01-clean-architecture.md */; };
+		AB644AE82FA1C89700E7D751 /* 03-use-cases.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AA32FA1C89700E7D751 /* 03-use-cases.md */; };
+		AB644AE92FA1C89700E7D751 /* 06-audit-log.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AAE2FA1C89700E7D751 /* 06-audit-log.md */; };
+		AB644AEA2FA1C89700E7D751 /* 02-test-strategy.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AB42FA1C89700E7D751 /* 02-test-strategy.md */; };
+		AB644AEB2FA1C89700E7D751 /* 02-biometrics.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AAA2FA1C89700E7D751 /* 02-biometrics.md */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -31,6 +72,47 @@
 		AB64295C2F94DBD900E7D751 /* FinVault.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FinVault.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB6429692F94DBDC00E7D751 /* FinVaultTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FinVaultTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB6429732F94DBDC00E7D751 /* FinVaultUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FinVaultUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB644A8D2FA1C89700E7D751 /* 01-project-overview.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-project-overview.md"; sourceTree = "<group>"; };
+		AB644A8E2FA1C89700E7D751 /* 02-folder-structure.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-folder-structure.md"; sourceTree = "<group>"; };
+		AB644A902FA1C89700E7D751 /* 01-clean-architecture.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-clean-architecture.md"; sourceTree = "<group>"; };
+		AB644A912FA1C89700E7D751 /* 02-mvvm-coordinator.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-mvvm-coordinator.md"; sourceTree = "<group>"; };
+		AB644A922FA1C89700E7D751 /* 03-dependency-injection.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "03-dependency-injection.md"; sourceTree = "<group>"; };
+		AB644A932FA1C89700E7D751 /* 04-navigation.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "04-navigation.md"; sourceTree = "<group>"; };
+		AB644A952FA1C89700E7D751 /* 01-swift-essentials.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-swift-essentials.md"; sourceTree = "<group>"; };
+		AB644A962FA1C89700E7D751 /* 02-error-handling.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-error-handling.md"; sourceTree = "<group>"; };
+		AB644A982FA1C89700E7D751 /* 01-async-await.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-async-await.md"; sourceTree = "<group>"; };
+		AB644A992FA1C89700E7D751 /* 02-mainactor-actors.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-mainactor-actors.md"; sourceTree = "<group>"; };
+		AB644A9A2FA1C89700E7D751 /* 03-task-cancellation.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "03-task-cancellation.md"; sourceTree = "<group>"; };
+		AB644A9C2FA1C89700E7D751 /* 01-observable-pattern.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-observable-pattern.md"; sourceTree = "<group>"; };
+		AB644A9D2FA1C89700E7D751 /* 02-navigation-stack.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-navigation-stack.md"; sourceTree = "<group>"; };
+		AB644A9E2FA1C89700E7D751 /* 03-environment-injection.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "03-environment-injection.md"; sourceTree = "<group>"; };
+		AB644A9F2FA1C89700E7D751 /* 04-design-system.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "04-design-system.md"; sourceTree = "<group>"; };
+		AB644AA12FA1C89700E7D751 /* 01-entities.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-entities.md"; sourceTree = "<group>"; };
+		AB644AA22FA1C89700E7D751 /* 02-repository-protocols.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-repository-protocols.md"; sourceTree = "<group>"; };
+		AB644AA32FA1C89700E7D751 /* 03-use-cases.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "03-use-cases.md"; sourceTree = "<group>"; };
+		AB644AA52FA1C89700E7D751 /* 01-mock-repositories.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-mock-repositories.md"; sourceTree = "<group>"; };
+		AB644AA62FA1C89700E7D751 /* 02-secure-store-actor.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-secure-store-actor.md"; sourceTree = "<group>"; };
+		AB644AA72FA1C89700E7D751 /* 03-fixtures-demo-seed.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "03-fixtures-demo-seed.md"; sourceTree = "<group>"; };
+		AB644AA92FA1C89700E7D751 /* 01-keychain.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-keychain.md"; sourceTree = "<group>"; };
+		AB644AAA2FA1C89700E7D751 /* 02-biometrics.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-biometrics.md"; sourceTree = "<group>"; };
+		AB644AAB2FA1C89700E7D751 /* 03-app-attest.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "03-app-attest.md"; sourceTree = "<group>"; };
+		AB644AAC2FA1C89700E7D751 /* 04-cryptokit.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "04-cryptokit.md"; sourceTree = "<group>"; };
+		AB644AAD2FA1C89700E7D751 /* 05-certificate-pinning.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "05-certificate-pinning.md"; sourceTree = "<group>"; };
+		AB644AAE2FA1C89700E7D751 /* 06-audit-log.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "06-audit-log.md"; sourceTree = "<group>"; };
+		AB644AB02FA1C89700E7D751 /* 01-pinned-url-session.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-pinned-url-session.md"; sourceTree = "<group>"; };
+		AB644AB12FA1C89700E7D751 /* 02-retry-policy.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-retry-policy.md"; sourceTree = "<group>"; };
+		AB644AB32FA1C89700E7D751 /* 01-unit-tests-current.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-unit-tests-current.md"; sourceTree = "<group>"; };
+		AB644AB42FA1C89700E7D751 /* 02-test-strategy.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-test-strategy.md"; sourceTree = "<group>"; };
+		AB644AB62FA1C89700E7D751 /* 01-oslog-subsystems.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-oslog-subsystems.md"; sourceTree = "<group>"; };
+		AB644AB82FA1C89700E7D751 /* 01-auth.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "01-auth.md"; sourceTree = "<group>"; };
+		AB644AB92FA1C89700E7D751 /* 02-payment-razorpay.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "02-payment-razorpay.md"; sourceTree = "<group>"; };
+		AB644ABA2FA1C89700E7D751 /* 03-tabs-overview.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "03-tabs-overview.md"; sourceTree = "<group>"; };
+		AB644ABB2FA1C89700E7D751 /* 04-transfer-flow.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "04-transfer-flow.md"; sourceTree = "<group>"; };
+		AB644ABC2FA1C89700E7D751 /* 05-other-features.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "05-other-features.md"; sourceTree = "<group>"; };
+		AB644ABE2FA1C89700E7D751 /* HANDOFF.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = HANDOFF.md; sourceTree = "<group>"; };
+		AB644ABF2FA1C89700E7D751 /* PROGRESS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PROGRESS.md; sourceTree = "<group>"; };
+		AB644AC02FA1C89700E7D751 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		AB644AC12FA1C89700E7D751 /* ROADMAP.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ROADMAP.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -80,6 +162,7 @@
 		AB6429532F94DBD900E7D751 = {
 			isa = PBXGroup;
 			children = (
+				AB644AC22FA1C89700E7D751 /* Documentation */,
 				AB64295E2F94DBD900E7D751 /* FinVault */,
 				AB64296C2F94DBDC00E7D751 /* FinVaultTests */,
 				AB6429762F94DBDC00E7D751 /* FinVaultUITests */,
@@ -103,6 +186,150 @@
 			children = (
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		AB644A8F2FA1C89700E7D751 /* 00-Overview */ = {
+			isa = PBXGroup;
+			children = (
+				AB644A8D2FA1C89700E7D751 /* 01-project-overview.md */,
+				AB644A8E2FA1C89700E7D751 /* 02-folder-structure.md */,
+			);
+			path = "00-Overview";
+			sourceTree = "<group>";
+		};
+		AB644A942FA1C89700E7D751 /* 01-Architecture */ = {
+			isa = PBXGroup;
+			children = (
+				AB644A902FA1C89700E7D751 /* 01-clean-architecture.md */,
+				AB644A912FA1C89700E7D751 /* 02-mvvm-coordinator.md */,
+				AB644A922FA1C89700E7D751 /* 03-dependency-injection.md */,
+				AB644A932FA1C89700E7D751 /* 04-navigation.md */,
+			);
+			path = "01-Architecture";
+			sourceTree = "<group>";
+		};
+		AB644A972FA1C89700E7D751 /* 02-Swift-Language */ = {
+			isa = PBXGroup;
+			children = (
+				AB644A952FA1C89700E7D751 /* 01-swift-essentials.md */,
+				AB644A962FA1C89700E7D751 /* 02-error-handling.md */,
+			);
+			path = "02-Swift-Language";
+			sourceTree = "<group>";
+		};
+		AB644A9B2FA1C89700E7D751 /* 03-Concurrency */ = {
+			isa = PBXGroup;
+			children = (
+				AB644A982FA1C89700E7D751 /* 01-async-await.md */,
+				AB644A992FA1C89700E7D751 /* 02-mainactor-actors.md */,
+				AB644A9A2FA1C89700E7D751 /* 03-task-cancellation.md */,
+			);
+			path = "03-Concurrency";
+			sourceTree = "<group>";
+		};
+		AB644AA02FA1C89700E7D751 /* 04-SwiftUI */ = {
+			isa = PBXGroup;
+			children = (
+				AB644A9C2FA1C89700E7D751 /* 01-observable-pattern.md */,
+				AB644A9D2FA1C89700E7D751 /* 02-navigation-stack.md */,
+				AB644A9E2FA1C89700E7D751 /* 03-environment-injection.md */,
+				AB644A9F2FA1C89700E7D751 /* 04-design-system.md */,
+			);
+			path = "04-SwiftUI";
+			sourceTree = "<group>";
+		};
+		AB644AA42FA1C89700E7D751 /* 05-Domain-Layer */ = {
+			isa = PBXGroup;
+			children = (
+				AB644AA12FA1C89700E7D751 /* 01-entities.md */,
+				AB644AA22FA1C89700E7D751 /* 02-repository-protocols.md */,
+				AB644AA32FA1C89700E7D751 /* 03-use-cases.md */,
+			);
+			path = "05-Domain-Layer";
+			sourceTree = "<group>";
+		};
+		AB644AA82FA1C89700E7D751 /* 06-Data-Layer */ = {
+			isa = PBXGroup;
+			children = (
+				AB644AA52FA1C89700E7D751 /* 01-mock-repositories.md */,
+				AB644AA62FA1C89700E7D751 /* 02-secure-store-actor.md */,
+				AB644AA72FA1C89700E7D751 /* 03-fixtures-demo-seed.md */,
+			);
+			path = "06-Data-Layer";
+			sourceTree = "<group>";
+		};
+		AB644AAF2FA1C89700E7D751 /* 07-Security */ = {
+			isa = PBXGroup;
+			children = (
+				AB644AA92FA1C89700E7D751 /* 01-keychain.md */,
+				AB644AAA2FA1C89700E7D751 /* 02-biometrics.md */,
+				AB644AAB2FA1C89700E7D751 /* 03-app-attest.md */,
+				AB644AAC2FA1C89700E7D751 /* 04-cryptokit.md */,
+				AB644AAD2FA1C89700E7D751 /* 05-certificate-pinning.md */,
+				AB644AAE2FA1C89700E7D751 /* 06-audit-log.md */,
+			);
+			path = "07-Security";
+			sourceTree = "<group>";
+		};
+		AB644AB22FA1C89700E7D751 /* 08-Networking */ = {
+			isa = PBXGroup;
+			children = (
+				AB644AB02FA1C89700E7D751 /* 01-pinned-url-session.md */,
+				AB644AB12FA1C89700E7D751 /* 02-retry-policy.md */,
+			);
+			path = "08-Networking";
+			sourceTree = "<group>";
+		};
+		AB644AB52FA1C89700E7D751 /* 09-Testing */ = {
+			isa = PBXGroup;
+			children = (
+				AB644AB32FA1C89700E7D751 /* 01-unit-tests-current.md */,
+				AB644AB42FA1C89700E7D751 /* 02-test-strategy.md */,
+			);
+			path = "09-Testing";
+			sourceTree = "<group>";
+		};
+		AB644AB72FA1C89700E7D751 /* 10-Observability */ = {
+			isa = PBXGroup;
+			children = (
+				AB644AB62FA1C89700E7D751 /* 01-oslog-subsystems.md */,
+			);
+			path = "10-Observability";
+			sourceTree = "<group>";
+		};
+		AB644ABD2FA1C89700E7D751 /* 11-Features */ = {
+			isa = PBXGroup;
+			children = (
+				AB644AB82FA1C89700E7D751 /* 01-auth.md */,
+				AB644AB92FA1C89700E7D751 /* 02-payment-razorpay.md */,
+				AB644ABA2FA1C89700E7D751 /* 03-tabs-overview.md */,
+				AB644ABB2FA1C89700E7D751 /* 04-transfer-flow.md */,
+				AB644ABC2FA1C89700E7D751 /* 05-other-features.md */,
+			);
+			path = "11-Features";
+			sourceTree = "<group>";
+		};
+		AB644AC22FA1C89700E7D751 /* Documentation */ = {
+			isa = PBXGroup;
+			children = (
+				AB644A8F2FA1C89700E7D751 /* 00-Overview */,
+				AB644A942FA1C89700E7D751 /* 01-Architecture */,
+				AB644A972FA1C89700E7D751 /* 02-Swift-Language */,
+				AB644A9B2FA1C89700E7D751 /* 03-Concurrency */,
+				AB644AA02FA1C89700E7D751 /* 04-SwiftUI */,
+				AB644AA42FA1C89700E7D751 /* 05-Domain-Layer */,
+				AB644AA82FA1C89700E7D751 /* 06-Data-Layer */,
+				AB644AAF2FA1C89700E7D751 /* 07-Security */,
+				AB644AB22FA1C89700E7D751 /* 08-Networking */,
+				AB644AB52FA1C89700E7D751 /* 09-Testing */,
+				AB644AB72FA1C89700E7D751 /* 10-Observability */,
+				AB644ABD2FA1C89700E7D751 /* 11-Features */,
+				AB644ABE2FA1C89700E7D751 /* HANDOFF.md */,
+				AB644ABF2FA1C89700E7D751 /* PROGRESS.md */,
+				AB644AC02FA1C89700E7D751 /* README.md */,
+				AB644AC12FA1C89700E7D751 /* ROADMAP.md */,
+			);
+			path = Documentation;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -231,6 +458,47 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB644AC32FA1C89700E7D751 /* 01-unit-tests-current.md in Resources */,
+				AB644AC42FA1C89700E7D751 /* 02-error-handling.md in Resources */,
+				AB644AC52FA1C89700E7D751 /* 02-folder-structure.md in Resources */,
+				AB644AC62FA1C89700E7D751 /* 04-design-system.md in Resources */,
+				AB644AC72FA1C89700E7D751 /* 04-transfer-flow.md in Resources */,
+				AB644AC82FA1C89700E7D751 /* 04-navigation.md in Resources */,
+				AB644AC92FA1C89700E7D751 /* 02-mvvm-coordinator.md in Resources */,
+				AB644ACA2FA1C89700E7D751 /* README.md in Resources */,
+				AB644ACB2FA1C89700E7D751 /* 03-fixtures-demo-seed.md in Resources */,
+				AB644ACC2FA1C89700E7D751 /* 03-environment-injection.md in Resources */,
+				AB644ACD2FA1C89700E7D751 /* 01-mock-repositories.md in Resources */,
+				AB644ACE2FA1C89700E7D751 /* 03-dependency-injection.md in Resources */,
+				AB644ACF2FA1C89700E7D751 /* 03-task-cancellation.md in Resources */,
+				AB644AD02FA1C89700E7D751 /* 04-cryptokit.md in Resources */,
+				AB644AD12FA1C89700E7D751 /* PROGRESS.md in Resources */,
+				AB644AD22FA1C89700E7D751 /* 05-certificate-pinning.md in Resources */,
+				AB644AD32FA1C89700E7D751 /* 03-tabs-overview.md in Resources */,
+				AB644AD42FA1C89700E7D751 /* 01-keychain.md in Resources */,
+				AB644AD52FA1C89700E7D751 /* 02-mainactor-actors.md in Resources */,
+				AB644AD62FA1C89700E7D751 /* 03-app-attest.md in Resources */,
+				AB644AD72FA1C89700E7D751 /* 01-project-overview.md in Resources */,
+				AB644AD82FA1C89700E7D751 /* 01-entities.md in Resources */,
+				AB644AD92FA1C89700E7D751 /* 01-oslog-subsystems.md in Resources */,
+				AB644ADA2FA1C89700E7D751 /* 01-observable-pattern.md in Resources */,
+				AB644ADB2FA1C89700E7D751 /* ROADMAP.md in Resources */,
+				AB644ADC2FA1C89700E7D751 /* 01-pinned-url-session.md in Resources */,
+				AB644ADD2FA1C89700E7D751 /* 01-swift-essentials.md in Resources */,
+				AB644ADE2FA1C89700E7D751 /* 01-auth.md in Resources */,
+				AB644ADF2FA1C89700E7D751 /* 05-other-features.md in Resources */,
+				AB644AE02FA1C89700E7D751 /* 02-repository-protocols.md in Resources */,
+				AB644AE12FA1C89700E7D751 /* 02-retry-policy.md in Resources */,
+				AB644AE22FA1C89700E7D751 /* HANDOFF.md in Resources */,
+				AB644AE32FA1C89700E7D751 /* 01-async-await.md in Resources */,
+				AB644AE42FA1C89700E7D751 /* 02-navigation-stack.md in Resources */,
+				AB644AE52FA1C89700E7D751 /* 02-payment-razorpay.md in Resources */,
+				AB644AE62FA1C89700E7D751 /* 02-secure-store-actor.md in Resources */,
+				AB644AE72FA1C89700E7D751 /* 01-clean-architecture.md in Resources */,
+				AB644AE82FA1C89700E7D751 /* 03-use-cases.md in Resources */,
+				AB644AE92FA1C89700E7D751 /* 06-audit-log.md in Resources */,
+				AB644AEA2FA1C89700E7D751 /* 02-test-strategy.md in Resources */,
+				AB644AEB2FA1C89700E7D751 /* 02-biometrics.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

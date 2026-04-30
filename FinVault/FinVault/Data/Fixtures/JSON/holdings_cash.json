@@ -1,0 +1,16 @@
+[
+  {
+    "id": "11111111-0013-0000-0000-000000000001",
+    "assetClass": "Cash",
+    "symbol": "CASH",
+    "name": "Savings & Cash",
+    "quantity": 1,
+    "quantityUnit": "account",
+    "averageBuyPrice": { "amount": "152350", "currencyCode": "INR" },
+    "currentPrice": { "amount": "152350", "currencyCode": "INR" },
+    "currentValue": { "amount": "152350", "currencyCode": "INR" },
+    "investedValue": { "amount": "152350", "currencyCode": "INR" },
+    "dayDelta": { "amount": "0", "currencyCode": "INR" },
+    "dayDeltaPercent": 0.0
+  }
+]

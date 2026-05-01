@@ -1,16 +1,16 @@
 ---
-status: complete
-last-updated: 2026-04-28
-covers: 848a2ce
+status: living
+last-updated: 2026-05-01
+covers: 90c68dc
 ---
 
-# Handoff — Documentation Complete
+# Handoff — Documentation Resume Context
 
-> All planned documentation sessions are done. The FinVault documentation set is now complete as of commit `848a2ce`.
+> The original 6-session documentation pass finished on `848a2ce`, and Session 7 extended it with the live API slice. Use this file as resume context, not as a "done forever" marker.
 
 ---
 
-## What happened across all 6 sessions
+## What happened across all 7 sessions
 
 | Session | Docs written | Area |
 |---|---|---|
@@ -20,14 +20,15 @@ covers: 848a2ce
 | 4 | 6 | Domain + Data layers |
 | 5 | 8 | Security + Networking |
 | 6 | 8 | Testing + Observability + Features |
-| **Total** | **37** | **content docs + 4 trackers = 41** |
+| 7 | 2 | Live API slice: networking + live repositories |
+| **Total** | **39** | **content docs + 4 trackers = 43** |
 
 ---
 
 ## Final doc count
 
 ```bash
-find "FinVault/Documentation" -name "*.md" | wc -l    # → 41
+find "FinVault/Documentation" -name "*.md" | wc -l    # → 43
 ```
 
 Breakdown:
@@ -37,9 +38,9 @@ Breakdown:
 - `03-Concurrency`: 3
 - `04-SwiftUI`: 4
 - `05-Domain-Layer`: 3
-- `06-Data-Layer`: 3
+- `06-Data-Layer`: 4
 - `07-Security`: 6
-- `08-Networking`: 2
+- `08-Networking`: 3
 - `09-Testing`: 2
 - `10-Observability`: 1
 - `11-Features`: 5
@@ -76,17 +77,17 @@ Breakdown:
 
 ## ROADMAP summary
 
-**79 items total** across P0, P1, P2.
+**81 items total** across P0, P1, P2.
 
-- **P0** (must fix before real money): items #1–6 + #39–42 + #62–67 = ~18 items.
-- **P1** (before public beta): items #7–18 + #43–44 + #52–61 + #68–78 = ~34 items.
+- **P0** (must fix before real money): items #1–6 + #39–42 + #62–67 + #80 = ~19 items.
+- **P1** (before public beta): items #7–18 + #43–44 + #52–61 + #68–78 + #81 = ~35 items.
 - **P2** (strategic): items #19–38 + #45–51 + #79 = ~27 items.
 
 ---
 
 ## If documentation needs to be resumed
 
-If the codebase evolves past commit `848a2ce`, resume documentation by:
+If the codebase evolves past commit `90c68dc`, resume documentation by:
 
 1. `git log --oneline` — identify new commits.
 2. `find FinVault/Documentation -name "*.md" | wc -l` — verify file count.

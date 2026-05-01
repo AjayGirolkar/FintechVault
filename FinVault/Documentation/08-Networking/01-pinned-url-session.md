@@ -1,12 +1,12 @@
 ---
-status: stable
-last-updated: 2026-04-28
-covers: 848a2ce
+status: living
+last-updated: 2026-05-01
+covers: 90c68dc
 ---
 
 # Pinned URLSession
 
-> **TL;DR** — `PinnedURLSessionDelegate` is the glue between `CertificatePinningValidator` and a `URLSession`. `AppContainer` builds a `CertificatePinningValidator` (with an empty pin set — P0 #2) but **never constructs a `URLSession` from it, and no repository uses it**. All 21 repositories are mock implementations. The networking layer is scaffolded infrastructure with zero active consumers. When real repositories land, the intended architecture is `URLSession(delegate: PinnedURLSessionDelegate)` → `NetworkClient` → `Remote*Repository`.
+> **TL;DR** — `PinnedURLSessionDelegate` is now actively used, but indirectly: `APIClient(mode: .live)` constructs its own `CertificatePinningValidator`, wraps it in `PinnedURLSessionDelegate`, and builds a dedicated `URLSession`. The pinning story is therefore **partially wired but still incomplete**. `AppContainer` still owns a separate `certificatePinningValidator` with an empty hash set, and it does not pass those hashes into `APIClient`, so the app-level pin configuration and the live session's validator are currently disconnected.
 
 ## Concept
 
@@ -17,31 +17,47 @@ covers: 848a2ce
 ### Current wiring
 
 ```swift
-// AppContainer.swift:31
+// AppContainer.swift
 lazy var certificatePinningValidator: CertificatePinningValidator = .init(pinnedSPKIHashes: [])
 ```
 
-That is the extent of the wiring. No `PinnedURLSessionDelegate` lazy var, no `URLSession` lazy var, no `NetworkClient`. The validator is built but orphaned.
+`AppContainer` still builds this validator, but it is not the one used for live requests. The actual active wiring now lives inside `APIClient.init(mode:pinnedHashes:retryPolicy:)`, where live mode constructs:
 
-### Intended architecture (not yet implemented)
+```swift
+let validator = CertificatePinningValidator(pinnedSPKIHashes: pinnedHashes)
+let delegate = PinnedURLSessionDelegate(validator: validator)
+self.session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
+```
+
+So there are now **two pinning configuration sites**:
+
+1. `AppContainer.certificatePinningValidator` — built, empty, unused by transport.
+2. `APIClient` live-mode validator — active, but also built with empty hashes unless the caller passes real pins.
+
+### Current architecture
 
 ```
 AppContainer
-  ├─ certificatePinningValidator: CertificatePinningValidator   [built — empty pins]
-  ├─ pinnedDelegate: PinnedURLSessionDelegate                   [not built]
-  ├─ pinnedSession: URLSession                                  [not built]
-  ├─ networkClient: NetworkClient                               [not built]
-  └─ accountsRepository: any AccountsRepositorying             [currently MockAccountsRepository]
-         └─ RemoteAccountsRepository(client: networkClient)    [not yet]
+  ├─ certificatePinningValidator: CertificatePinningValidator   [built — empty pins, transport does not use it]
+  ├─ apiClient: APIClient(mode: .mock | .live)                  [built]
+  │    └─ URLSession(delegate: PinnedURLSessionDelegate)        [built in live mode]
+  └─ Live*Repository(apiClient: apiClient)                      [15 repos today]
 ```
 
-Wiring code that would need to be added to `AppContainer`:
+That means Session 5's intended delegate-based pinning architecture did land, but the ownership shifted: the pinned session is owned by `APIClient`, not by `AppContainer`.
+
+### Intended next step
+
+What is still missing is consolidation. The codebase should have **one source of truth** for SPKI hashes and transport construction, for example:
 
 ```swift
-lazy var pinnedDelegate = PinnedURLSessionDelegate(validator: certificatePinningValidator)
-lazy var pinnedSession  = URLSession(configuration: .default,
-                                     delegate: pinnedDelegate,
-                                     delegateQueue: nil)
+lazy var apiClient: APIClient = {
+    APIClient(
+        mode: useLiveAPI ? .live(baseURL: liveAPIBaseURL) : .mock,
+        pinnedHashes: configuredSPKIHashes,
+        retryPolicy: .default
+    )
+}()
 ```
 
 ### `URLSession` delegate lifecycle
@@ -70,43 +86,47 @@ Non-TLS challenges (HTTP Basic, client certificates, NTLM) fall through to syste
 
 ### `URLSessionConfiguration` choices
 
-When the pinned session is built, the configuration should:
+The live session now exists, and when it is built the configuration should:
 
 - Use `.default` (disk + memory cache). Not `.ephemeral` — responses may be legitimately cached.
 - Set `timeoutIntervalForRequest` (suggest 30s) and `timeoutIntervalForResource` (suggest 120s).
 - Disable `httpShouldUsePipelining` if the backend is HTTP/1.1 only.
 - Consider `waitsForConnectivity = true` for background scenarios.
 
-None of these are currently set — the session doesn't exist yet.
+None of these are currently customized — `APIClient` uses `.default` as-is.
 
 ### Relationship to `RetryPolicy`
 
-`RetryPolicy` (see [02-retry-policy.md](./02-retry-policy.md)) defines backoff logic but has no call site. When real repos land, the `NetworkClient` wrapping `pinnedSession` should apply `RetryPolicy.default` on transient `URLError` codes (`.timedOut`, `.networkConnectionLost`, `.notConnectedToInternet`) before surfacing a `VaultError.network`.
+`RetryPolicy` (see [02-retry-policy.md](./02-retry-policy.md)) is now consumed by `APIClient.liveRequest`. The remaining gap is policy depth: jitter, idempotency checks, and `VaultError` mapping are still missing.
 
 ## Best practices observed
 
 - **Delegate-based pinning** — correct approach; works with `URLSession`'s async task model.
-- **Single shared session** — one `URLSession` per app (not one per request). Sessions are expensive objects.
+- **Dedicated session in live mode** — requests are not constructing a fresh delegate per call; the session is owned by the shared `APIClient`.
 - **`Sendable` validator** — safe to capture in `@escaping @Sendable` completion handler on the delegate.
 
 ## Pitfalls
 
 - **P0 #2 — Empty pin set.** See [07-Security/05-certificate-pinning.md](../07-Security/05-certificate-pinning.md). Must be populated before any network traffic.
-- **P0 #1 — Session never wired.** The entire networking stack (session → client → remote repos) doesn't exist. All 21 repos are mock.
-- **No `NetworkClient` abstraction.** When repos are added, they should go through a typed `NetworkClient` (handles base URL, auth headers, JSON decode) rather than calling `URLSession` directly. No such type exists yet.
+- **Pinning is configured in two places.** `AppContainer` and `APIClient` both know about pinning, but only one is on the request path.
+- **The active pin set is still effectively empty.** `APIClient` defaults `pinnedHashes` to `[]`, and `AppContainer` does not inject real hashes into it.
+- **Transport hardening is incomplete.** `APIClient` exists, but auth headers, `VaultError` mapping, and unified request instrumentation are still missing.
 - **No offline or reachability handling.** `NWPathMonitor` or `SCNetworkReachability` needed to distinguish "server error" from "device offline" for user-facing messages.
 - **No request authentication.** Bearer token, API key, or signed request headers are not defined anywhere. Auth mechanism for the real backend is unspecified.
 
 ## TODO
 
-- ROADMAP P0 #1 — implement `RemoteAccountsRepository` (and other real repos) behind `-useRemoteRepo` launch arg.
+- ROADMAP P0 #1 — finish the live-repository migration behind `-liveAPI`.
 - ROADMAP P0 #2 — populate `pinnedSPKIHashes`.
-- Add `pinnedDelegate` and `pinnedSession` lazy vars to `AppContainer`.
-- Design `NetworkClient` type: base URL, auth header injection, JSON decode pipeline, error mapping to `VaultError.network`.
-- Apply `RetryPolicy` in `NetworkClient` for transient errors.
+- ROADMAP P1 #60 — harden `APIClient` into the production-grade network client and make it consume app-level pin configuration.
+
+## Change log
+
+- 2026-05-01 — Updated for `APIClient` live-mode session ownership and the new split pinning configuration.
 
 ## See also
 
 - [07-Security/05-certificate-pinning.md](../07-Security/05-certificate-pinning.md) — validator and delegate implementation.
 - [02-retry-policy.md](./02-retry-policy.md) — backoff strategy to apply in `NetworkClient`.
-- ROADMAP P0 #1, #2.
+- [03-api-client-endpoints.md](./03-api-client-endpoints.md) — the transport layer that now owns the pinned live session.
+- ROADMAP P0 #1, #2 and P1 #60.

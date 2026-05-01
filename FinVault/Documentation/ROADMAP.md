@@ -1,12 +1,12 @@
 ---
 status: living
-last-updated: 2026-04-28
-covers: 848a2ce
+last-updated: 2026-05-01
+covers: 90c68dc
 ---
 
 # Production Roadmap
 
-> Updated end of Session 6 (Testing + Observability + Features). 79 items.
+> Updated end of Session 7 (Live API slice). 81 items.
 
 Single source of truth for production gaps. Every per-doc `## TODO` bullet is mirrored here. When an item is resolved, strike it through and add the resolving commit SHA in parentheses.
 
@@ -23,7 +23,7 @@ Sources column points to the doc that surfaced the gap.
 
 | # | Item | Source |
 |---|---|---|
-| 1 | Replace every `Mock*Repository` (19 of them) with real backend impls behind a launch-arg switch (`-useRemoteRepo`). Pinned `URLSession` already exists, unused. | [01-Architecture/01-clean-architecture](./01-Architecture/01-clean-architecture.md), [00-Overview/01-project-overview](./00-Overview/01-project-overview.md) |
+| 1 | Finish the live-repository migration behind the now-implemented `-liveAPI` / `FINVAULT_USE_LIVE_API=1` switch. 15 `Live*Repository` impls now exist, but `auditLog`, `payments`, `operators`, `trains`, `flights`, and `bookings` remain mock-only, so "live mode" still mixes real and fake data. | [01-Architecture/01-clean-architecture](./01-Architecture/01-clean-architecture.md), [00-Overview/01-project-overview](./00-Overview/01-project-overview.md), [06-Data-Layer/04-live-repositories.md](./06-Data-Layer/04-live-repositories.md) |
 | 2 | `CertificatePinningValidator` initialised with **empty SPKI hash list** in `AppContainer:31`. Pin real backend leaf+intermediate. | [00-Overview/01-project-overview](./00-Overview/01-project-overview.md), `Requirement/03-security-and-compliance.md` |
 | 3 | No crash reporter wired (MetricKit / Sentry / Firebase Crashlytics). Verify and add one. | TBD Session 5/6 |
 | 4 | No remote feature-flag / kill-switch system. Required to disable a flow without app update. | TBD Session 5/6 |
@@ -114,7 +114,7 @@ When an item is closed, append a line:
 | 57 | Add unit tests for `CertificatePinningValidator`: trust/reject/empty-set cases using constructed `SecCertificate` test fixtures. | [07-Security/05-certificate-pinning](./07-Security/05-certificate-pinning.md) |
 | 58 | Redact or encrypt `AuditEvent.detail` PII (UPI IDs, amounts, account suffixes) before persistence. | [07-Security/06-audit-log](./07-Security/06-audit-log.md) |
 | 59 | Add `since(date:)` or pagination to `AuditLogRepositorying` for history queries. | [07-Security/06-audit-log](./07-Security/06-audit-log.md) |
-| 60 | Implement `NetworkClient` type (base URL, auth headers, JSON decode, error map) wrapping `PinnedURLSessionDelegate`-backed `URLSession`. Apply `RetryPolicy` for transient errors. | [08-Networking/01-pinned-url-session](./08-Networking/01-pinned-url-session.md), [08-Networking/02-retry-policy](./08-Networking/02-retry-policy.md) |
+| 60 | Harden `APIClient` into the production-grade network client: inject auth headers/tokens, map transport failures into `VaultError`, and make live pinning consume the app-level configured SPKI hash set instead of an internal empty default. | [08-Networking/01-pinned-url-session](./08-Networking/01-pinned-url-session.md), [08-Networking/02-retry-policy](./08-Networking/02-retry-policy.md), [08-Networking/03-api-client-endpoints.md](./08-Networking/03-api-client-endpoints.md) |
 | 61 | Add jitter to `RetryPolicy.delay(for:)` and add `shouldRetry(_:method:)` gate to exclude non-idempotent payment calls. | [08-Networking/02-retry-policy](./08-Networking/02-retry-policy.md) |
 
 ## P0 additions (Session 6)
@@ -149,3 +149,15 @@ When an item is closed, append a line:
 | # | Item | Source |
 |---|---|---|
 | 79 | Add launch arg `-skipOnboarding` for UI test runs so testers bypass first-run carousel programmatically. | [11-Features/05-other-features](./11-Features/05-other-features.md) |
+
+## P0 additions (Session 7)
+
+| # | Item | Source |
+|---|---|---|
+| 80 | `APIClient.requestVoid(_:)` currently decodes an `EmptyResponse`, so successful live endpoints that return `204 No Content` will fail. Treat empty 2xx bodies as success explicitly. | [08-Networking/03-api-client-endpoints.md](./08-Networking/03-api-client-endpoints.md) |
+
+## P1 additions (Session 7)
+
+| # | Item | Source |
+|---|---|---|
+| 81 | `Live*Repository` implementations decode backend JSON directly into Domain entities and encode Domain values directly as request bodies. Add DTO/mapping layer so API schema changes do not leak into `Domain/`. | [06-Data-Layer/04-live-repositories.md](./06-Data-Layer/04-live-repositories.md), [08-Networking/03-api-client-endpoints.md](./08-Networking/03-api-client-endpoints.md) |

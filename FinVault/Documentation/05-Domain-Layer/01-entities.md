@@ -1,12 +1,12 @@
 ---
-status: stable
-last-updated: 2026-04-28
-covers: 848a2ce
+status: living
+last-updated: 2026-05-01
+covers: 90c68dc
 ---
 
 # Domain entities
 
-> **TL;DR** — `Domain/Entities/` is 13 files holding ~40 entity types — the vocabulary the rest of the app speaks. Every entity is a `struct` with `let` fields conforming to `Sendable` (and usually `Hashable`, sometimes `Codable`/`Identifiable`). They have no behavior beyond computed convenience (`SIP.isActive`, `FinancialGoal.progressFraction`). Money lives in `Shared/Money.swift` and is the only entity used by every other one. Two entities — `UserProfile`, `FinancialGoal`, plus `TrainPassenger`/`FlightPassenger` — break the immutability rule with `var` fields; intentional but worth flagging.
+> **TL;DR** — `Domain/Entities/` is 13 files holding ~40 entity types — the vocabulary the rest of the app speaks. Every entity is a `struct` with `let` fields conforming to `Sendable` (and usually `Hashable`, often now `Codable`/`Identifiable`). They have no behavior beyond computed convenience (`SIP.isActive`, `FinancialGoal.progressFraction`). Money lives in `Shared/Money.swift` and is the only entity used by every other one. A notable Session 7 change is that many top-level entities are now `Codable` because the new `Live*Repository` layer decodes backend JSON directly into Domain values.
 
 ## Concept
 
@@ -50,7 +50,7 @@ A repository's job is to translate one into the other so the rest of the app see
 ### Anatomy of a typical entity
 
 ```swift
-struct Transaction: Identifiable, Hashable, Sendable {
+struct Transaction: Identifiable, Hashable, Codable, Sendable {
     enum Direction: String, Codable, Sendable {
         case credit
         case debit
@@ -185,10 +185,12 @@ The `String`-raw conformance lets the kind survive a JSON round-trip (or future 
 | `Sendable` | every entity | mandatory for crossing actor boundaries |
 | `Hashable` | almost every entity | dictionary keys, `Set`, `ForEach` selectors |
 | `Identifiable` | most entities with a `UUID` | SwiftUI `List`/`ForEach` integration |
-| `Codable` | `Money`, enum kinds, sub-types persisted to JSON | enables fixture round-trip |
+| `Codable` | now many top-level entities plus nested enums and support types | enables JSON fixtures and direct live API decode |
 | `Equatable` | snapshot wrappers (`HomeSnapshot`, `AccountsOverview`, `PortfolioSnapshot`) | lets ViewModels diff state for re-render decisions |
 
-Notice what is **not** uniformly conformed: `Codable` is selectively applied. Top-level entities like `Account`, `Transaction`, `UserProfile` are *not* `Codable` — there is no JSON repository for them today. When a real backend lands, the question becomes "do we add `Codable` to entities directly, or define a parallel DTO?" — a Domain-layer purity decision tracked in ROADMAP P0 #1 / P1 #7.
+`Codable` is still not universal, but it is now much broader than in the original Session 4 snapshot. `Account`, `Transaction`, `UserProfile`, `Beneficiary`, `AppNotification`, `Offer`, `SavedBill`, large parts of `WealthEntities`, and several account/profile support types are all JSON-decodable today.
+
+That unlocked the new live repository layer quickly, but it also changed the architectural tradeoff: the open question is no longer "should we add `Codable` later?" It is now "should we keep decoding backend payloads directly into Domain entities, or introduce DTOs to restore a stronger separation?" That tradeoff is tracked in ROADMAP P1 #81.
 
 ## Best practices observed
 
@@ -201,7 +203,7 @@ Notice what is **not** uniformly conformed: `Codable` is selectively applied. To
 ## Pitfalls
 
 - **`var` in entity types is contagious.** A new contributor sees `UserProfile.var fullName` and assumes the convention; before long every entity is mutable. Convention is "form types only".
-- **No `Codable` on entities means no free serialization** — and any contributor who adds `Codable` carelessly may expose internals (`UserProfile.aadhaar.plaintext` round-tripping into a JSON file would be a leak). Be deliberate.
+- **Broad `Codable` use couples Domain to the wire.** It made the live API slice fast to build, but backend schema churn now reaches closer to `Domain/` than before.
 - **`MaskedIdentifier` holds `plaintext` next to `masked`.** Convenient, but it means an entire `UserProfile` carries cleartext PAN/Aadhaar in memory. Sensitive screens should reach for the masked field by default; only the `RevealSensitiveFieldUseCase` (biometric-gated) should ever pull `plaintext`. ROADMAP-worthy: add a property-wrapper redaction story.
 - **`Money.amount: Decimal` mixed-currency `precondition`** is the most dangerous behavior in Domain — see [02-Swift-Language/01-swift-essentials.md](../02-Swift-Language/01-swift-essentials.md). P0 #6.
 
@@ -209,7 +211,12 @@ Notice what is **not** uniformly conformed: `Codable` is selectively applied. To
 
 - ROADMAP P2 — codify "form types" exception in a doc-only convention so reviewers can call out unjustified `var` additions.
 - ROADMAP P2 — `MaskedIdentifier.plaintext` access redaction strategy (e.g. property wrapper, dedicated read function with audit log).
+- ROADMAP P1 #81 — decide whether Domain continues to be the live API decode target or whether DTOs/mappers should take over.
 - See ROADMAP P0 #6 — `Money` mixed-currency throwing arithmetic.
+
+## Change log
+
+- 2026-05-01 — Updated for widespread `Codable` adoption driven by the live API repository layer.
 
 ## See also
 

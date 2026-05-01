@@ -1,12 +1,12 @@
 ---
-status: stable
-last-updated: 2026-04-27
-covers: 848a2ce
+status: living
+last-updated: 2026-05-01
+covers: 90c68dc
 ---
 
 # Dependency Injection
 
-> **TL;DR** — FinVault uses a single hand-rolled container, [`AppContainer`](../../FinVault/FinVault/DI/AppContainer.swift), instantiated once in `FinVaultApp.init`. It is `@MainActor final class`. Long-lived collaborators (services, repositories) are exposed as `lazy var` properties typed as `any Domain.Protocol`. Per-flow objects (use cases, coordinators) are exposed as `make…()` factories that compose those lazy vars. Launch arguments (`-uiTest`, `-fakeBiometricSuccess`, `-fakeBiometricFailure`) flip stub adapters in. No third-party DI library, no `@Inject` macros, no resolver.
+> **TL;DR** — FinVault uses a single hand-rolled container, [`AppContainer`](../../FinVault/FinVault/DI/AppContainer.swift), instantiated once in `FinVaultApp.init`. It is `@MainActor final class`. Long-lived collaborators (services, repositories) are exposed as `lazy var` properties typed as `any Domain.Protocol`. Per-flow objects (use cases, coordinators) are exposed as `make…()` factories that compose those lazy vars. Launch arguments (`-uiTest`, `-fakeBiometricSuccess`, `-fakeBiometricFailure`, `-liveAPI`) and environment flags (`FINVAULT_USE_LIVE_API`, `FINVAULT_API_BASE_URL`) now also steer whether repositories resolve to Mock or Live implementations. No third-party DI library, no `@Inject` macros, no resolver.
 
 ## Concept
 
@@ -21,7 +21,7 @@ A **Composition Root** is the one place in the app where concrete types are name
 ## Why it matters
 
 - **Tests don't need a backend.** Substitute `MockBiometricAuthenticator` for `BiometricAuthenticator`. The use case under test never knew the difference.
-- **Launch-arg switches are easy.** `-fakeBiometricSuccess` returns a stub from the container; the rest of the app sees the same `any BiometricAuthenticating` type. UI tests run hermetically.
+- **Launch-arg switches are easy.** `-fakeBiometricSuccess` returns a stub from the container, while `-liveAPI` flips many repositories over to backend-backed implementations. The rest of the app sees the same protocol types.
 - **No reflection magic.** No 3rd-party DI library means crashes never come from "container failed to resolve `Foo`". Swift's compile-time graph is the truth.
 - **Lazy graphs save memory.** Heavy collaborators (encrypted store, attest service) only spin up when first needed.
 - **No singletons.** `AppContainer` itself is owned by `FinVaultApp`; on logout the container could be discarded along with all caches if needed.
@@ -71,18 +71,19 @@ Three things to notice:
 - **`lazy`** ensures one instance per container, created on first read. Re-reads return the same instance — equivalent to a singleton scoped to the container's lifetime.
 - **Closure-style `lazy`** lets us branch on launch args at construction time without writing a real factory method.
 
-#### 2. `lazy var` for repositories — all `Mock*` today
+#### 2. `lazy var` for repositories — now Mock-or-Live
 
-[`DI/AppContainer.swift:35-62`](../../FinVault/FinVault/DI/AppContainer.swift#L35-L62) declares 19 repositories, every one `Mock*`. Replacing one with a real impl is a single-line change:
+`AppContainer` now branches inside many repository properties:
 
 ```swift
-// today:
-lazy var accountsRepository: any AccountsRepositorying = MockAccountsRepository(store: secureStore)
-// tomorrow:
-lazy var accountsRepository: any AccountsRepositorying = URLSessionAccountsRepository(session: pinnedSession)
+lazy var accountsRepository: any AccountsRepositorying = {
+    useLiveAPI
+        ? LiveAccountsRepository(apiClient: apiClient) as any AccountsRepositorying
+        : MockAccountsRepository(store: secureStore) as any AccountsRepositorying
+}()
 ```
 
-No call site changes.
+No call site changes. That is the value of typing the property as the protocol rather than the concrete implementation.
 
 #### 3. `func make…()` factories for per-flow types
 
@@ -128,8 +129,14 @@ View   (reads VM state via @Bindable)
 | `-uiTest` | Skips onboarding, returns degraded `StubAppAttestService`. |
 | `-fakeBiometricSuccess` | Replaces `BiometricAuthenticator` with `StubBiometricAuthenticator(.alwaysSucceed)`. |
 | `-fakeBiometricFailure` | Replaces with `StubBiometricAuthenticator(.alwaysFail(...))`. |
+| `-liveAPI` | Switches many repositories from `Mock*Repository` to `Live*Repository`. |
 
-Set in the UI-test scheme. Production app never sees them — `CommandLine.arguments` doesn't contain them on a real launch.
+Environment flags extend the same idea:
+
+- `FINVAULT_USE_LIVE_API=1`
+- `FINVAULT_API_BASE_URL=https://...`
+
+Production app never sees the test-only flags unless explicitly launched with them.
 
 ## Best practices used
 
@@ -150,8 +157,12 @@ Set in the UI-test scheme. Production app never sees them — `CommandLine.argum
 ## TODO (production gaps from this doc)
 
 - Migrate to per-feature SPM packages, each with its own `Container` (P1). Today everything lives in one container — fine for the size, but a barrier to true module isolation.
-- Add a "real" backend `URLSessionAccountsRepository` (and 18 siblings) behind launch-arg switch `-useRemoteRepo` — already discussed in [`Requirement/01-architecture-delta.md`](../../../Requirement/01-architecture-delta.md) (P0).
+- Finish the live repository migration so `-liveAPI` does not produce a mixed mock/live runtime — already tracked in ROADMAP P0 #1.
 - Consider scoping a separate `SessionContainer` (not just app container) so logout discards the secure store + repository caches atomically (P2).
+
+## Change log
+
+- 2026-05-01 — Updated for the `-liveAPI` / environment-based Mock-vs-Live repository switching now handled by `AppContainer`.
 
 ## See also
 

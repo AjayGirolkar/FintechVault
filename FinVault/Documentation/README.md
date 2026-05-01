@@ -1,7 +1,7 @@
 ---
 status: stable
-last-updated: 2026-04-27
-covers: 848a2ce
+last-updated: 2026-05-01
+covers: 90c68dc
 ---
 
 # FinVault — Architect-grade Documentation
@@ -32,9 +32,9 @@ Status of every doc lives in [`PROGRESS.md`](./PROGRESS.md). Resume context for 
 | 03 | Concurrency | async/await, MainActor, actors, cancellation | Session 3 ⏳ |
 | 04 | SwiftUI | `@Observable`, NavigationStack, Environment, design system | Session 3 ⏳ |
 | 05 | Domain Layer | Entities, repository protocols, use cases | Session 4 ⏳ |
-| 06 | Data Layer | Mock repositories, SecureStoreActor, fixtures | Session 4 ⏳ |
+| 06 | Data Layer | Mock repositories, live repositories, SecureStoreActor, fixtures | Session 4 + 7 ⏳ |
 | 07 | Security | Keychain, biometrics, App Attest, CryptoKit, pinning, audit log | Session 5 ⏳ |
-| 08 | Networking | Pinned URLSession, retry policy | Session 5 ⏳ |
+| 08 | Networking | Pinned URLSession, retry policy, API client + endpoint DSL | Session 5 + 7 ⏳ |
 | 09 | Testing | Current suites, strategy | Session 6 ⏳ |
 | 10 | Observability | OSLog subsystems | Session 6 ⏳ |
 | 11 | Features | Auth, Payment, Tabs, Transfer, others | Session 6 ⏳ |

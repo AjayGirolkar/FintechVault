@@ -1,12 +1,12 @@
 ---
-status: stable
-last-updated: 2026-04-28
-covers: 848a2ce
+status: living
+last-updated: 2026-05-01
+covers: 90c68dc
 ---
 
 # Mock repositories
 
-> **TL;DR** — `Data/Repositories/` ships 21 `Mock*Repository` impls — one per Domain protocol — that turn the app into a deterministic offline demo. Three different isolation strategies are used inconsistently: most account-shaped data delegates to the shared `SecureStoreActor`; `MockPaymentsRepository` is itself an `actor`; profile/beneficiary impls are plain `final class` with un-isolated mutable state. There is no real-impl swap path today (ROADMAP P0 #1) — every consumer ships with `Mock*` regardless of build flag.
+> **TL;DR** — `Data/Repositories/` still ships 21 `Mock*Repository` impls — one per Domain protocol — and they remain the deterministic offline/demo backbone of the app. What changed is that they are no longer the only path: `AppContainer` now swaps 15 areas over to `Live*Repository` implementations when `-liveAPI` is enabled. The Mock layer is still worth documenting because 6 domains remain mock-only and because its isolation patterns are still inconsistent: most account-shaped data delegates to the shared `SecureStoreActor`; `MockPaymentsRepository` is itself an `actor`; profile/beneficiary impls are plain `final class` with un-isolated mutable state.
 
 ## Concept
 
@@ -25,7 +25,7 @@ What Mocks do **not** provide today: persistence across launches (everything res
 - **Speed.** Fixture data + zero network = instant launches and screenshots.
 - **Test stability.** Determinism eliminates flake.
 - **Architecture proof.** If the app runs end-to-end on Mocks alone, the Domain → Data dependency rule actually holds.
-- **Real-impl swap is easy** *in theory* — the lazy var in `AppContainer` is the only line that names both protocol and impl. ROADMAP P0 #1 finishes the wiring.
+- **Real-impl swap is working, but incomplete.** `AppContainer` now branches between Mock and Live implementations in many places; ROADMAP P0 #1 is about finishing that migration and removing mixed-runtime gaps.
 
 ## In FinVault
 
@@ -155,39 +155,42 @@ static let checkingID   = UUID(uuidString: "11111111-1111-1111-1111-111111111111
 ```swift
 lazy var secureStore: SecureStoreActor = SecureStoreActor(crypto: cryptoService)
 
-lazy var accountsRepository: any AccountsRepositorying = MockAccountsRepository(store: secureStore)
-lazy var transactionsRepository: any TransactionsRepositorying = MockTransactionsRepository(store: secureStore)
+lazy var accountsRepository: any AccountsRepositorying = {
+    useLiveAPI
+        ? LiveAccountsRepository(apiClient: apiClient) as any AccountsRepositorying
+        : MockAccountsRepository(store: secureStore) as any AccountsRepositorying
+}()
+lazy var transactionsRepository: any TransactionsRepositorying = {
+    useLiveAPI
+        ? LiveTransactionsRepository(apiClient: apiClient) as any TransactionsRepositorying
+        : MockTransactionsRepository(store: secureStore) as any TransactionsRepositorying
+}()
 lazy var auditLogRepository: any AuditLogRepositorying = MockAuditLogRepository(store: secureStore)
 
 lazy var billersRepository: any BillersRepositorying = MockBillersRepository()
 // … 18 more …
 ```
 
-(See [AppContainer.swift:33-62](../../FinVault/FinVault/DI/AppContainer.swift#L33-L62).) Three observations:
+(See [AppContainer.swift](../../FinVault/FinVault/DI/AppContainer.swift).) Three observations:
 
 1. **Single `secureStore` instance** shared by the three account-graph repos — invariants hold.
-2. **No launch-arg gate** on any of them. ROADMAP P0 #1.
+2. **Live/mock selection now exists** for 15 protocols, while 6 domains still stay Mock-only even in live mode.
 3. **All `lazy`** — first-touch construction; UI tests not exercising travel never instantiate train/flight repos.
 
-### What "real-impl swap" looks like
+### What "real-impl swap" looks like now
 
-The intended shape:
+The codebase has moved from "theoretical swap path" to "partial live migration":
 
 ```swift
 lazy var accountsRepository: any AccountsRepositorying = {
-    if launchArguments.contains("-useRemoteRepo") {
-        return RemoteAccountsRepository(
-            session: pinnedSession,
-            tokenProvider: tokenProvider
-        )
-    }
+    if useLiveAPI { return LiveAccountsRepository(apiClient: apiClient) }
     return MockAccountsRepository(store: secureStore)
 }()
 ```
 
-`pinnedSession` is `PinnedURLSession`, already implemented in `Data/Networking/`. It exists, is unused. Wiring is the missing piece. Multiplied across 21 protocols.
+That is already in place for 15 protocols. The remaining work is parity: `auditLog`, `payments`, `operators`, `trains`, `flights`, and `bookings` still have no live counterpart.
 
-A real `RemoteAccountsRepository` would also need a JSON DTO layer (`AccountDTO` + `init(from: AccountDTO)`) — currently nothing in the codebase shapes this. ROADMAP P0 #1 fully resolved means: 21 remote impls + DTOs + retry/error mapping.
+The other major gap is modeling. The new live repositories decode directly into Domain entities, so the old "later we will need DTOs" warning is now current reality rather than future design discussion.
 
 ## Best practices observed
 
@@ -199,7 +202,7 @@ A real `RemoteAccountsRepository` would also need a JSON DTO layer (`AccountDTO`
 ## Pitfalls
 
 - **Three isolation patterns mixed.** Pattern A (struct + shared actor) is the most defensible; Pattern C (`final class` mutable) breaks Swift 6 strict-concurrency `Sendable`.
-- **No real impls.** Pinned URLSession exists but not used. ROADMAP P0 #1.
+- **Mixed mock/live runtime.** `-liveAPI` does not produce a fully backend-backed app yet. ROADMAP P0 #1.
 - **Currency inconsistency.** USD account balances + ₹-amount payment receipts in the same demo. Looks fine in screenshots, would crash on `Money` mixed-currency arithmetic in real flows. Couples to ROADMAP P0 #6.
 - **Hardcoded fixtures inside use cases.** `DeleteAccountUseCase.fetchBlockingDues()` returns `["HDFC Credit card ₹12,340"]` — a Mock concern living in Domain. Should move to `MockUserProfileRepository`.
 - **No persistence across launches.** Every launch re-seeds. UI tests benefit; demo users may be surprised.
@@ -207,10 +210,14 @@ A real `RemoteAccountsRepository` would also need a JSON DTO layer (`AccountDTO`
 
 ## TODO
 
-- ROADMAP P0 #1 — replace each of 21 Mocks with a `Remote*` impl behind a launch-arg gate.
+- ROADMAP P0 #1 — finish replacing the remaining mock-only domains with live counterparts.
 - ROADMAP P1 — migrate Pattern C impls (`MockUserProfileRepository`, `MockBeneficiariesRepository`, `MockMandatesRepository`, `MockSIPsRepository`, `MockGoalsRepository`, `MockAddressesRepository`, `MockBookingsRepository`) to Pattern A.
 - ROADMAP P2 — add `-mockLatency` and `-mockRandomFailure` launch args for loading-state QA.
 - Move `DeleteAccountUseCase.fetchBlockingDues()` fixture into `MockUserProfileRepository`.
+
+## Change log
+
+- 2026-05-01 — Updated for coexistence with the new `Live*Repository` layer and the `-liveAPI` switch.
 
 ## See also
 
@@ -218,4 +225,5 @@ A real `RemoteAccountsRepository` would also need a JSON DTO layer (`AccountDTO`
 - [03-fixtures-demo-seed.md](./03-fixtures-demo-seed.md) — `DemoSeed` shape.
 - [05-Domain-Layer/02-repository-protocols.md](../05-Domain-Layer/02-repository-protocols.md) — protocols these Mocks conform to.
 - [01-Architecture/03-dependency-injection.md](../01-Architecture/03-dependency-injection.md) — `AppContainer` factory pattern.
+- [04-live-repositories.md](./04-live-repositories.md) — the new live counterpart to this layer.
 - ROADMAP — P0 #1 (real impls), Mock isolation cleanup.

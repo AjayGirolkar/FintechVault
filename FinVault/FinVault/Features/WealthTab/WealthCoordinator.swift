@@ -8,18 +8,21 @@ enum WealthRoute: Hashable {
     case sipDetail(UUID)
     case goalsList
     case goalDetail(UUID)
+    case aiAnalysis
 }
 
 enum WealthSheet: Identifiable, Hashable {
     case linkFlow(LinkKind)
     case goalEditor(UUID?)
     case holdingActions(UUID)
+    case finAI
 
     var id: String {
         switch self {
         case .linkFlow(let k):       return "linkFlow-\(k)"
         case .goalEditor(let id):    return "goalEditor-\(id?.uuidString ?? "new")"
         case .holdingActions(let id): return "holdingActions-\(id)"
+        case .finAI:                 return "finAI"
         }
     }
 
@@ -137,6 +140,14 @@ final class WealthCoordinator {
         )
     }
 
+    func makeFinAIViewModel(snapshot: PortfolioSnapshot) -> FinAIViewModel {
+        container.makeFinAIViewModel(snapshot: snapshot)
+    }
+
+    func makePortfolioAIAnalysisViewModel(snapshot: PortfolioSnapshot) -> PortfolioAIAnalysisViewModel {
+        container.makePortfolioAIAnalysisViewModel(snapshot: snapshot)
+    }
+
     func makeGoalEditorViewModel(goalID: UUID?) -> GoalEditorViewModel {
         GoalEditorViewModel(
             goalID: goalID,
@@ -162,6 +173,12 @@ final class WealthCoordinator {
                     GoalsListView(viewModel: self.makeGoalsListViewModel())
                 case .goalDetail(let id):
                     GoalDetailView(viewModel: self.makeGoalDetailViewModel(goalID: id))
+                case .aiAnalysis:
+                    if case .loaded(let snapshot) = self.viewModel.state {
+                        PortfolioAIAnalysisView(viewModel: self.makePortfolioAIAnalysisViewModel(snapshot: snapshot))
+                    } else {
+                        Text("Loading…")
+                    }
                 }
             }
             .sheet(item: Binding(get: { self.sheet }, set: { self.sheet = $0 })) { sheet in
@@ -177,6 +194,10 @@ final class WealthCoordinator {
                     }
                 case .holdingActions:
                     Text("Coming soon").presentationDetents([.fraction(0.3)])
+                case .finAI:
+                    if case .loaded(let snapshot) = self.viewModel.state {
+                        FinAIView(viewModel: self.makeFinAIViewModel(snapshot: snapshot))
+                    }
                 }
             }
     }

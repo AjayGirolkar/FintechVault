@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 @MainActor
 final class AppContainer {
@@ -19,6 +20,8 @@ final class AppContainer {
         let str = ProcessInfo.processInfo.environment["FINVAULT_API_BASE_URL"] ?? "https://api.finvault.app"
         return URL(string: str) ?? URL(string: "https://api.finvault.app")!
     }
+
+    lazy var cacheStore: CacheStore = CacheStore()
 
     lazy var apiClient: APIClient = {
         useLiveAPI
@@ -48,85 +51,85 @@ final class AppContainer {
 
     lazy var accountsRepository: any AccountsRepositorying = {
         useLiveAPI
-            ? LiveAccountsRepository(apiClient: apiClient) as any AccountsRepositorying
+            ? CachedAccountsRepository(live: LiveAccountsRepository(apiClient: apiClient), cache: cacheStore) as any AccountsRepositorying
             : MockAccountsRepository(store: secureStore) as any AccountsRepositorying
     }()
     lazy var transactionsRepository: any TransactionsRepositorying = {
         useLiveAPI
-            ? LiveTransactionsRepository(apiClient: apiClient) as any TransactionsRepositorying
+            ? CachedTransactionsRepository(live: LiveTransactionsRepository(apiClient: apiClient), cache: cacheStore) as any TransactionsRepositorying
             : MockTransactionsRepository(store: secureStore) as any TransactionsRepositorying
     }()
     lazy var auditLogRepository: any AuditLogRepositorying = MockAuditLogRepository(store: secureStore)
 
     lazy var billersRepository: any BillersRepositorying = {
         useLiveAPI
-            ? LiveBillersRepository(apiClient: apiClient) as any BillersRepositorying
+            ? CachedBillersRepository(live: LiveBillersRepository(apiClient: apiClient), cache: cacheStore) as any BillersRepositorying
             : MockBillersRepository() as any BillersRepositorying
     }()
     
     lazy var beneficiariesRepository: any BeneficiariesRepositorying = {
         useLiveAPI
-            ? LiveBeneficiariesRepository(apiClient: apiClient) as any BeneficiariesRepositorying
+            ? CachedBeneficiariesRepository(live: LiveBeneficiariesRepository(apiClient: apiClient), cache: cacheStore) as any BeneficiariesRepositorying
             : MockBeneficiariesRepository() as any BeneficiariesRepositorying
     }()
     lazy var offersRepository: any OffersRepositorying = {
         useLiveAPI
-            ? LiveOffersRepository(apiClient: apiClient) as any OffersRepositorying
+            ? CachedOffersRepository(live: LiveOffersRepository(apiClient: apiClient), cache: cacheStore) as any OffersRepositorying
             : MockOffersRepository() as any OffersRepositorying
     }()
 
     lazy var notificationsStore: NotificationsStore = NotificationsStore(seed: MockNotificationsRepository.seed())
     lazy var notificationsRepository: any NotificationsRepositorying = {
         useLiveAPI
-            ? LiveNotificationsRepository(apiClient: apiClient) as any NotificationsRepositorying
+            ? CachedNotificationsRepository(live: LiveNotificationsRepository(apiClient: apiClient), cache: cacheStore) as any NotificationsRepositorying
             : MockNotificationsRepository(store: notificationsStore) as any NotificationsRepositorying
     }()
 
     lazy var cardsRepository: any CardsRepositorying = {
         useLiveAPI
-            ? LiveCardsRepository(apiClient: apiClient) as any CardsRepositorying
+            ? CachedCardsRepository(live: LiveCardsRepository(apiClient: apiClient), cache: cacheStore) as any CardsRepositorying
             : MockCardsRepository() as any CardsRepositorying
     }()
     lazy var statementsRepository: any StatementsRepositorying = {
         useLiveAPI
-            ? LiveStatementsRepository(apiClient: apiClient) as any StatementsRepositorying
+            ? CachedStatementsRepository(live: LiveStatementsRepository(apiClient: apiClient), cache: cacheStore) as any StatementsRepositorying
             : MockStatementsRepository() as any StatementsRepositorying
     }()
     lazy var mandatesRepository: any MandatesRepositorying = {
         useLiveAPI
-            ? LiveMandatesRepository(apiClient: apiClient) as any MandatesRepositorying
+            ? CachedMandatesRepository(live: LiveMandatesRepository(apiClient: apiClient), cache: cacheStore) as any MandatesRepositorying
             : MockMandatesRepository() as any MandatesRepositorying
     }()
 
     lazy var sipsRepository: any SIPsRepositorying = {
         useLiveAPI
-            ? LiveSIPsRepository(apiClient: apiClient) as any SIPsRepositorying
+            ? CachedSIPsRepository(live: LiveSIPsRepository(apiClient: apiClient), cache: cacheStore) as any SIPsRepositorying
             : MockSIPsRepository() as any SIPsRepositorying
     }()
     lazy var goalsRepository: any GoalsRepositorying = {
         useLiveAPI
-            ? LiveGoalsRepository(apiClient: apiClient) as any GoalsRepositorying
+            ? CachedGoalsRepository(live: LiveGoalsRepository(apiClient: apiClient), cache: cacheStore) as any GoalsRepositorying
             : MockGoalsRepository() as any GoalsRepositorying
     }()
     lazy var portfolioRepository: any PortfolioRepositorying = {
         useLiveAPI
-            ? LivePortfolioRepository(apiClient: apiClient) as any PortfolioRepositorying
+            ? CachedPortfolioRepository(live: LivePortfolioRepository(apiClient: apiClient), cache: cacheStore) as any PortfolioRepositorying
             : MockPortfolioRepository() as any PortfolioRepositorying
     }()
     lazy var holdingsRepository: any HoldingsRepositorying = {
         useLiveAPI
-            ? LiveHoldingsRepository(apiClient: apiClient) as any HoldingsRepositorying
+            ? CachedHoldingsRepository(live: LiveHoldingsRepository(apiClient: apiClient), cache: cacheStore) as any HoldingsRepositorying
             : MockHoldingsRepository(sips: MockSIPsRepository.seed()) as any HoldingsRepositorying
     }()
 
     lazy var userProfileRepository: any UserProfileRepositorying = {
         useLiveAPI
-            ? LiveUserProfileRepository(apiClient: apiClient) as any UserProfileRepositorying
+            ? CachedUserProfileRepository(live: LiveUserProfileRepository(apiClient: apiClient), cache: cacheStore) as any UserProfileRepositorying
             : MockUserProfileRepository() as any UserProfileRepositorying
     }()
     lazy var addressesRepository: any AddressesRepositorying = {
         useLiveAPI
-            ? LiveAddressesRepository(apiClient: apiClient) as any AddressesRepositorying
+            ? CachedAddressesRepository(live: LiveAddressesRepository(apiClient: apiClient), cache: cacheStore) as any AddressesRepositorying
             : MockAddressesRepository() as any AddressesRepositorying
     }()
 
@@ -367,6 +370,26 @@ final class AppContainer {
         RevealSensitiveFieldUseCase(
             biometricAuthenticator: biometricAuthenticator,
             auditLog: auditLogRepository
+        )
+    }
+
+    lazy var aiProvider: any AIProviding = {
+        let key = APIKeys.perplexityAPIKey
+        if key.isEmpty || key.contains("REPLACE_ME") {
+            print("⚠️ PERPLEXITY_API_KEY not configured - add it to your xcconfig secrets file")
+        }
+        //return OpenAIProvider(apiKey: key)
+        return PerplexityProvider(apiKey: key)
+    }()
+
+    func makeFinAIViewModel(snapshot: PortfolioSnapshot) -> FinAIViewModel {
+        FinAIViewModel(provider: aiProvider, context: FinAIContext(snapshot: snapshot))
+    }
+
+    func makePortfolioAIAnalysisViewModel(snapshot: PortfolioSnapshot) -> PortfolioAIAnalysisViewModel {
+        PortfolioAIAnalysisViewModel(
+            provider: aiProvider,
+            context: PortfolioAIAnalysisContext(snapshot: snapshot)
         )
     }
 

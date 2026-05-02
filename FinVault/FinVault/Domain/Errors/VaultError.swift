@@ -14,6 +14,7 @@ enum VaultError: LocalizedError, Equatable {
     case bill(BillFailure)
     case recharge(RechargeFailure)
     case travel(TravelFailure)
+    case ai(AIFailure)
 
     var errorDescription: String? {
         switch self {
@@ -30,6 +31,7 @@ enum VaultError: LocalizedError, Equatable {
         case .bill(let f):        return f.userMessage
         case .recharge(let f):    return f.userMessage
         case .travel(let f):      return f.userMessage
+        case .ai(let f):          return f.userMessage
         }
     }
 
@@ -48,6 +50,7 @@ enum VaultError: LocalizedError, Equatable {
         case .bill(let f):        return f.technicalReason
         case .recharge(let f):    return f.technicalReason
         case .travel(let f):      return f.technicalReason
+        case .ai(let f):          return f.technicalReason
         }
     }
 }
@@ -412,6 +415,34 @@ enum TransferFailure: Equatable {
         case .reauthRequired:  return "Biometric re-auth failed or skipped"
         case .persistFailed:   return "SecureStoreActor.save threw"
         case .auditLogFailed:  return "AuditLogRepository.append threw"
+        }
+    }
+}
+
+enum AIFailure: Equatable {
+    case apiKeyMissing
+    case rateLimited
+    case contextTooLong
+    case providerUnavailable
+    case streamFailed
+
+    var userMessage: String {
+        switch self {
+        case .apiKeyMissing:        return "AI assistant is not configured."
+        case .rateLimited:          return "AI assistant is busy. Please wait a moment."
+        case .contextTooLong:       return "Conversation too long. Resetting history."
+        case .providerUnavailable:  return "AI assistant is temporarily unavailable."
+        case .streamFailed:         return "AI response was interrupted. Try again."
+        }
+    }
+
+    var technicalReason: String {
+        switch self {
+        case .apiKeyMissing:        return "No Claude API key in Keychain"
+        case .rateLimited:          return "HTTP 429 from Anthropic"
+        case .contextTooLong:       return "context_window_exceeded"
+        case .providerUnavailable:  return "HTTP 5xx from Anthropic"
+        case .streamFailed:         return "AsyncThrowingStream threw"
         }
     }
 }

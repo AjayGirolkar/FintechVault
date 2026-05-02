@@ -131,7 +131,7 @@ struct PortfolioSnapshot: Sendable, Codable {
     }
 }
 
-struct HoldingDetail: Sendable, Decodable {
+struct HoldingDetail: Sendable, Codable {
     let holding: Holding
     let priceHistory: [PricePoint]
     let linkedSIPs: [SIP]

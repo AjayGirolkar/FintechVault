@@ -14,11 +14,11 @@ struct PaymentConfiguration {
     // MARK: - Razorpay Configuration
     
     struct Razorpay {
-        // TODO: Replace with your actual Razorpay keys
+        // Razorpay keys configured in DI/Secrets.swift
         // Get keys from: https://dashboard.razorpay.com/app/keys
         
         static var keyId: String {
-            Bundle.main.object(forInfoDictionaryKey: "RAZORPAY_KEY_ID") as? String ?? ""
+            APIKeys.razorpayKeyID
         }
         
         /// Company/App name shown in Razorpay checkout

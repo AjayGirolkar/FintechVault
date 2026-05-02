@@ -9,6 +9,19 @@ struct WealthRootView: View {
         content
             .navigationTitle("Wealth")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if case .loaded = viewModel.state {
+                        Button {
+                            coordinator.present(.finAI)
+                        } label: {
+                            Image(systemName: "sparkles")
+                                .fontWeight(.semibold)
+                        }
+                        .accessibilityLabel("Open FinAI assistant")
+                    }
+                }
+            }
             .task { await viewModel.onAppear() }
             .refreshable { await viewModel.reload() }
             .onAppear {
@@ -54,6 +67,7 @@ struct WealthRootView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 heroCard(snapshot)
+                aiAnalysisCard(snapshot)
                 allocationSection(snapshot)
                 breakdownSection(snapshot)
                 sipsSection(snapshot)
@@ -116,6 +130,41 @@ struct WealthRootView: View {
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemBackground)))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Net worth \(maskedMoney(s.netWorth)), \(s.netWorthDelta.amount >= 0 ? "up" : "down") \(String(format: "%.2f%%", abs(s.netWorthDeltaPercent))) today. Tracker only.")
+    }
+
+    private func aiAnalysisCard(_ s: PortfolioSnapshot) -> some View {
+        Button {
+            coordinator.push(.aiAnalysis)
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.accentColor.opacity(0.14))
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "sparkles")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Analyze with AI")
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    Text("Get portfolio insights and next actions (not financial advice).")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(.secondarySystemBackground)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Analyze portfolio with AI. Not financial advice.")
     }
 
     @ViewBuilder

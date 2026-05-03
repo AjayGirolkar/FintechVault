@@ -49,6 +49,9 @@
 		AB644AE92FA1C89700E7D751 /* 06-audit-log.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AAE2FA1C89700E7D751 /* 06-audit-log.md */; };
 		AB644AEA2FA1C89700E7D751 /* 02-test-strategy.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AB42FA1C89700E7D751 /* 02-test-strategy.md */; };
 		AB644AEB2FA1C89700E7D751 /* 02-biometrics.md in Resources */ = {isa = PBXBuildFile; fileRef = AB644AAA2FA1C89700E7D751 /* 02-biometrics.md */; };
+		AB6450A42FA2CC0000E7D751 /* ThemeKit in Frameworks */ = {isa = PBXBuildFile; productRef = AB6450A12FA2CC0000E7D751 /* ThemeKit */; };
+		AB6450A52FA2CC0000E7D751 /* SharedUtils in Frameworks */ = {isa = PBXBuildFile; productRef = AB6450A22FA2CC0000E7D751 /* SharedUtils */; };
+		AB6450A62FA2CC0000E7D751 /* CommonUI in Frameworks */ = {isa = PBXBuildFile; productRef = AB6450A32FA2CC0000E7D751 /* CommonUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -152,6 +155,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				AB6449FC2F9F663800E7D751 /* RazorpayCheckout in Frameworks */,
+				AB6450A42FA2CC0000E7D751 /* ThemeKit in Frameworks */,
+				AB6450A52FA2CC0000E7D751 /* SharedUtils in Frameworks */,
+				AB6450A62FA2CC0000E7D751 /* CommonUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -366,6 +372,9 @@
 			name = FinVault;
 			packageProductDependencies = (
 				AB6449FB2F9F663800E7D751 /* RazorpayCheckout */,
+				AB6450A12FA2CC0000E7D751 /* ThemeKit */,
+				AB6450A22FA2CC0000E7D751 /* SharedUtils */,
+				AB6450A32FA2CC0000E7D751 /* CommonUI */,
 			);
 			productName = FinVault;
 			productReference = AB64295C2F94DBD900E7D751 /* FinVault.app */;
@@ -453,6 +462,7 @@
 				AB64401C2F9BCC3500E7D751 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				AB64401D2F9BCC5000E7D751 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				AB6449F92F9E278900E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */,
+				AB6450A02FA2CC0000E7D751 /* XCLocalSwiftPackageReference "../../iOSKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AB64295D2F94DBD900E7D751 /* Products */;
@@ -877,6 +887,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		AB6450A02FA2CC0000E7D751 /* XCLocalSwiftPackageReference "../../iOSKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../iOSKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		AB64401C2F9BCC3500E7D751 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -909,6 +926,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = AB6449F92F9E278900E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */;
 			productName = RazorpayCheckout;
+		};
+		AB6450A12FA2CC0000E7D751 /* ThemeKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB6450A02FA2CC0000E7D751 /* XCLocalSwiftPackageReference "../../iOSKit" */;
+			productName = ThemeKit;
+		};
+		AB6450A22FA2CC0000E7D751 /* SharedUtils */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB6450A02FA2CC0000E7D751 /* XCLocalSwiftPackageReference "../../iOSKit" */;
+			productName = SharedUtils;
+		};
+		AB6450A32FA2CC0000E7D751 /* CommonUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB6450A02FA2CC0000E7D751 /* XCLocalSwiftPackageReference "../../iOSKit" */;
+			productName = CommonUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

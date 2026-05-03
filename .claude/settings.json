@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git commit -m ' *)",
+      "Bash(mkdir -p \"/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit/Sources/ThemeKit\")",
+      "Bash(mkdir -p \"/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit/Sources/AIKit/Core\")",
+      "Bash(mkdir -p \"/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit/Sources/AIKit/Context\")",
+      "Bash(mkdir -p \"/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit/Sources/AIKit/Providers\")",
+      "Bash(mkdir -p \"/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit/Sources/AIKit/UI\")",
+      "Bash(swift build *)",
+      "Bash(echo \"EXIT:$?\")"
+    ],
+    "additionalDirectories": [
+      "/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit"
+    ]
+  }
+}

@@ -150,6 +150,11 @@ CREATE POLICY "owner_delete" ON accounts FOR DELETE USING (auth.uid() = user_id)
 - Enum gotcha: `mandate_frequency` is `'annually'` not `'yearly'` (almost shipped wrong). `asset_class` confirmed includes `fixed_deposit`.
 - UUID prefixes used: accounts `a2…`, cards `c2…`, holdings `h2…`, sips `52…`, goals `92…`. Pattern: leading hex digit = persona index, rest `1…000<n>` for sequence.
 - Biz pattern divergence from Ajay: txns split across multiple accounts (current for invoices, GST account for tax), `business_income` + `inventory` + `payroll` + `tax` categories not in Ajay set — categories are free-text on `transactions.category`, no enum constraint.
+
+**S4 Notes (2026-05-12, session 2d — Persona 3 Ashish):**
+- [x] Ashish block: 1 savings ₹35K, 1 student card (₹20K limit), 30-day balance_history, 10 txns (dad transfer in, mess/Swiggy/books out), 2 family beneficiaries, 4 notifs. No holdings/SIPs/goals/mandates/bills (entry-state UX intentional).
+- Enum gotcha #2: `kyc_status` is `'minimum'` not `'minimal'` (almost shipped wrong — Swift uses display string, DB stores enum). Set `kyc_status='minimum'` for student (PAN-only, no Aadhaar).
+- UUID prefixes: `a3…/c3…`. No `h3/53/93` lines because no wealth data.
 - File is **idempotent**: top-of-file `delete from auth.users where id in (...)` cascades to all owned rows, so re-runs are safe.
 - Column-name gotchas fixed mid-write: `notification_preferences` uses `transaction_alerts/promotional_offers/security_alerts/bill_reminders` (not `push_enabled`/etc); `payment_preferences` uses `per_transaction_limit_minor / large_amount_otp_threshold_minor`; offers table has no `image_name`/`gradient_name`. UUID concat via `::uuid + 1` doesn't work — use literals.
 - Manual: in Supabase dashboard → Auth → Phone, set fixed OTP `123456` for the 5 numbers (Supabase "Test OTP" feature).

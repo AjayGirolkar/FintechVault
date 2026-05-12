@@ -402,9 +402,89 @@ insert into notifications (user_id, title, body, deeplink, is_read, ts) values
 ('00000000-0000-0000-0000-000000000002', 'New offer',           'Zero-fee SIP this month',              'wealth',       false, now() - interval '5 days');
 
 -- ============================================================
--- 6. Persona 3-5 — STUBS (fill in next sessions)
+-- 6. Persona 3 — Ashish Girolkar (student, 22, sparse / entry-state)
 -- ============================================================
--- TODO S4c: Ashish Girolkar (student, entry-state UX)
+
+-- 6a. profile
+insert into profiles (id, full_name, display_name, date_of_birth, email, phone, primary_upi_id, pan_masked, aadhaar_masked, kyc_status, theme, lock_timer_sec)
+values (
+    '00000000-0000-0000-0000-000000000003',
+    'Ashish Girolkar', 'Ashish',
+    '2003-11-08',
+    'ashish.test@finvault.app', '+919900000003',
+    'ashish@oksbi',
+    'GIRPA****3K', 'XXXX-XXXX-8842',
+    'minimum', 'system', 30
+);
+
+insert into notification_preferences (user_id, transaction_alerts, promotional_offers, security_alerts, bill_reminders)
+values ('00000000-0000-0000-0000-000000000003', true, true, true, false)
+on conflict (user_id) do nothing;
+
+insert into payment_preferences (user_id, default_upi_id, per_transaction_limit_minor, daily_limit_minor, large_amount_otp_threshold_minor)
+values ('00000000-0000-0000-0000-000000000003', 'ashish@oksbi', 1000000, 2000000, 500000)
+on conflict (user_id) do nothing;
+
+-- 6b. addresses (hostel only)
+insert into addresses (user_id, label, line1, line2, city, state, pincode, country, is_primary) values
+('00000000-0000-0000-0000-000000000003', 'Hostel', 'BITS Pilani Hyderabad Campus', 'Hostel B-204', 'Hyderabad', 'TG', '500078', 'IN', true);
+
+-- 6c. accounts (1)
+insert into accounts (id, user_id, kind, display_name, account_number_suffix, balance_minor, currency, is_primary) values
+('a3000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'savings', 'SBI Student',  '1129',  3500000, 'INR', true);
+-- total ≈ ₹35K
+
+-- 6d. balance_history — 30 days only (sparse history matches entry-state UX)
+insert into balance_history (user_id, account_id, as_of_date, balance_minor, currency)
+select
+    '00000000-0000-0000-0000-000000000003',
+    'a3000000-0000-0000-0000-000000000001',
+    (current_date - g)::date,
+    (3500000 + ((random() - 0.5) * 800000)::bigint),
+    'INR'
+from generate_series(0, 29) as g
+on conflict (account_id, as_of_date) do nothing;
+
+-- 6e. transactions — sparse, ~10 entries last 30 days (student spending)
+insert into transactions (user_id, account_id, ts, merchant, memo, amount_minor, direction, category) values
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '2 days',  'Swiggy',       'Late-night order', 28000, 'debit',  'dining'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '4 days',  'Amazon',       'Textbooks',       145000, 'debit',  'shopping'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '5 days',  'Father (Dad)', 'Monthly pocket',  800000, 'credit', 'transfer'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '8 days',  'Spotify',      'Student plan',     5900, 'debit',  'subscriptions'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '10 days', 'Uber',         'Cab home',        18000, 'debit',  'transport'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '14 days', 'Zomato',       'Group dinner',    42000, 'debit',  'dining'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '17 days', 'BookMyShow',   'Movie',           60000, 'debit',  'entertainment'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '20 days', 'BITS Mess',    'Mess fees',      350000, 'debit',  'food'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '23 days', 'Mom (UPI)',    'Birthday gift',  200000, 'credit', 'transfer'),
+('00000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000001', now() - interval '27 days', 'Apollo',       'Cold meds',       22000, 'debit',  'health');
+
+-- 6f. cards (1 student card)
+insert into cards (id, user_id, issuer, product_name, last_four, expiry_month, expiry_year, network, gradient_hint, outstanding_minor, available_credit_minor, credit_limit_minor, minimum_due_minor, total_due_minor, due_date, reward_points)
+values
+('c3000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'SBI Card', 'SimplyCLICK Student', '8821', 7, 2027, 'visa', 'sunrise', 320000, 1680000, 2000000, 32000, 320000, current_date + interval '18 days', 1240);
+
+-- 6g. holdings — none (entry-state)
+-- 6h. sips — none
+-- 6i. goals — none
+
+-- 6j. beneficiaries (2 — family)
+insert into beneficiaries (user_id, display_name, vpa, bank_name, account_number_suffix, ifsc, is_favourite) values
+('00000000-0000-0000-0000-000000000003', 'Dad', 'rajesh.g@okhdfc', null, null, null, true),
+('00000000-0000-0000-0000-000000000003', 'Mom', 'sunita@okaxis',  null, null, null, true);
+
+-- 6k. saved_bills — none (mess covers utilities)
+-- 6l. mandates — none
+
+-- 6m. notifications (mostly promotional — student profile)
+insert into notifications (user_id, title, body, deeplink, is_read, ts) values
+('00000000-0000-0000-0000-000000000003', 'Money received',  '₹8,000 from Dad',                  'transactions', true,  now() - interval '5 days'),
+('00000000-0000-0000-0000-000000000003', 'Card statement',  'SBI SimplyCLICK ₹3,200 due',       'transactions', false, now() - interval '6 days'),
+('00000000-0000-0000-0000-000000000003', 'New offer',       '5% cashback on UPI payments',      'none',         false, now() - interval '3 days'),
+('00000000-0000-0000-0000-000000000003', 'Welcome',         'Track spends, save smart',         'none',         true,  now() - interval '20 days');
+
+-- ============================================================
+-- 7. Persona 4-5 — STUBS (fill in next sessions)
+-- ============================================================
 -- TODO S4d: Bhumesh Parate (retired, heavy MF+gold+EPF)
 -- TODO S4e: Swapnil Thawkar (heavy spender, 3 cards, EMIs)
 

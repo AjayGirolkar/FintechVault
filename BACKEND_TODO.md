@@ -160,6 +160,25 @@ CREATE POLICY "owner_delete" ON accounts FOR DELETE USING (auth.uid() = user_id)
 - [x] Bhumesh block: 2 accounts (₹6.8L pension + ₹4.2L demat liquid), 1 senior card, 20 txns (pension/dividend/interest in, healthcare/insurance/groceries out), 8 holdings (MF + gold + EPF + FD + NPS = ~₹8.4Cr book value; over the ₹1.2Cr brief — realistic for 64yo retired w/ EPF corpus). No SIPs (drawdown phase). 2 legacy goals.
 - Catorgies new for retired profile: `pension`, `dividend`, `interest`, `donation` — confirms `category` is free text.
 - `monthly_contribution_minor = 0` on goals is valid — retirees don't add, just track growth.
+
+**S4 Notes (2026-05-12, session 2d — Persona 5 Swapnil):**
+- [x] Swapnil block: 2 accounts (₹3.12L salary + ₹68K savings = ₹3.80L), 3 premium cards (Infinia ₹5L + Amex Platinum ₹3.5L + Magnus ₹3L = ₹11.5L credit limit; outstanding ₹3.11L), 35 txns (lifestyle/travel/EMIs/dining heavy), 3 holdings (light — midcap MF + HDFC Bank + EPF), 4 mandates (2 EMIs + maintenance + Cult Fit), 1 SIP, 2 aspirational goals.
+- All 5 personas now seeded. Header echo block updated to list all 5 logins.
+- Four enum gotchas surfaced across S4b–S4e (caught pre-commit):
+  - `mandate_frequency` is `'annually'` not `'yearly'`.
+  - `kyc_status` is `'minimum'` not `'minimal'`.
+  - `card_network` lowercase only — `'amex'` not `'AMEX'`.
+  - `card_gradient_hint` strict set: **only** `teal, cobalt, graphite, rose` — many creative names (emerald/sunrise/amethyst/noir/lava/lagoon) had to be remapped. Update SwiftUI gradient palette if more variety needed; do not invent new tokens here.
+
+**S4 Complete — checkboxes:**
+- [x] auth.users seed (all 5) — done in 2c
+- [x] Persona 1 Ajay — 2c
+- [x] Persona 2 Shalini — 2d
+- [x] Persona 3 Ashish — 2d
+- [x] Persona 4 Bhumesh — 2d
+- [x] Persona 5 Swapnil — 2d
+- [ ] OTP override in dashboard (manual step, blocked on S1 link)
+- [ ] `supabase db dump --data-only > seed_snapshot.sql` (run after first remote apply)
 - File is **idempotent**: top-of-file `delete from auth.users where id in (...)` cascades to all owned rows, so re-runs are safe.
 - Column-name gotchas fixed mid-write: `notification_preferences` uses `transaction_alerts/promotional_offers/security_alerts/bill_reminders` (not `push_enabled`/etc); `payment_preferences` uses `per_transaction_limit_minor / large_amount_otp_threshold_minor`; offers table has no `image_name`/`gradient_name`. UUID concat via `::uuid + 1` doesn't work — use literals.
 - Manual: in Supabase dashboard → Auth → Phone, set fixed OTP `123456` for the 5 numbers (Supabase "Test OTP" feature).

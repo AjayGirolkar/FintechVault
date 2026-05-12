@@ -344,7 +344,7 @@ insert into transactions (user_id, account_id, ts, merchant, memo, amount_minor,
 insert into cards (id, user_id, issuer, product_name, last_four, expiry_month, expiry_year, network, gradient_hint, outstanding_minor, available_credit_minor, credit_limit_minor, minimum_due_minor, total_due_minor, due_date, reward_points)
 values
 ('c2000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'ICICI Bank', 'Business Advantage Black', '6612', 8, 2029, 'visa',       'cobalt',  18500000, 81500000, 100000000, 1850000, 18500000, current_date + interval '14 days', 42100),
-('c2000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', 'HDFC Bank',  'Business Regalia',         '4408', 2, 2028, 'mastercard', 'emerald',  6200000, 43800000,  50000000,  620000,  6200000, current_date + interval '22 days', 18900);
+('c2000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', 'HDFC Bank',  'Business Regalia',         '4408', 2, 2028, 'mastercard', 'teal',     6200000, 43800000,  50000000,  620000,  6200000, current_date + interval '22 days', 18900);
 
 -- 5g. holdings — FD-heavy + some MF + stocks
 insert into holdings (id, user_id, asset_class, symbol, name, quantity, quantity_unit, average_buy_price_minor, current_price_minor, current_value_minor, invested_value_minor, day_delta_minor, day_delta_percent) values
@@ -461,7 +461,7 @@ insert into transactions (user_id, account_id, ts, merchant, memo, amount_minor,
 -- 6f. cards (1 student card)
 insert into cards (id, user_id, issuer, product_name, last_four, expiry_month, expiry_year, network, gradient_hint, outstanding_minor, available_credit_minor, credit_limit_minor, minimum_due_minor, total_due_minor, due_date, reward_points)
 values
-('c3000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'SBI Card', 'SimplyCLICK Student', '8821', 7, 2027, 'visa', 'sunrise', 320000, 1680000, 2000000, 32000, 320000, current_date + interval '18 days', 1240);
+('c3000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'SBI Card', 'SimplyCLICK Student', '8821', 7, 2027, 'visa', 'graphite', 320000, 1680000, 2000000, 32000, 320000, current_date + interval '18 days', 1240);
 
 -- 6g. holdings — none (entry-state)
 -- 6h. sips — none
@@ -553,7 +553,7 @@ insert into transactions (user_id, account_id, ts, merchant, memo, amount_minor,
 -- 7f. cards (1 — minimal use)
 insert into cards (id, user_id, issuer, product_name, last_four, expiry_month, expiry_year, network, gradient_hint, outstanding_minor, available_credit_minor, credit_limit_minor, minimum_due_minor, total_due_minor, due_date, reward_points)
 values
-('c4000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'SBI Card', 'Senior Citizen Prime', '3309', 9, 2027, 'mastercard', 'amethyst', 480000, 4520000, 5000000, 48000, 480000, current_date + interval '15 days', 8200);
+('c4000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'SBI Card', 'Senior Citizen Prime', '3309', 9, 2027, 'mastercard', 'graphite', 480000, 4520000, 5000000, 48000, 480000, current_date + interval '15 days', 8200);
 
 -- 7g. holdings — heavy MF + gold + EPF + FD (₹1.2Cr+)
 insert into holdings (id, user_id, asset_class, symbol, name, quantity, quantity_unit, average_buy_price_minor, current_price_minor, current_value_minor, invested_value_minor, day_delta_minor, day_delta_percent) values
@@ -608,14 +608,155 @@ insert into notifications (user_id, title, body, deeplink, is_read, ts) values
 ('00000000-0000-0000-0000-000000000004', 'Security alert',       'New login from Nagpur device',     'none',         true,  now() - interval '10 days');
 
 -- ============================================================
--- 8. Persona 5 — STUB (fill in next session)
+-- 8. Persona 5 — Swapnil Thawkar (marketing mgr, 36, heavy spender)
 -- ============================================================
--- TODO S4e: Swapnil Thawkar (heavy spender, 3 cards, EMIs)
+
+-- 8a. profile
+insert into profiles (id, full_name, display_name, date_of_birth, email, phone, primary_upi_id, pan_masked, aadhaar_masked, kyc_status, theme, lock_timer_sec)
+values (
+    '00000000-0000-0000-0000-000000000005',
+    'Swapnil Thawkar', 'Swapnil',
+    '1989-12-04',
+    'swapnil.test@finvault.app', '+919900000005',
+    'swapnil@okhdfcbank',
+    'THWPS****2K', 'XXXX-XXXX-6671',
+    'full', 'dark', 60
+);
+
+insert into notification_preferences (user_id, transaction_alerts, promotional_offers, security_alerts, bill_reminders)
+values ('00000000-0000-0000-0000-000000000005', true, true, true, true)
+on conflict (user_id) do nothing;
+
+insert into payment_preferences (user_id, default_upi_id, per_transaction_limit_minor, daily_limit_minor, large_amount_otp_threshold_minor)
+values ('00000000-0000-0000-0000-000000000005', 'swapnil@okhdfcbank', 10000000, 20000000, 1500000)
+on conflict (user_id) do nothing;
+
+-- 8b. addresses
+insert into addresses (user_id, label, line1, line2, city, state, pincode, country, is_primary) values
+('00000000-0000-0000-0000-000000000005', 'Home',   '802 Lodha Splendora', 'Tower 4',           'Mumbai', 'MH', '400607', 'IN', true),
+('00000000-0000-0000-0000-000000000005', 'Office', 'BKC Block-G',         'Maker Maxity',      'Mumbai', 'MH', '400051', 'IN', false);
+
+-- 8c. accounts (2)
+insert into accounts (id, user_id, kind, display_name, account_number_suffix, balance_minor, currency, is_primary) values
+('a5000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'checking', 'HDFC Salary',   '6612',  31200000, 'INR', true),
+('a5000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005', 'savings',  'Kotak 811',     '4498',   6800000, 'INR', false);
+-- total ≈ ₹3.80L
+
+-- 8d. balance_history — 90 days, salary account
+insert into balance_history (user_id, account_id, as_of_date, balance_minor, currency)
+select
+    '00000000-0000-0000-0000-000000000005',
+    'a5000000-0000-0000-0000-000000000001',
+    (current_date - g)::date,
+    (31200000 + ((random() - 0.5) * 6000000)::bigint),
+    'INR'
+from generate_series(0, 89) as g
+on conflict (account_id, as_of_date) do nothing;
+
+-- 8e. transactions — 35 entries (heavy lifestyle + EMIs + dining); represents thicker churn
+insert into transactions (user_id, account_id, ts, merchant, memo, amount_minor, direction, category) values
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '1 day',  'Swiggy',              'Late dinner',       62000,  'debit',  'dining'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '1 day',  'Uber',                'Bandra',            41000,  'debit',  'transport'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '2 days', 'BlueTokai',           'Coffee',            38000,  'debit',  'dining'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '2 days', 'Zomato',              'Lunch (office)',    34000,  'debit',  'dining'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '3 days', 'BookMyShow',          'Movie + dinner',   180000,  'debit',  'entertainment'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '4 days', 'Amazon',              'Wireless earbuds', 1200000,  'debit',  'shopping'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '5 days', 'Uber',                'Airport',           95000,  'debit',  'transport'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '5 days', 'IndiGo',              'BLR weekend trip',  850000,  'debit',  'travel'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '6 days', 'Marriott BLR',        'Hotel 2 nights',  1450000,  'debit',  'travel'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '7 days', 'Hertz',               'Self-drive',       480000,  'debit',  'travel'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '8 days', 'Indian Oil',          'Fuel',             300000,  'debit',  'transport'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '9 days', 'Cult Fit',            'Annual membership',2400000,  'debit',  'fitness'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '10 days','BigBasket',           'Groceries',        420000,  'debit',  'groceries'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '10 days','MaxLife Co.',         'Salary Oct',     28500000, 'credit', 'salary'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '11 days','HDFC Home Loan',      'EMI Oct',         8500000,  'debit',  'emi'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '11 days','Bajaj Finserv',       'Bike EMI',        1200000,  'debit',  'emi'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '12 days','Lodha Splendora',     'Maintenance',     1100000,  'debit',  'rent'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '13 days','Netflix',             'Premium',           64900,  'debit',  'subscriptions'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '13 days','Spotify',             'Family plan',      17900,  'debit',  'subscriptions'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '14 days','Apple iCloud',        '200GB',              7500,  'debit',  'subscriptions'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '15 days','Croma',               'iPad Air',        6800000,  'debit',  'shopping'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '17 days','Smaaash',             'Friends night',    420000,  'debit',  'entertainment'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '19 days','Zara',                'Apparel',         480000,  'debit',  'shopping'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '22 days','Foodhall',            'Premium groceries',680000,  'debit',  'groceries'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000002', now() - interval '24 days','Self transfer',       'To savings',     1500000,  'debit',  'transfer'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '26 days','Theobroma',           'Birthday cake',    140000,  'debit',  'dining'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '30 days','Adani Electricity',   'Bill',             340000,  'debit',  'utilities'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '32 days','Tata Sky',            'DTH',              108000,  'debit',  'utilities'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '36 days','BlueTokai',           'Coffee',            32000,  'debit',  'dining'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '40 days','MaxLife Co.',         'Salary Sep',     28500000, 'credit', 'salary'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '41 days','HDFC Home Loan',      'EMI Sep',         8500000,  'debit',  'emi'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '41 days','Bajaj Finserv',       'Bike EMI',        1200000,  'debit',  'emi'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '48 days','Goa Resort',          'Beach holiday',   3800000,  'debit',  'travel'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '55 days','Cashback: HDFC Card', '',                  68000,  'credit', 'cashback'),
+('00000000-0000-0000-0000-000000000005', 'a5000000-0000-0000-0000-000000000001', now() - interval '60 days','Apple Store',         'AirPods Pro',     2700000,  'debit',  'shopping');
+
+-- 8f. cards (3 — heavy spender)
+insert into cards (id, user_id, issuer, product_name, last_four, expiry_month, expiry_year, network, gradient_hint, outstanding_minor, available_credit_minor, credit_limit_minor, minimum_due_minor, total_due_minor, due_date, reward_points)
+values
+('c5000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'HDFC Bank',    'Infinia',           '2284', 3, 2029, 'visa',       'graphite', 18500000, 31500000, 50000000, 1850000, 18500000, current_date + interval '8 days',  62400),
+('c5000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005', 'American Express','Platinum Travel','7798', 6, 2028, 'amex',       'rose',      8200000, 26800000, 35000000,  820000,  8200000, current_date + interval '16 days', 41200),
+('c5000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000005', 'Axis Bank',    'Magnus',             '6601', 10,2027, 'mastercard', 'teal',      4400000, 25600000, 30000000,  440000,  4400000, current_date + interval '24 days', 22800);
+
+-- 8g. holdings (light — most savings tied in EMIs)
+insert into holdings (id, user_id, asset_class, symbol, name, quantity, quantity_unit, average_buy_price_minor, current_price_minor, current_value_minor, invested_value_minor, day_delta_minor, day_delta_percent) values
+('h5000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'mutual_fund', 'AXISMID',   'Axis Midcap Fund',     680.0, 'units',  6200,  7480,  5086400,  4216000,  18200, 0.3600),
+('h5000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005', 'stocks',      'HDFCBANK',  'HDFC Bank',             40,   'shares',152000,164500,  6580000,  6080000, -22000, -0.3300),
+('h5000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000005', 'epf',         'EPFO',      'EPF Corpus',            1,    'INR', 28000000,28000000,28000000,28000000,     0,  0.0000);
+
+-- 8h. sips (1)
+insert into sips (id, user_id, fund_name, monthly_amount_minor, status, start_date, next_installment_date, total_installments, completed_installments, linked_holding_id)
+values
+('55000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'Axis Midcap Fund', 1000000, 'active', current_date - interval '12 months', current_date + interval '10 days', 60, 12, 'h5000000-0000-0000-0000-000000000001');
+
+-- 8i. financial_goals (2)
+insert into financial_goals (id, user_id, icon, name, target_amount_minor, current_amount_minor, target_date, monthly_contribution_minor) values
+('95000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'car.fill',  'BMW 3-Series Down Pmt',  1500000000,  240000000, current_date + interval '24 months', 5000000),
+('95000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005', 'airplane',  'Europe Trip 2026',        500000000,  120000000, current_date + interval '12 months', 3000000);
+
+insert into financial_goal_holdings (goal_id, holding_id) values
+('95000000-0000-0000-0000-000000000001', 'h5000000-0000-0000-0000-000000000002'),
+('95000000-0000-0000-0000-000000000002', 'h5000000-0000-0000-0000-000000000001');
+
+-- 8j. beneficiaries (3)
+insert into beneficiaries (user_id, display_name, vpa, bank_name, account_number_suffix, ifsc, is_favourite) values
+('00000000-0000-0000-0000-000000000005', 'Wife: Neha',     'neha.t@okhdfc',     null,        null,   null,           true),
+('00000000-0000-0000-0000-000000000005', 'Cook (Sunita)',  'sunita.k@okpaytm',  null,        null,   null,           false),
+('00000000-0000-0000-0000-000000000005', 'Driver (Mahesh)','mahesh@okhdfcbank', null,        null,   null,           false);
+
+-- 8k. saved_bills (2)
+insert into saved_bills (user_id, biller_id, biller_name, nickname, consumer_number, due_date, amount_due_minor)
+select '00000000-0000-0000-0000-000000000005', id, name, 'Home Power', 'MUM-AE-66120', current_date + interval '5 days', 340000
+  from billers where lower(name) = 'tata power';
+insert into saved_bills (user_id, biller_id, biller_name, nickname, consumer_number, due_date, amount_due_minor)
+select '00000000-0000-0000-0000-000000000005', id, name, 'Home Internet', 'ACT-MUM-22014', current_date + interval '9 days', 189900
+  from billers where lower(name) = 'act fibernet';
+
+-- 8l. mandates (4 — EMIs, rent, fitness)
+insert into mandates (user_id, biller_name, biller_icon, max_amount_minor, frequency, start_date, status) values
+('00000000-0000-0000-0000-000000000005', 'HDFC Home Loan EMI',  'house.fill',           9000000, 'monthly', current_date - interval '48 months', 'active'),
+('00000000-0000-0000-0000-000000000005', 'Bajaj Bike EMI',      'bicycle',              1500000, 'monthly', current_date - interval '18 months', 'active'),
+('00000000-0000-0000-0000-000000000005', 'Lodha Maintenance',   'building.2.fill',      1200000, 'monthly', current_date - interval '36 months', 'active'),
+('00000000-0000-0000-0000-000000000005', 'Cult Fit Membership', 'figure.run',           2500000, 'annually',current_date - interval '2 months',  'active');
+
+-- 8m. notifications
+insert into notifications (user_id, title, body, deeplink, is_read, ts) values
+('00000000-0000-0000-0000-000000000005', 'Salary credited',     '₹2,85,000 from MaxLife Co.',         'transactions', true,  now() - interval '10 days'),
+('00000000-0000-0000-0000-000000000005', 'EMI executed',         'HDFC Home Loan ₹85,000',            'transactions', true,  now() - interval '11 days'),
+('00000000-0000-0000-0000-000000000005', 'Card statement',      'HDFC Infinia ₹1,85,000 due',         'transactions', false, now() - interval '5 days'),
+('00000000-0000-0000-0000-000000000005', 'Spending alert',      'Travel up 60% MoM',                  'transactions', false, now() - interval '2 days'),
+('00000000-0000-0000-0000-000000000005', 'Large payment',       '₹14,500 to Marriott BLR',            'transactions', false, now() - interval '6 days'),
+('00000000-0000-0000-0000-000000000005', 'Reward points',       '62,400 Infinia pts available',       'transactions', false, now() - interval '4 days'),
+('00000000-0000-0000-0000-000000000005', 'New offer',           '5% cashback on UPI payments',        'none',         true,  now() - interval '3 days');
 
 commit;
 
 \echo '----------------------------------------------'
-\echo 'Seed complete. Persona 1 (Ajay) loaded.'
-\echo 'Login: ajay.test@finvault.app / Password123!'
-\echo 'Phone OTP: +919900000001 / 123456 (set in dashboard)'
+\echo 'Seed complete. All 5 personas loaded:'
+\echo '  1 Ajay     +919900000001 / ajay.test@finvault.app'
+\echo '  2 Shalini  +919900000002 / shalini.test@finvault.app'
+\echo '  3 Ashish   +919900000003 / ashish.test@finvault.app'
+\echo '  4 Bhumesh  +919900000004 / bhumesh.test@finvault.app'
+\echo '  5 Swapnil  +919900000005 / swapnil.test@finvault.app'
+\echo 'Password: Password123! | Phone OTP: 123456 (set in dashboard)'
 \echo '----------------------------------------------'

@@ -1,0 +1,314 @@
+# FinVault — Backend Implementation TODO
+
+> **Context for any session opening this file:**
+> Goal: replace bundled JSON fixtures (47 files in `FinVault/Data/Fixtures/JSON/`) with a real Supabase backend so FinVault can ship to App Store with real users. Decisions locked: **Supabase** (Postgres + Auth + Edge Functions + Realtime), **Mumbai region (ap-south-1)**, India-first → US later, auth = Phone OTP + Apple Sign-In + Google Sign-In + Email magic link, **5 seeded test users** (Ajay Girolkar, Shalini Bajpai, Ashish Girolkar, Bhumesh Parate, Swapnil Thawkar).
+>
+> Existing scaffolding to reuse: `NetworkClient` (iOSKit/NetworkingKit), `RetryPolicy`, `CertificatePinningValidator`, `PinnedURLSessionDelegate`, `KeychainService`, `CryptoService`, `BiometricAuthenticator`, `AppAttestService`, `CacheStore` + 15 `Cached*Repository` decorators, all `Endpoint` impls in `FinVault/Data/Networking/Endpoints/`. DI switch already exists at `FinVault/DI/AppContainer.swift` (env `FINVAULT_USE_LIVE_API=1`, `FINVAULT_API_BASE_URL`).
+>
+> Strategy doc (full reasoning + alternatives): `~/.claude/plans/the-app-we-have-woolly-blossom.md`. This file is the executable checklist.
+>
+> **Token-saving rule per session**: load only this file + the feature folder you are touching. Don't re-explore full repo unless explicitly needed.
+
+---
+
+## Session breakdown (each session = standalone, ~1 chunk of work)
+
+Mark `[x]` when done. Each session ends with a 3-line summary + which file(s) changed.
+
+---
+
+### S1. Supabase project bootstrap + repo layout
+**Outcome:** Supabase CLI initialized, project linked, `supabase/` folder structure committed.
+
+- [ ] Create Supabase project in **ap-south-1 (Mumbai)** via dashboard. Save URL + anon key + service role key to 1Password.
+- [ ] Install Supabase CLI: `brew install supabase/tap/supabase`
+- [ ] In repo root: `supabase init` → creates `supabase/` folder
+- [ ] `supabase link --project-ref <ref>`
+- [x] Add to `.gitignore`: `supabase/.temp`, `supabase/.branches`
+- [x] Add `Secrets.Debug.xcconfig` keys (gitignored): `SUPABASE_URL`, `SUPABASE_ANON_KEY` (placeholder values)
+- [x] Add same keys to `Secrets.Release.xcconfig` (production project values)
+- [x] Update `Info.plist` to expose them: `SUPABASE_URL`, `SUPABASE_ANON_KEY`
+- [x] Extend `APIKeys` enum (or new `BackendKeys`) in `FinVault/DI/APIKeys.swift` to read from `Bundle.main.infoDictionary`
+
+**Deliverable:** `supabase/config.toml` committed; xcconfig + Info.plist plumbed.
+
+**S1 Notes (2026-05-10, session 1a — file plumbing):**
+- File plumbing done. Manual CLI/dashboard steps remain (see commands below). No project keys yet → `BackendKeys.isConfigured` returns false until xcconfigs filled.
+- xcconfig gotcha: `//` in URL is treated as comment → escaped with `$()` prefix. Pattern: `SUPABASE_URL = $()https://xxx.supabase.co`
+- Used `BackendKeys` enum (separate from `APIKeys`) instead of putting in iOSKit/Configuration/ — iOSKit has no Configuration module and Supabase config is app-level not framework-level. Revisit if multi-app reuse needed.
+- Kept Info.plist key names without `INFOPLIST_KEY_` prefix to match existing CLAUDE/OPENAI/RAZORPAY pattern.
+
+---
+
+### S2. Database schema migrations
+**Outcome:** All 18 tables + indexes + foreign keys created; one migration file per logical group for clean review.
+
+- [x] `supabase/migrations/0001_profiles_and_kyc.sql` — profiles, addresses, kyc_status enum
+- [x] `supabase/migrations/0002_accounts_and_transactions.sql` — accounts, transactions, balance_history
+- [x] `supabase/migrations/0003_cards.sql` — cards (with `encrypted_pan_ref` pointing to KMS)
+- [x] `supabase/migrations/0004_wealth.sql` — holdings, sips, goals, portfolio_snapshots
+- [x] `supabase/migrations/0005_payments_and_mandates.sql` — beneficiaries, billers, saved_bills, mandates
+- [x] `supabase/migrations/0006_notifications_and_audit.sql` — notifications, audit_events, offers
+- [x] `supabase/migrations/0007_statements.sql` — statements (with Storage bucket reference)
+- [x] `supabase/migrations/0008_indexes_and_constraints.sql` — composite indexes on (user_id, ts), check constraints (balance_minor >= 0 where applicable, currency IN ('INR','USD'))
+
+**Schema rules:**
+- Money stored as `bigint` (minor units, e.g. paise) — never `numeric` or `float`.
+- All tables have `id uuid PK default gen_random_uuid()`, `user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE`, `created_at timestamptz default now()`, `updated_at timestamptz default now()`.
+- Soft delete: add `deleted_at timestamptz` where regulatory retention required (transactions, statements, audit_events).
+- Multi-currency ready: every monetary column has companion `currency text` (3-char ISO).
+
+**Apply:** `supabase db push` (against linked remote) or `supabase db reset` (local).
+
+**Deliverable:** schema visible in Supabase dashboard; `supabase db diff` clean.
+
+**S2 Notes (2026-05-10, session 2a — first 2 migrations):**
+- 0001 + 0002 drafted. Includes `kyc_status` / `app_theme` / `account_kind` / `txn_direction` enums; `profiles` keyed to `auth.users.id` (1:1, no separate uuid); `notification_preferences` + `payment_preferences` split into 1:1 tables to avoid wide-row updates; `idempotency_keys` table added under 0002 (cross-cutting reminder § "Idempotency"). Common `set_updated_at()` plpgsql function defined in 0001 and reused in 0002 — keep migrations applied in order.
+- PAN/Aadhaar: only `*_masked` + nullable `*_cipher_ref` columns. Plaintext NEVER persisted in row (matches Swift comment in `ProfileEntities.swift:29`).
+- `accounts.balance_minor` check allows negative for `investment` kind (margin/MTM); checking/savings constrained `>= 0`.
+- `transactions` uses partial indexes filtered by `deleted_at is null` so soft-deleted rows don't pollute hot-path scans. Add partitioning by month later if volume warrants.
+- `balance_history` has unique `(account_id, as_of_date)` so re-running daily snapshot upsert is safe.
+- Cannot apply yet — supabase project not linked (S1 manual step pending). Files apply cleanly once `supabase db reset` runs locally or `supabase db push` after link.
+- Remaining S2: 0003 cards, 0004 wealth, 0005 payments/mandates, 0006 notifications/audit/offers, 0007 statements, 0008 indexes/constraints. Deferred to next session per chunk rule.
+
+**S2 Notes (2026-05-12, session 2b — migrations 0003–0008):**
+- 0003 cards: enums `card_network` / `card_gradient_hint`. PAN/CVV stored only as `encrypted_pan_ref` / `encrypted_cvv_ref` (KMS keys). Soft delete via `deleted_at`. Active-cards index conditional on `deleted_at is null and is_frozen = false`.
+- 0004 wealth: enums `asset_class` (snake_case rather than display strings — store enum, map to `AssetClass.rawValue` in Swift adapter), `sip_status`. Quantities `numeric(24,8)` for fractional shares/grams. Goals→holdings M:N table `financial_goal_holdings`. SIP `cancelled_on` enforced by check vs `status`.
+- 0005 payments: `billers` is global catalog (no `user_id`) — RLS allows public read, service_role writes. Beneficiary needs VPA OR (bank+suffix). IFSC regex enforces standard format. `saved_bills` denormalises `biller_name` for fast list rendering.
+- 0006 notifs/audit/offers: `audit_kind` enum mirrors `AuditEvent.Kind` Swift cases (snake_case). `audit_events` includes `target_id / old_value / new_value` jsonb to satisfy cross-cutting "Audit" rule. Added `device_tokens` here (S10 dependency).
+- 0007 statements: polymorphic owner (`owner_kind in ('account','card')`, `owner_id` un-FK'd). PDF in storage bucket; bucket creation done outside migration (insert into `storage.buckets`). `is_pdf_available` is a generated column.
+- 0008 indexes: composite indexes for hot paths (favourites first, top holdings, due-soon mandates/bills). Card-expiry-in-future enforced via trigger (CHECK can't reference `now()`). Helper `cleanup_expired_idempotency_keys()` ready to wire to pg_cron.
+- All migrations apply in order on `supabase db reset`. Cannot apply yet — project not linked (S1 manual). Lint: review before push for `auth.users` FK behavior on cascade in test environments.
+
+---
+
+### S3. Row-Level Security (RLS) policies
+**Outcome:** every table has `ENABLE ROW LEVEL SECURITY` + owner-only policy; cross-user reads fail.
+
+- [x] `supabase/migrations/0009_rls_policies.sql`
+- [x] Pattern per table:
+```sql
+ALTER TABLE accounts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "owner_select" ON accounts FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "owner_insert" ON accounts FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "owner_update" ON accounts FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "owner_delete" ON accounts FOR DELETE USING (auth.uid() = user_id);
+```
+- [x] Special tables:
+  - `offers`: public read (no user_id filter), insert/update via service role only
+  - `audit_events`: insert via service role only (Edge Functions write); select owner-only
+  - `notifications`: insert via service role only; select + update (read flag) by owner
+- [ ] Test: psql as anon key with `SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claim.sub = '<other-user-uuid>';` → confirm 0 rows on a table where `user_id` is your test user.
+
+**Deliverable:** RLS test script (`supabase/tests/rls.sql`) using `pgtap` or plain SELECTs that proves cross-user isolation.
+
+**S3 Notes (2026-05-12, session 2b):**
+- 0009 wires RLS for all tables in 0001–0007. `profiles` keyed by `id` (not user_id) — policies use `auth.uid() = id`.
+- Read-derived tables (`balance_history`, `holding_price_history`, `portfolio_snapshots`, `statements`) have owner SELECT only; writes via service_role (Edge Functions populate them).
+- `audit_events`: SELECT only for owner; no INSERT policy → only service_role writes.
+- `notifications`: owner SELECT + UPDATE (mark read); INSERT via service_role.
+- `billers` / `offers`: public SELECT (offers gated by `is_active` + `ends_at`). Writes via service_role.
+- `idempotency_keys`: zero policies → fully restricted to service_role (Edge Functions bypass RLS).
+- Pending: write `supabase/tests/rls.sql` cross-user isolation test. Defer until project linked + first user inserted, otherwise no test data to assert against.
+
+**S3 Notes (2026-05-12, session 2c):**
+- [x] `supabase/tests/rls.sql` written (7 assertion blocks). Uses `set_config('request.jwt.claim.sub', ...)` + role=`authenticated` to mock Supabase auth context — same path `auth.uid()` reads.
+- Coverage: cross-user owner isolation across 17 tables + profiles; positive sanity (owner sees own); INSERT WITH CHECK forge-block on beneficiaries; public-read billers/offers; anon blocked from profiles; service_role-only inserts (audit_events, notifications, idempotency_keys) blocked for authenticated.
+- Test helper fns `_test_login`/`_test_logout` created + dropped inside same txn → schema clean after run.
+- Run: `psql "$SUPABASE_DB_URL" -f supabase/tests/rls.sql` (or `supabase db execute --file ...`). `ON_ERROR_STOP=1` so first failure aborts with exit code.
+- Mark last S3 checkbox `[x]` only after first green run vs seeded DB.
+
+---
+
+### S4. Seed 5 test users + realistic data
+**Outcome:** running `supabase db reset` produces 5 users with the personas below logged in via OTP `123456`.
+
+- [ ] `supabase/seed.sql` — top of file, create 5 auth.users via `auth.admin.createUser` SQL helper or via `seed_users.ts` Edge migration script.
+
+| # | Name | Phone | Email | Profile |
+|---|------|-------|-------|---------|
+| 1 | Ajay Girolkar | +919900000001 | ajay.test@finvault.app | Senior iOS engineer, 33. 3 accounts ₹6.5L total, 2 cards, SIP ₹20K/mo, goals (house, retirement), AI portfolio analysis active, 300+ txns |
+| 2 | Shalini Bajpai | +919900000002 | shalini.test@finvault.app | Small business owner, 38. 5 accounts ₹18L+, GST mandates, business cards, 500+ txns/mo, FD holdings |
+| 3 | Ashish Girolkar | +919900000003 | ashish.test@finvault.app | Student, 22. 1 savings ₹35K, 1 student card, no investments, sparse txn history (entry-state UX) |
+| 4 | Bhumesh Parate | +919900000004 | bhumesh.test@finvault.app | Retired investor, 64. 2 accounts, heavy mutual fund + gold + EPF holdings ₹1.2Cr+, no SIPs, dividend payouts |
+| 5 | Swapnil Thawkar | +919900000005 | swapnil.test@finvault.app | Marketing manager, 36. 2 accounts ₹3.8L, 3 cards (heavy spender), 4 active mandates, EMI loans, 400+ txns |
+
+- [ ] For each user, seed: profile, 1-2 addresses, accounts, balance_history (90 days), transactions (realistic categories: salary, rent, groceries, fuel, dining, EMI, dividend), cards, holdings (asset class breakdown matching persona), sips/goals/mandates per persona, beneficiaries (2-3 each), notifications (5-10 mix of read/unread), 1-2 saved_bills.
+- [ ] Use deterministic UUIDs (e.g. `'00000000-0000-0000-0000-000000000001'`) so re-seeds produce stable IDs for tests.
+- [ ] Local OTP override: in Supabase dashboard → Authentication → Providers → Phone, enable "Enable phone sign-ups", set test OTP `123456` for the 5 phone numbers (or use Supabase's "Test OTP" feature).
+
+**Deliverable:** `supabase db reset && supabase db dump --data-only > supabase/seed_snapshot.sql` produces stable output.
+
+**S4 Notes (2026-05-12, session 2c — Persona 1 only):**
+- [x] `supabase/seed.sql` skeleton + all 5 `auth.users` rows (deterministic UUIDs `…0001–…0005`, password `Password123!`, phone `+91990000000<N>`).
+- [x] Global catalogs: 6 billers (BESCOM, Tata Power, BWSSB, Airtel DTH, ACT Fibernet, LIC), 2 offers.
+- [x] Persona 1 — Ajay: profile, prefs (notification + payment), 2 addresses, 3 accounts (₹6.55L total), 90-day balance_history via `generate_series`, 25 transactions across 60 days, 2 cards, 6 holdings (stocks + MF + gold + EPF), 1 active SIP, 2 goals + holding links, 3 beneficiaries, 2 saved_bills, 1 mandate, 6 notifications.
+- [ ] Persona 2 (Shalini), 3 (Ashish), 4 (Bhumesh), 5 (Swapnil) — stub TODOs in file. Per session 1 persona to bound context. Use Ajay block as template; substitute UUID `…000<N>` everywhere.
+
+**S4 Notes (2026-05-12, session 2d — Persona 2 Shalini):**
+- [x] Persona 2 Shalini block: 5 accounts (current ₹8.25L + GST ₹1.84L + savings ₹3.12L + FD-linked ₹4.18L + Groww ₹85K = ₹18.24L), 2 business cards (₹1Cr + ₹50L limits), 30 biz txns (invoices in, vendor/payroll/GST out), 5 holdings (FD-heavy ₹6.78L FD + MF + ITC + gold), 4 mandates (GST/rent/vendor/LIC), 4 beneficiaries, 6 notifications.
+- Enum gotcha: `mandate_frequency` is `'annually'` not `'yearly'` (almost shipped wrong). `asset_class` confirmed includes `fixed_deposit`.
+- UUID prefixes used: accounts `a2…`, cards `c2…`, holdings `h2…`, sips `52…`, goals `92…`. Pattern: leading hex digit = persona index, rest `1…000<n>` for sequence.
+- Biz pattern divergence from Ajay: txns split across multiple accounts (current for invoices, GST account for tax), `business_income` + `inventory` + `payroll` + `tax` categories not in Ajay set — categories are free-text on `transactions.category`, no enum constraint.
+- File is **idempotent**: top-of-file `delete from auth.users where id in (...)` cascades to all owned rows, so re-runs are safe.
+- Column-name gotchas fixed mid-write: `notification_preferences` uses `transaction_alerts/promotional_offers/security_alerts/bill_reminders` (not `push_enabled`/etc); `payment_preferences` uses `per_transaction_limit_minor / large_amount_otp_threshold_minor`; offers table has no `image_name`/`gradient_name`. UUID concat via `::uuid + 1` doesn't work — use literals.
+- Manual: in Supabase dashboard → Auth → Phone, set fixed OTP `123456` for the 5 numbers (Supabase "Test OTP" feature).
+- Pending: apply via `supabase db push && psql "$SUPABASE_DB_URL" -f supabase/seed.sql` after S1 link done.
+
+---
+
+### S5. iOS Auth wiring (Phone OTP + Apple + Google + Email magic link)
+**Outcome:** Replace `MockSignInUseCase` / `MockTokenProvider` with live Supabase Auth.
+
+- [ ] Add `supabase-swift` SPM dependency to iOSKit `Package.swift` (`https://github.com/supabase/supabase-swift`)
+- [ ] New `iOSKit/Sources/AuthKit/Live/SupabaseTokenProvider.swift` — implements `TokenProviding`, fetches via `client.auth.session.accessToken`, stores refresh token in Keychain via existing `KeychainService` (key `supabase.refresh_token`, biometric ACL).
+- [ ] New `iOSKit/Sources/AuthKit/Live/SupabasePhoneAuthService.swift` — `signInWithOTP(phone:)`, `verifyOTP(phone:token:)`
+- [ ] New `iOSKit/Sources/AuthKit/Live/SupabaseSocialAuthService.swift` — Apple Sign-In (`ASAuthorizationAppleIDProvider` → identityToken → `client.auth.signInWithIdToken(provider: .apple, idToken: ...)`); Google Sign-In (use `GoogleSignIn-iOS` SDK or Supabase's `signInWithOAuth(provider: .google)` via ASWebAuthenticationSession).
+- [ ] New `iOSKit/Sources/AuthKit/Live/SupabaseEmailLinkAuthService.swift` — `client.auth.signInWithOTP(email:)` (magic link)
+- [ ] **App Store compliance**: add Apple Sign-In capability to `FinVault.entitlements` (`com.apple.developer.applesignin = [Default]`). Required because Google is offered (Guideline 4.8).
+- [ ] Add `URL Types` in Info.plist for Google + magic link redirect: `finvault://auth-callback`
+- [ ] Update `AppContainer` — when `useLiveAPI` true, inject Supabase variants instead of Mock variants for: `signInUseCase`, `tokenProvider`, `socialAuthService`, `phoneAuthService`, `emailLinkAuthService`, `authUserStore`.
+- [ ] Update `NetworkClient.live` configuration to attach `Authorization: Bearer <jwt>` header from `tokenProvider` on every request.
+- [ ] Auto-refresh: tokenProvider listens to `auth.onAuthStateChange` → updates Keychain → emits new token to NetworkClient.
+- [ ] **Smoke test**: launch app with `-liveAPI`, sign in as Ajay via phone OTP, confirm JWT obtained and stored in Keychain (verify via Keychain Access on simulator).
+
+**Deliverable:** all 5 personas can sign in via at least 1 method each.
+
+---
+
+### S6. Wire 3 priority repos to Supabase (Accounts, Transactions, Cards)
+**Outcome:** Home dashboard fully driven by Supabase data, not bundle JSON.
+
+- [ ] Update `AccountsEndpoint.swift` paths: `/api/v1/accounts` → `/rest/v1/accounts?select=*` (PostgREST format)
+  - OR keep paths and create lightweight Edge Function aliases — pick PostgREST direct for simplicity.
+- [ ] Same for `TransactionsEndpoint.swift`, `CardsEndpoint.swift`
+- [ ] PostgREST nuances to handle in `LiveAccountsRepository` (and others):
+  - Filtering: `?user_id=eq.<uuid>` (RLS auto-filters, but explicit query uses indexes)
+  - Pagination: `Range: 0-49` header → 206 response with `Content-Range`
+  - Sort: `?order=ts.desc`
+  - Joins: `?select=*,transactions(*)` for nested
+- [ ] Decide: use PostgREST directly OR add a thin `.toQueryParams()` translator in each Endpoint. Recommend translator to keep call sites clean.
+- [ ] Verify `Cached*Repository` decorators work unchanged (they pass through to Live).
+- [ ] **Smoke test**: launch as Ajay → home shows 3 accounts, 300+ txns paginate correctly, cards list loads. Compare to seed values.
+
+**Deliverable:** Accounts/Transactions/Cards live; remaining 12 repos still on mock fixtures.
+
+---
+
+### S7. Wire remaining 12 repos
+**Outcome:** Every `Live*Repository` hits Supabase.
+
+- [ ] Per repo: update Endpoint paths, run smoke test as each persona, verify data matches seed.
+- [ ] Order (lowest risk first): UserProfile, Addresses, Notifications, Offers, Beneficiaries, Goals, Holdings, Portfolio, SIPs, Mandates, Statements, Billers.
+- [ ] Notifications: also wire Supabase Realtime subscription (`client.channel("notifications:user_id=eq.\(uid)").on(.insert) { ... }`) → push into existing `NotificationsRepository` stream.
+- [ ] Offers: anonymous fetch (no auth required) — confirm RLS allows public select.
+- [ ] Statements PDF: store in Supabase Storage bucket `statements` (private, signed URL on demand), `statements.pdf_path` holds storage object key.
+
+**Deliverable:** zero references to bundle JSON in production code path. `useLiveAPI` becomes default for Release builds.
+
+---
+
+### S8. Edge Functions (sensitive ops — never client-direct)
+**Outcome:** Server-mediated mutations for ledger integrity, key protection, attest verification.
+
+- [ ] `supabase/functions/transfer/index.ts` — input: from_account, to_account, amount_minor, idempotency_key. Atomic SQL transaction debiting source + crediting dest + writing 2 transaction rows + 1 audit_event. Returns 409 if idempotency_key seen in last 24h (Postgres unique constraint on `idempotency_keys` table).
+- [ ] `supabase/functions/pay-bill/index.ts` — biller API integration (stub for now; real BBPS later), writes transaction, debits account, returns receipt.
+- [ ] `supabase/functions/ai-analyze/index.ts` — accepts `{ portfolio_summary, prompt_kind }`, calls Claude using **server-side** `CLAUDE_API_KEY` (Supabase Vault secret), streams response back via SSE. **Removes Claude key from device.**
+- [ ] `supabase/functions/verify-app-attest/index.ts` — input: assertion + payload hash. Verifies via Apple's App Attest server-side (use `appattest-checker-node` or implement per Apple docs). Required header on `transfer`, `pay-bill`, `add-beneficiary`, `add-mandate`.
+- [ ] `supabase/functions/_shared/middleware.ts` — auth check, attest check, rate limit (Postgres-backed counter or Upstash Redis).
+- [ ] Deploy: `supabase functions deploy <name>`. Set secrets: `supabase secrets set CLAUDE_API_KEY=...`
+- [ ] Update iOS `ClaudeProvider` in `iOSKit/Sources/AIKit/Providers/ClaudeProvider.swift`: change base URL to `${SUPABASE_URL}/functions/v1/ai-analyze`, drop `Authorization: x-api-key`, send Supabase JWT instead. Remove `CLAUDE_API_KEY` from xcconfig.
+- [ ] Update mutating repos (transfers, bill pay, mandate create, beneficiary add) to call Edge Function endpoints, attach `X-App-Attest-Assertion` header generated via `AppAttestService.assertion(payloadHash:)`.
+
+**Deliverable:** no API keys for 3rd-party services on device; all mutations server-verified.
+
+---
+
+### S9. Certificate pinning + production App Attest entitlement
+**Outcome:** App rejects MITM; App Attest enforced in production builds.
+
+- [ ] Get SPKI SHA-256 hashes for `*.supabase.co`:
+```bash
+echo | openssl s_client -servername <ref>.supabase.co -connect <ref>.supabase.co:443 2>/dev/null \
+ | openssl x509 -pubkey -noout \
+ | openssl pkey -pubin -outform der \
+ | openssl dgst -sha256 -binary | base64
+```
+- [ ] Pin both leaf + intermediate (rotation safety). Add to `AppContainer.certificatePinningValidator` initialization.
+- [ ] Pin Apple App Attest endpoint, Google Sign-In endpoints similarly.
+- [ ] `FinVault.entitlements` (create if missing):
+  - `com.apple.developer.devicecheck.appattest-environment = production` (Release) / `development` (Debug)
+  - `com.apple.developer.applesignin = [Default]`
+  - `keychain-access-groups = ["$(AppIdentifierPrefix)com.ajaygirolkar.finvault"]`
+- [ ] Test pinning: run with `mitmproxy` cert installed → confirm requests fail with `URLError.cancelled`.
+
+**Deliverable:** TestFlight build passes pinning + App Attest checks.
+
+---
+
+### S10. Push notifications (FCM via existing Firebase config)
+**Outcome:** Server pushes notification → device receives + displays.
+
+- [ ] Reuse existing `GoogleService-Info.plist` (already in `FinVault/Resources/`).
+- [ ] Add `firebase-ios-sdk` SPM dependency (Messaging only, not Firestore/Auth).
+- [ ] Configure APNs key in Firebase console; upload `.p8`.
+- [ ] iOS: `UNUserNotificationCenter.current().requestAuthorization(...)`, register for remote notifications, capture FCM token, POST to Supabase `device_tokens` table.
+- [ ] Server: Supabase Edge Function `notify-user/index.ts` — given `user_id` + payload, fetch tokens from `device_tokens`, call FCM HTTP v1 API.
+- [ ] Triggers: SIP execution, large transaction (>₹10K), bill due, mandate failure → DB trigger fires Edge Function via `pg_net`.
+- [ ] Add `Background Modes → Remote notifications` to Info.plist.
+
+**Deliverable:** trigger an SIP exec from Edge Function → device gets notification within 5s.
+
+---
+
+### S11. Observability + monitoring
+**Outcome:** Errors surface, slow queries flagged, login failures alert.
+
+- [ ] Sentry iOS SDK in iOSKit, DSN in xcconfig. Wrap `NetworkClient` errors + crash handler.
+- [ ] Supabase Logs → set up alert: 5xx rate >1% over 5min → Slack webhook.
+- [ ] Postgres slow query log: `log_min_duration_statement = 500`. Review weekly.
+- [ ] Cron-style health check Edge Function pinging key endpoints every 5min.
+- [ ] App-level audit log surface: a screen for user to view their `audit_events` (already in schema).
+
+**Deliverable:** dashboard URL bookmarked; first error captured and triaged.
+
+---
+
+### S12. TestFlight + App Store submission prep
+**Outcome:** Submitted for review.
+
+- [ ] Privacy Manifest (`PrivacyInfo.xcprivacy`) — declare data types collected, tracking domains, required reasons APIs (Keychain, UserDefaults, FileManager).
+- [ ] App Store data safety: phone, email, financial info → linked to user, used for app functionality.
+- [ ] Sign-in compliance check: Apple Sign-In present alongside Google ✅.
+- [ ] DPDP/RBI checks: privacy policy URL, T&C URL, data deletion flow (`/Settings/Delete Account` → calls Edge Function `delete-account` → 30-day soft delete).
+- [ ] Account deletion flow visible in app (Apple Guideline 5.1.1(v) requirement).
+- [ ] TestFlight beta with all 5 mock users + at least 3 real internal testers.
+- [ ] Load test: k6 → 100 RPS sustained for 15min on read-heavy endpoints; p95 <500ms target.
+- [ ] Submit for review.
+
+**Deliverable:** review queued.
+
+---
+
+## Cross-cutting reminders
+
+- **Money math:** always integer minor units (paise). Never floats. Display layer formats with `NumberFormatter.currency` locale `en_IN`.
+- **Idempotency:** every mutating Edge Function requires `Idempotency-Key` header (UUID generated client-side, retried on network error). Server stores in `idempotency_keys (key, user_id, response_body, expires_at)` with 24h TTL.
+- **Audit:** every state change writes to `audit_events` (action, target_id, old_value, new_value, ip, device_id, ts). Async via DB trigger or Edge Function.
+- **Time:** server is source of truth. Always `now()` in Postgres, `Date()` from server response on client. Never trust client clocks for financial timestamps.
+- **Migrations:** never edit a committed migration; always add a new one. Use `supabase db diff --use-migra` to generate new migration from local changes.
+- **Secrets:** anon key OK in app (RLS protects); service_role key NEVER in app, only Edge Functions + CI.
+- **Testing:** add an integration test target that runs against a local `supabase start` instance — prevents prod-only bugs.
+
+---
+
+## How to use this file across sessions
+
+1. Open this file at the start of every session.
+2. Pick the next unchecked session (S1, S2, ...).
+3. At session end:
+   - Mark the items you completed `[x]`.
+   - Add a 2–3 line **Notes** sub-bullet under that session capturing anything surprising (e.g. "Supabase free tier limits Realtime to 200 concurrent — fine for now").
+   - Commit `BACKEND_TODO.md` with conventional commit: `chore(backend): complete S<N> — <summary>`.
+4. If a session balloons, split into S<N>a / S<N>b — don't bundle.
+5. Strategy doc for the why behind any decision: `~/.claude/plans/the-app-we-have-woolly-blossom.md`.

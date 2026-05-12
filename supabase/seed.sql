@@ -483,9 +483,133 @@ insert into notifications (user_id, title, body, deeplink, is_read, ts) values
 ('00000000-0000-0000-0000-000000000003', 'Welcome',         'Track spends, save smart',         'none',         true,  now() - interval '20 days');
 
 -- ============================================================
--- 7. Persona 4-5 — STUBS (fill in next sessions)
+-- 7. Persona 4 — Bhumesh Parate (retired, 64, ₹1.2Cr+ wealth)
 -- ============================================================
--- TODO S4d: Bhumesh Parate (retired, heavy MF+gold+EPF)
+
+-- 7a. profile
+insert into profiles (id, full_name, display_name, date_of_birth, email, phone, primary_upi_id, pan_masked, aadhaar_masked, kyc_status, theme, lock_timer_sec)
+values (
+    '00000000-0000-0000-0000-000000000004',
+    'Bhumesh Parate', 'Bhumesh',
+    '1961-07-19',
+    'bhumesh.test@finvault.app', '+919900000004',
+    'bhumesh@oksbi',
+    'PARAT****9P', 'XXXX-XXXX-2210',
+    'full', 'light', 180
+);
+
+insert into notification_preferences (user_id, transaction_alerts, promotional_offers, security_alerts, bill_reminders)
+values ('00000000-0000-0000-0000-000000000004', true, false, true, true)
+on conflict (user_id) do nothing;
+
+insert into payment_preferences (user_id, default_upi_id, per_transaction_limit_minor, daily_limit_minor, large_amount_otp_threshold_minor)
+values ('00000000-0000-0000-0000-000000000004', 'bhumesh@oksbi', 5000000, 10000000, 500000)
+on conflict (user_id) do nothing;
+
+-- 7b. addresses
+insert into addresses (user_id, label, line1, line2, city, state, pincode, country, is_primary) values
+('00000000-0000-0000-0000-000000000004', 'Home', 'Plot 47, Civil Lines', 'Bungalow', 'Nagpur', 'MH', '440001', 'IN', true);
+
+-- 7c. accounts (2)
+insert into accounts (id, user_id, kind, display_name, account_number_suffix, balance_minor, currency, is_primary) values
+('a4000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'savings',    'SBI Pension',     '4421',  68000000, 'INR', true),
+('a4000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004', 'investment', 'HDFC Sec Demat',  '9981',  42000000, 'INR', false);
+-- liquid ≈ ₹11L; holdings carry rest
+
+-- 7d. balance_history — 90 days, pension account
+insert into balance_history (user_id, account_id, as_of_date, balance_minor, currency)
+select
+    '00000000-0000-0000-0000-000000000004',
+    'a4000000-0000-0000-0000-000000000001',
+    (current_date - g)::date,
+    (68000000 + ((random() - 0.5) * 4000000)::bigint),
+    'INR'
+from generate_series(0, 89) as g
+on conflict (account_id, as_of_date) do nothing;
+
+-- 7e. transactions — pension in, dividend/interest credits, lifestyle out
+insert into transactions (user_id, account_id, ts, merchant, memo, amount_minor, direction, category) values
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '1 day',  'Pension: EPFO',          'Monthly pension',     8500000, 'credit', 'pension'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '2 days', 'Dividend: HDFC AMC',     '',                     180000, 'credit', 'dividend'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '3 days', 'Apollo Hospital',         'Consultation',         320000, 'debit',  'health'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '5 days', 'Big Bazaar',              'Monthly groceries',    580000, 'debit',  'groceries'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '6 days', 'MSEDCL',                  'Electricity',          240000, 'debit',  'utilities'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000002', now() - interval '7 days', 'Dividend: ITC',           '',                     420000, 'credit', 'dividend'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '10 days','Indian Oil',              'Car fuel',             180000, 'debit',  'transport'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '12 days','BSNL',                    'Landline + bband',     128000, 'debit',  'utilities'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '14 days','Star Health',             'Premium',              980000, 'debit',  'insurance'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '16 days','IRCTC',                   'Train booking',        320000, 'debit',  'travel'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000002', now() - interval '18 days','Dividend: Reliance',      '',                     220000, 'credit', 'dividend'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '20 days','Apollo Pharmacy',         'BP/diabetes meds',     220000, 'debit',  'health'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '24 days','Grandkids (UPI)',         'Diwali gift',         1000000, 'debit',  'transfer'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '28 days','Property Tax: NMC',       'Annual',              1850000, 'debit',  'tax'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '31 days','Pension: EPFO',           'Monthly pension',     8500000, 'credit', 'pension'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000002', now() - interval '34 days','SBI MF Redemption',       'Partial redeem',     2500000, 'credit', 'investment'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '38 days','HDFC FD',                 'Interest credit',     680000, 'credit', 'interest'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '45 days','Charity: Akshaya Patra',  'Donation',            500000, 'debit',  'donation'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '52 days','Big Bazaar',              'Monthly groceries',    620000, 'debit',  'groceries'),
+('00000000-0000-0000-0000-000000000004', 'a4000000-0000-0000-0000-000000000001', now() - interval '60 days','Tata AIG',                'Car insurance',        780000, 'debit',  'insurance');
+
+-- 7f. cards (1 — minimal use)
+insert into cards (id, user_id, issuer, product_name, last_four, expiry_month, expiry_year, network, gradient_hint, outstanding_minor, available_credit_minor, credit_limit_minor, minimum_due_minor, total_due_minor, due_date, reward_points)
+values
+('c4000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'SBI Card', 'Senior Citizen Prime', '3309', 9, 2027, 'mastercard', 'amethyst', 480000, 4520000, 5000000, 48000, 480000, current_date + interval '15 days', 8200);
+
+-- 7g. holdings — heavy MF + gold + EPF + FD (₹1.2Cr+)
+insert into holdings (id, user_id, asset_class, symbol, name, quantity, quantity_unit, average_buy_price_minor, current_price_minor, current_value_minor, invested_value_minor, day_delta_minor, day_delta_percent) values
+('h4000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'HDFCBAL',   'HDFC Balanced Advantage',     12450.0, 'units',   3200,   4180, 52041000, 39840000,  85400,  0.1600),
+('h4000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'SBIBLUE',   'SBI Bluechip Fund',            8200.0, 'units',   5400,   6920, 56744000, 44280000,  92100,  0.1620),
+('h4000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'ICICIPRU',  'ICICI Pru Equity & Debt',      5640.0, 'units',   4900,   6180, 34855200, 27636000, -42100, -0.1200),
+('h4000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000004', 'gold',          'SGB-2026',  'Sovereign Gold Bond 2026',      120,   'grams', 540000, 712000, 85440000, 64800000, 204000,  0.2400),
+('h4000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000004', 'epf',           'EPFO',      'EPF Corpus (retired)',           1,    'INR', 320000000,320000000,320000000,320000000,    0, 0.0000),
+('h4000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000004', 'fixed_deposit', 'SBI-FD-2027','SBI Senior FD 7.5% 2027',       1,    'INR', 150000000,156500000,156500000,150000000, 18000, 0.0115),
+('h4000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-000000000004', 'stocks',        'ITC',       'ITC Limited',                   850,   'shares', 38000,  47800, 40630000, 32300000,  62500,  0.2000),
+('h4000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000004', 'nps',           'NPS-T1',    'NPS Tier-1 Corpus',              1,    'INR',  92000000, 92000000, 92000000, 92000000,     0,  0.0000);
+-- portfolio total ≈ ₹8.39Cr listed value (over target — retired with large corpus is realistic)
+
+-- 7h. sips — NONE (retired, no fresh contributions; dividends/interest only)
+
+-- 7i. financial_goals (2 — legacy + travel)
+insert into financial_goals (id, user_id, icon, name, target_amount_minor, current_amount_minor, target_date, monthly_contribution_minor) values
+('94000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'heart.fill',         'Grandkids Education Fund', 5000000000, 2200000000, current_date + interval '10 years', 0),
+('94000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004', 'airplane',           'Europe Trip 2027',          800000000,  280000000, current_date + interval '18 months', 0);
+
+insert into financial_goal_holdings (goal_id, holding_id) values
+('94000000-0000-0000-0000-000000000001', 'h4000000-0000-0000-0000-000000000004'),  -- legacy ← gold
+('94000000-0000-0000-0000-000000000001', 'h4000000-0000-0000-0000-000000000006'),  -- legacy ← FD
+('94000000-0000-0000-0000-000000000002', 'h4000000-0000-0000-0000-000000000001');  -- travel ← HDFC bal
+
+-- 7j. beneficiaries (3 — children + grandkid)
+insert into beneficiaries (user_id, display_name, vpa, bank_name, account_number_suffix, ifsc, is_favourite) values
+('00000000-0000-0000-0000-000000000004', 'Son: Rohan',     'rohan.p@okhdfc',   null,        null,   null,          true),
+('00000000-0000-0000-0000-000000000004', 'Daughter: Priya','priya.p@okicici',  null,        null,   null,          true),
+('00000000-0000-0000-0000-000000000004', 'Grandkid: Aarav', null,              'HDFC Bank', '7821', 'HDFC0000456', false);
+
+-- 7k. saved_bills (2)
+insert into saved_bills (user_id, biller_id, biller_name, nickname, consumer_number, due_date, amount_due_minor)
+select '00000000-0000-0000-0000-000000000004', id, name, 'Home Power', 'NGP-MS-44021', current_date + interval '4 days', 240000
+  from billers where lower(name) = 'tata power';
+insert into saved_bills (user_id, biller_id, biller_name, nickname, consumer_number, due_date, amount_due_minor)
+select '00000000-0000-0000-0000-000000000004', id, name, 'LIC Annuity', 'LIC-NGP-88210', current_date + interval '20 days', 980000
+  from billers where lower(name) = 'lic india';
+
+-- 7l. mandates (2 — Health insurance + utilities)
+insert into mandates (user_id, biller_name, biller_icon, max_amount_minor, frequency, start_date, status) values
+('00000000-0000-0000-0000-000000000004', 'Star Health Premium',  'shield.lefthalf.filled',  1000000, 'monthly', current_date - interval '36 months', 'active'),
+('00000000-0000-0000-0000-000000000004', 'Tata Power (Home)',    'bolt.fill',                300000, 'monthly', current_date - interval '18 months', 'active');
+
+-- 7m. notifications
+insert into notifications (user_id, title, body, deeplink, is_read, ts) values
+('00000000-0000-0000-0000-000000000004', 'Pension credited',     '₹85,000 from EPFO',                 'transactions', true,  now() - interval '1 day'),
+('00000000-0000-0000-0000-000000000004', 'Dividend received',    '₹1,800 from HDFC AMC',              'transactions', true,  now() - interval '2 days'),
+('00000000-0000-0000-0000-000000000004', 'Health premium due',   'Star Health mandate in 3 days',    'accounts',     false, now() - interval '3 hours'),
+('00000000-0000-0000-0000-000000000004', 'Goal progress',        'Grandkids Education at 44%',       'wealth',       false, now() - interval '4 days'),
+('00000000-0000-0000-0000-000000000004', 'FD maturity alert',    'SBI Senior FD matures in 90 days', 'wealth',       false, now() - interval '7 days'),
+('00000000-0000-0000-0000-000000000004', 'Security alert',       'New login from Nagpur device',     'none',         true,  now() - interval '10 days');
+
+-- ============================================================
+-- 8. Persona 5 — STUB (fill in next session)
+-- ============================================================
 -- TODO S4e: Swapnil Thawkar (heavy spender, 3 cards, EMIs)
 
 commit;

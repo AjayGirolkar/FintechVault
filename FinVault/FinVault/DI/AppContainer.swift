@@ -23,19 +23,40 @@ final class AppContainer {
 
     lazy var cacheStore: CacheStore = CacheStore()
 
-    lazy var apiClient: APIClient = {
-        useLiveAPI
-            ? APIClient(mode: .live(baseURL: liveAPIBaseURL))
-            : APIClient(mode: .mock)
+    static let authRedirectURL = URL(string: "finvault://auth-callback")!
+
+    lazy var supabaseAuthStack: SupabaseAuthStack? = {
+        guard useLiveAPI,
+              let url = BackendKeys.supabaseURL,
+              !BackendKeys.supabaseAnonKey.isEmpty else {
+            return nil
+        }
+        return SupabaseAuthStack(
+            supabaseURL: url,
+            supabaseAnonKey: BackendKeys.supabaseAnonKey,
+            redirectURL: Self.authRedirectURL,
+            keychain: keychainService
+        )
     }()
 
-    lazy var keychainService: any KeychainServicing = KeychainService()
+    lazy var apiClient: NetworkClient = {
+        guard useLiveAPI else { return NetworkClient(mode: .mock(bundle: .main)) }
+        let stack = supabaseAuthStack
+        return NetworkClient(
+            mode: .live(baseURL: liveAPIBaseURL),
+            accessTokenProvider: stack.map { stack in
+                { try await stack.tokenProvider.currentAccessToken() }
+            }
+        )
+    }()
+
+    lazy var keychainService: any KeychainServicing = KeychainService(service: "com.ajaygirolkar.fintechvault.keychain")
     lazy var cryptoService: any CryptoServicing = CryptoService(keychain: keychainService)
 
     lazy var biometricAuthenticator: any BiometricAuthenticating = {
-        if fakeBiometricSuccess { return StubBiometricAuthenticator(mode: .alwaysSucceed) }
-        if fakeBiometricFailure { return StubBiometricAuthenticator(mode: .alwaysFail(.biometric(.authenticationFailed))) }
-        return BiometricAuthenticator(keychain: keychainService)
+        if fakeBiometricSuccess { return StubVaultBiometricAuthenticator(mode: .alwaysSucceed) }
+        if fakeBiometricFailure { return StubVaultBiometricAuthenticator(mode: .alwaysFail(.biometric(.authenticationFailed))) }
+        return VaultBiometricAuthenticator(keychain: keychainService)
     }()
 
     lazy var appAttestService: any AppAttestServicing = {
@@ -419,12 +440,29 @@ final class AppContainer {
     // MARK: - Auth services
 
     lazy var authSessionStore: AuthSessionStore = AuthSessionStore()
-    lazy var authUserStore: any AuthUserStoreing = MockAuthUserStore()
-    lazy var tokenProvider: any TokenProviding = MockTokenProvider()
+    lazy var authUserStore: any AuthUserStoring = MockAuthUserStore()
+    lazy var tokenProvider: any TokenProviding = {
+        if let stack = supabaseAuthStack { return stack.tokenProvider }
+        return MockTokenProvider()
+    }()
     lazy var signInUseCase: any SignInUseCasing = MockSignInUseCase()
     lazy var signUpUseCase: any SignUpUseCasing = MockSignUpUseCase()
     lazy var resetPasswordUseCase: any ResetPasswordUseCasing = MockResetPasswordUseCase()
-    lazy var socialAuthService: any SocialAuthServicing = MockSocialAuthService()
-    lazy var phoneAuthService: any PhoneAuthServicing = MockPhoneAuthService()
-    lazy var emailLinkAuthService: any EmailLinkAuthServicing = MockEmailLinkAuthService()
+    lazy var socialAuthService: any SocialAuthServicing = {
+        if let stack = supabaseAuthStack { return stack.socialAuthService }
+        return MockSocialAuthService()
+    }()
+    lazy var phoneAuthService: any PhoneAuthServicing = {
+        if let stack = supabaseAuthStack { return stack.phoneAuthService }
+        return MockPhoneAuthService()
+    }()
+    lazy var emailLinkAuthService: any EmailLinkAuthServicing = {
+        if let stack = supabaseAuthStack { return stack.emailLinkAuthService }
+        return MockEmailLinkAuthService()
+    }()
+
+    func handleAuthCallback(url: URL) async throws -> AuthUser? {
+        guard let stack = supabaseAuthStack else { return nil }
+        return try await stack.completeMagicLinkSignIn(with: url)
+    }
 }

@@ -4,9 +4,11 @@ import SwiftUI
 struct FinVaultApp: App {
     @State private var coordinator: AppCoordinator
     @State private var preferences: UserPreferences
+    private let container: AppContainer
 
     init() {
         let container = AppContainer()
+        self.container = container
         let preferences = UserPreferences()
         _preferences = State(initialValue: preferences)
         _coordinator = State(initialValue: AppCoordinator(container: container, preferences: preferences))
@@ -17,7 +19,15 @@ struct FinVaultApp: App {
             RootView()
                 .environment(coordinator)
                 .environment(preferences)
-                .task { coordinator.handleAppLaunched() }
+                .task {
+                    coordinator.handleAppLaunched()
+                    await container.tokenProvider.startObservingAuthChanges()
+                }
+                .onOpenURL { url in
+                    Task {
+                        _ = try? await container.handleAuthCallback(url: url)
+                    }
+                }
         }
     }
 }
@@ -75,7 +85,10 @@ private struct RootView: View {
         case .onboarding:
             OnboardingView(viewModel: coordinator.onboardingViewModel())
         case .auth:
-            FinAuthRootView(factory: coordinator.authViewModelFactory())
+            AuthRootView(
+                factory: coordinator.authViewModelFactory(),
+                config: AuthKitConfig(appName: "FinVault", appTagline: "Your Wealth. Secured.")
+            )
         case .unlock:
             UnlockView(viewModel: coordinator.unlockViewModel())
         case .tabs:

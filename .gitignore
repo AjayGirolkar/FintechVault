@@ -20,3 +20,12 @@ FinVault/Secrets.xcconfig
 FinVault/FinVault/Secrets.*.xcconfig
 **/Secrets.Debug.xcconfig
 **/Secrets.Release.xcconfig
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# Supabase CLI secrets — NEVER commit (access token, DB password, service role key)
+.supabase.env
+supabase/.env
+

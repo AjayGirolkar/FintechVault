@@ -205,6 +205,29 @@ CREATE POLICY "owner_delete" ON accounts FOR DELETE USING (auth.uid() = user_id)
 
 ---
 
+### S5.5 — Remote pushed + Billers wired (2026-05-13)
+
+**Done this session:**
+- Linked CLI to project `ooewiyxjbpjhmvedauut` (Tokyo region, not Mumbai — note divergence from strategy doc).
+- `supabase db push` applied all 9 migrations (0001–0009).
+- Seed bug fixed: 38 UUIDs starting `h` (not hex) rewritten to `b` prefix in `supabase/seed.sql`.
+- `psql -f supabase/seed.sql` via pooler `aws-1-ap-northeast-1.pooler.supabase.com:6543` — 5 personas + 6 billers + 2 offers + per-persona data inserted.
+- Verified via REST: anon GET `billers` returns 6 rows; anon GET `accounts` returns `[]` (RLS works).
+- xcconfig URL escape fixed (`https:/$()/host` form, was breaking on `//` comment parse).
+- Added `FinVault/Data/Networking/SupabaseREST.swift` — minimal PostgREST actor (`apikey` + `Bearer` headers, `convertFromSnakeCase` decoder).
+- Migrated `LiveBillersRepository` to use `SupabaseREST` w/ `BillerRow` DTO + enum mapping (`credit_card` ↔ `creditCard`, `municipal_tax` ↔ `municipalTax`).
+- `AppContainer.supabaseAuthStack` + `supabaseREST` now **decoupled from `useLiveAPI`** — both go live whenever Supabase keys present. Auth always live.
+- `.supabase.env` + `.supabase.env.example` + `.gitignore` updates: CLI secrets separated from app xcconfig.
+- Build: `xcodebuild … Debug build` **succeeded**.
+
+**Pattern for next sessions — copy this template per repo:**
+1. Build DTO struct in repo file matching DB columns (camelCase props, decoder handles snake→camel via `convertFromSnakeCase`).
+2. For any enum where Swift raw ≠ DB enum label (snake_case), add static `dbValue(for:)` + `swiftCategory(for:)` mapping.
+3. Replace `apiClient.request(...)` with `rest.select(from: "<table>", query: [...])`.
+4. Cross-user reads auto-filtered by RLS; explicit `user_id=eq.<uuid>` only for index hint.
+5. Writes (insert/update/delete) → extend `SupabaseREST` with `insert`/`update`/`delete` methods; or use Edge Function for transactional ops.
+6. RPC-style endpoints (transfer, mark-all-read, etc.) → Supabase Edge Function, deferred.
+
 ### S6. Wire 3 priority repos to Supabase (Accounts, Transactions, Cards)
 **Outcome:** Home dashboard fully driven by Supabase data, not bundle JSON.
 

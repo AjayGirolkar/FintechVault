@@ -207,17 +207,17 @@ values
 
 -- 4g. holdings (mix: stocks + MF + gold + EPF)
 insert into holdings (id, user_id, asset_class, symbol, name, quantity, quantity_unit, average_buy_price_minor, current_price_minor, current_value_minor, invested_value_minor, day_delta_minor, day_delta_percent) values
-('h1000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'stocks',        'RELIANCE',   'Reliance Industries',         25,   'shares', 245000,  271500,  6787500,  6125000,  18750,  0.2800),
-('h1000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'stocks',        'TCS',        'Tata Consultancy Services',   12,   'shares', 365000,  398000,  4776000,  4380000, -24000, -0.5000),
-('h1000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'mutual_fund',   'PARAGPARIKH','Parag Parikh Flexi Cap',    1820.5, 'units',   5800,    7240, 13180420, 10558900,  31200,  0.2400),
-('h1000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001', 'mutual_fund',   'AXISBLUE',   'Axis Bluechip Fund',         950.0, 'units',   5200,    5980,  5681000,  4940000, -8400, -0.1500),
-('h1000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000001', 'gold',          'SGB-2027',   'Sovereign Gold Bond 2027',    50,   'grams',  580000,  712000,35600000, 29000000,  85000,  0.2400),
-('h1000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000001', 'epf',           'EPFO',       'Employee Provident Fund',      1,   'INR',  98000000, 98000000,98000000, 98000000,      0,  0.0000);
+('b1000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'stocks',        'RELIANCE',   'Reliance Industries',         25,   'shares', 245000,  271500,  6787500,  6125000,  18750,  0.2800),
+('b1000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'stocks',        'TCS',        'Tata Consultancy Services',   12,   'shares', 365000,  398000,  4776000,  4380000, -24000, -0.5000),
+('b1000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'mutual_fund',   'PARAGPARIKH','Parag Parikh Flexi Cap',    1820.5, 'units',   5800,    7240, 13180420, 10558900,  31200,  0.2400),
+('b1000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001', 'mutual_fund',   'AXISBLUE',   'Axis Bluechip Fund',         950.0, 'units',   5200,    5980,  5681000,  4940000, -8400, -0.1500),
+('b1000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000001', 'gold',          'SGB-2027',   'Sovereign Gold Bond 2027',    50,   'grams',  580000,  712000,35600000, 29000000,  85000,  0.2400),
+('b1000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000001', 'epf',           'EPFO',       'Employee Provident Fund',      1,   'INR',  98000000, 98000000,98000000, 98000000,      0,  0.0000);
 
 -- 4h. sips (1 active)
 insert into sips (id, user_id, fund_name, monthly_amount_minor, status, start_date, next_installment_date, total_installments, completed_installments, linked_holding_id)
 values
-('51000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Parag Parikh Flexi Cap', 2000000, 'active', current_date - interval '24 months', current_date + interval '8 days', 60, 24, 'h1000000-0000-0000-0000-000000000003');
+('51000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Parag Parikh Flexi Cap', 2000000, 'active', current_date - interval '24 months', current_date + interval '8 days', 60, 24, 'b1000000-0000-0000-0000-000000000003');
 
 -- 4i. financial_goals (2)
 insert into financial_goals (id, user_id, icon, name, target_amount_minor, current_amount_minor, target_date, monthly_contribution_minor) values
@@ -226,10 +226,10 @@ insert into financial_goals (id, user_id, icon, name, target_amount_minor, curre
 
 -- link goals to holdings
 insert into financial_goal_holdings (goal_id, holding_id) values
-('91000000-0000-0000-0000-000000000001', 'h1000000-0000-0000-0000-000000000005'),  -- house ← gold
-('91000000-0000-0000-0000-000000000002', 'h1000000-0000-0000-0000-000000000003'),  -- retirement ← Parag Parikh
-('91000000-0000-0000-0000-000000000002', 'h1000000-0000-0000-0000-000000000004'),  -- retirement ← Axis Blue
-('91000000-0000-0000-0000-000000000002', 'h1000000-0000-0000-0000-000000000006');  -- retirement ← EPF
+('91000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000005'),  -- house ← gold
+('91000000-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000003'),  -- retirement ← Parag Parikh
+('91000000-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000004'),  -- retirement ← Axis Blue
+('91000000-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000006');  -- retirement ← EPF
 
 -- 4j. beneficiaries (3)
 insert into beneficiaries (user_id, display_name, vpa, bank_name, account_number_suffix, ifsc, is_favourite) values
@@ -348,16 +348,16 @@ values
 
 -- 5g. holdings — FD-heavy + some MF + stocks
 insert into holdings (id, user_id, asset_class, symbol, name, quantity, quantity_unit, average_buy_price_minor, current_price_minor, current_value_minor, invested_value_minor, day_delta_minor, day_delta_percent) values
-('h2000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'fixed_deposit', 'AXIS-FD-2027',  'Axis Bank FD 7.1% 2027',         1,    'INR', 40000000, 41800000, 41800000, 40000000,   8200,  0.0200),
-('h2000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', 'fixed_deposit', 'SBI-FD-2026',   'SBI FD 6.8% 2026',                1,    'INR', 25000000, 25950000, 25950000, 25000000,   3800,  0.0150),
-('h2000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002', 'mutual_fund',   'MIRAESL',       'Mirae Asset Large Cap',         620.0, 'units', 7800,    9120,  5654400,  4836000,  12100,  0.2200),
-('h2000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000002', 'stocks',        'ITC',           'ITC Limited',                   180,   'shares', 42000,  47800,  8604000,  7560000,  18000,  0.2200),
-('h2000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000002', 'gold',          'SGB-2028',      'Sovereign Gold Bond 2028',       25,   'grams', 590000, 712000, 17800000, 14750000,  42500,  0.2400);
+('b2000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'fixed_deposit', 'AXIS-FD-2027',  'Axis Bank FD 7.1% 2027',         1,    'INR', 40000000, 41800000, 41800000, 40000000,   8200,  0.0200),
+('b2000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', 'fixed_deposit', 'SBI-FD-2026',   'SBI FD 6.8% 2026',                1,    'INR', 25000000, 25950000, 25950000, 25000000,   3800,  0.0150),
+('b2000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002', 'mutual_fund',   'MIRAESL',       'Mirae Asset Large Cap',         620.0, 'units', 7800,    9120,  5654400,  4836000,  12100,  0.2200),
+('b2000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000002', 'stocks',        'ITC',           'ITC Limited',                   180,   'shares', 42000,  47800,  8604000,  7560000,  18000,  0.2200),
+('b2000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000002', 'gold',          'SGB-2028',      'Sovereign Gold Bond 2028',       25,   'grams', 590000, 712000, 17800000, 14750000,  42500,  0.2400);
 
 -- 5h. sips (1 small — biz owner reinvests profits, not heavy SIP user)
 insert into sips (id, user_id, fund_name, monthly_amount_minor, status, start_date, next_installment_date, total_installments, completed_installments, linked_holding_id)
 values
-('52000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'Mirae Asset Large Cap', 1000000, 'active', current_date - interval '14 months', current_date + interval '5 days', 60, 14, 'h2000000-0000-0000-0000-000000000003');
+('52000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'Mirae Asset Large Cap', 1000000, 'active', current_date - interval '14 months', current_date + interval '5 days', 60, 14, 'b2000000-0000-0000-0000-000000000003');
 
 -- 5i. financial_goals (2)
 insert into financial_goals (id, user_id, icon, name, target_amount_minor, current_amount_minor, target_date, monthly_contribution_minor) values
@@ -365,10 +365,10 @@ insert into financial_goals (id, user_id, icon, name, target_amount_minor, curre
 ('92000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', 'graduationcap.fill', 'Daughter Education',  2500000000,  680000000, current_date + interval '7 years',   5000000);
 
 insert into financial_goal_holdings (goal_id, holding_id) values
-('92000000-0000-0000-0000-000000000001', 'h2000000-0000-0000-0000-000000000001'),
-('92000000-0000-0000-0000-000000000001', 'h2000000-0000-0000-0000-000000000002'),
-('92000000-0000-0000-0000-000000000002', 'h2000000-0000-0000-0000-000000000003'),
-('92000000-0000-0000-0000-000000000002', 'h2000000-0000-0000-0000-000000000005');
+('92000000-0000-0000-0000-000000000001', 'b2000000-0000-0000-0000-000000000001'),
+('92000000-0000-0000-0000-000000000001', 'b2000000-0000-0000-0000-000000000002'),
+('92000000-0000-0000-0000-000000000002', 'b2000000-0000-0000-0000-000000000003'),
+('92000000-0000-0000-0000-000000000002', 'b2000000-0000-0000-0000-000000000005');
 
 -- 5j. beneficiaries (4 — vendors + staff)
 insert into beneficiaries (user_id, display_name, vpa, bank_name, account_number_suffix, ifsc, is_favourite) values
@@ -557,14 +557,14 @@ values
 
 -- 7g. holdings — heavy MF + gold + EPF + FD (₹1.2Cr+)
 insert into holdings (id, user_id, asset_class, symbol, name, quantity, quantity_unit, average_buy_price_minor, current_price_minor, current_value_minor, invested_value_minor, day_delta_minor, day_delta_percent) values
-('h4000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'HDFCBAL',   'HDFC Balanced Advantage',     12450.0, 'units',   3200,   4180, 52041000, 39840000,  85400,  0.1600),
-('h4000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'SBIBLUE',   'SBI Bluechip Fund',            8200.0, 'units',   5400,   6920, 56744000, 44280000,  92100,  0.1620),
-('h4000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'ICICIPRU',  'ICICI Pru Equity & Debt',      5640.0, 'units',   4900,   6180, 34855200, 27636000, -42100, -0.1200),
-('h4000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000004', 'gold',          'SGB-2026',  'Sovereign Gold Bond 2026',      120,   'grams', 540000, 712000, 85440000, 64800000, 204000,  0.2400),
-('h4000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000004', 'epf',           'EPFO',      'EPF Corpus (retired)',           1,    'INR', 320000000,320000000,320000000,320000000,    0, 0.0000),
-('h4000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000004', 'fixed_deposit', 'SBI-FD-2027','SBI Senior FD 7.5% 2027',       1,    'INR', 150000000,156500000,156500000,150000000, 18000, 0.0115),
-('h4000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-000000000004', 'stocks',        'ITC',       'ITC Limited',                   850,   'shares', 38000,  47800, 40630000, 32300000,  62500,  0.2000),
-('h4000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000004', 'nps',           'NPS-T1',    'NPS Tier-1 Corpus',              1,    'INR',  92000000, 92000000, 92000000, 92000000,     0,  0.0000);
+('b4000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'HDFCBAL',   'HDFC Balanced Advantage',     12450.0, 'units',   3200,   4180, 52041000, 39840000,  85400,  0.1600),
+('b4000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'SBIBLUE',   'SBI Bluechip Fund',            8200.0, 'units',   5400,   6920, 56744000, 44280000,  92100,  0.1620),
+('b4000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000004', 'mutual_fund',   'ICICIPRU',  'ICICI Pru Equity & Debt',      5640.0, 'units',   4900,   6180, 34855200, 27636000, -42100, -0.1200),
+('b4000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000004', 'gold',          'SGB-2026',  'Sovereign Gold Bond 2026',      120,   'grams', 540000, 712000, 85440000, 64800000, 204000,  0.2400),
+('b4000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000004', 'epf',           'EPFO',      'EPF Corpus (retired)',           1,    'INR', 320000000,320000000,320000000,320000000,    0, 0.0000),
+('b4000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000004', 'fixed_deposit', 'SBI-FD-2027','SBI Senior FD 7.5% 2027',       1,    'INR', 150000000,156500000,156500000,150000000, 18000, 0.0115),
+('b4000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-000000000004', 'stocks',        'ITC',       'ITC Limited',                   850,   'shares', 38000,  47800, 40630000, 32300000,  62500,  0.2000),
+('b4000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000004', 'nps',           'NPS-T1',    'NPS Tier-1 Corpus',              1,    'INR',  92000000, 92000000, 92000000, 92000000,     0,  0.0000);
 -- portfolio total ≈ ₹8.39Cr listed value (over target — retired with large corpus is realistic)
 
 -- 7h. sips — NONE (retired, no fresh contributions; dividends/interest only)
@@ -575,9 +575,9 @@ insert into financial_goals (id, user_id, icon, name, target_amount_minor, curre
 ('94000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004', 'airplane',           'Europe Trip 2027',          800000000,  280000000, current_date + interval '18 months', 0);
 
 insert into financial_goal_holdings (goal_id, holding_id) values
-('94000000-0000-0000-0000-000000000001', 'h4000000-0000-0000-0000-000000000004'),  -- legacy ← gold
-('94000000-0000-0000-0000-000000000001', 'h4000000-0000-0000-0000-000000000006'),  -- legacy ← FD
-('94000000-0000-0000-0000-000000000002', 'h4000000-0000-0000-0000-000000000001');  -- travel ← HDFC bal
+('94000000-0000-0000-0000-000000000001', 'b4000000-0000-0000-0000-000000000004'),  -- legacy ← gold
+('94000000-0000-0000-0000-000000000001', 'b4000000-0000-0000-0000-000000000006'),  -- legacy ← FD
+('94000000-0000-0000-0000-000000000002', 'b4000000-0000-0000-0000-000000000001');  -- travel ← HDFC bal
 
 -- 7j. beneficiaries (3 — children + grandkid)
 insert into beneficiaries (user_id, display_name, vpa, bank_name, account_number_suffix, ifsc, is_favourite) values
@@ -700,14 +700,14 @@ values
 
 -- 8g. holdings (light — most savings tied in EMIs)
 insert into holdings (id, user_id, asset_class, symbol, name, quantity, quantity_unit, average_buy_price_minor, current_price_minor, current_value_minor, invested_value_minor, day_delta_minor, day_delta_percent) values
-('h5000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'mutual_fund', 'AXISMID',   'Axis Midcap Fund',     680.0, 'units',  6200,  7480,  5086400,  4216000,  18200, 0.3600),
-('h5000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005', 'stocks',      'HDFCBANK',  'HDFC Bank',             40,   'shares',152000,164500,  6580000,  6080000, -22000, -0.3300),
-('h5000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000005', 'epf',         'EPFO',      'EPF Corpus',            1,    'INR', 28000000,28000000,28000000,28000000,     0,  0.0000);
+('b5000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'mutual_fund', 'AXISMID',   'Axis Midcap Fund',     680.0, 'units',  6200,  7480,  5086400,  4216000,  18200, 0.3600),
+('b5000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005', 'stocks',      'HDFCBANK',  'HDFC Bank',             40,   'shares',152000,164500,  6580000,  6080000, -22000, -0.3300),
+('b5000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000005', 'epf',         'EPFO',      'EPF Corpus',            1,    'INR', 28000000,28000000,28000000,28000000,     0,  0.0000);
 
 -- 8h. sips (1)
 insert into sips (id, user_id, fund_name, monthly_amount_minor, status, start_date, next_installment_date, total_installments, completed_installments, linked_holding_id)
 values
-('55000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'Axis Midcap Fund', 1000000, 'active', current_date - interval '12 months', current_date + interval '10 days', 60, 12, 'h5000000-0000-0000-0000-000000000001');
+('55000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', 'Axis Midcap Fund', 1000000, 'active', current_date - interval '12 months', current_date + interval '10 days', 60, 12, 'b5000000-0000-0000-0000-000000000001');
 
 -- 8i. financial_goals (2)
 insert into financial_goals (id, user_id, icon, name, target_amount_minor, current_amount_minor, target_date, monthly_contribution_minor) values
@@ -715,8 +715,8 @@ insert into financial_goals (id, user_id, icon, name, target_amount_minor, curre
 ('95000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005', 'airplane',  'Europe Trip 2026',        500000000,  120000000, current_date + interval '12 months', 3000000);
 
 insert into financial_goal_holdings (goal_id, holding_id) values
-('95000000-0000-0000-0000-000000000001', 'h5000000-0000-0000-0000-000000000002'),
-('95000000-0000-0000-0000-000000000002', 'h5000000-0000-0000-0000-000000000001');
+('95000000-0000-0000-0000-000000000001', 'b5000000-0000-0000-0000-000000000002'),
+('95000000-0000-0000-0000-000000000002', 'b5000000-0000-0000-0000-000000000001');
 
 -- 8j. beneficiaries (3)
 insert into beneficiaries (user_id, display_name, vpa, bank_name, account_number_suffix, ifsc, is_favourite) values

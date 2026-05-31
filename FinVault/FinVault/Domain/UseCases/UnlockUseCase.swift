@@ -3,7 +3,6 @@ import Foundation
 protocol UnlockUseCasing: Sendable {
     func availability() -> BiometricAvailability
     func unlock() async throws
-    func lockoutRemaining() throws -> TimeInterval
 }
 
 struct UnlockUseCase: UnlockUseCasing {
@@ -30,9 +29,5 @@ struct UnlockUseCase: UnlockUseCasing {
             ))
             throw error
         }
-    }
-
-    func lockoutRemaining() throws -> TimeInterval {
-        try biometricAuthenticator.lockoutRemaining()
     }
 }

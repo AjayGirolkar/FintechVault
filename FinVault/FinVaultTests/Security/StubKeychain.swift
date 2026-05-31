@@ -4,8 +4,8 @@ import Foundation
 final class StubKeychain: KeychainServicing, @unchecked Sendable {
     private let lock = NSLock()
     private var store: [String: (Data, KeychainProtection)] = [:]
-    var throwOnSet: VaultError?
-    var throwOnGet: VaultError?
+    var throwOnSet: (any Error)?
+    var throwOnGet: (any Error)?
 
     func set(_ data: Data, for key: String, protection: KeychainProtection) throws {
         if let error = throwOnSet { throw error }

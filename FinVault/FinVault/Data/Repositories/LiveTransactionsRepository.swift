@@ -1,9 +1,9 @@
 import Foundation
 
 struct LiveTransactionsRepository: TransactionsRepositorying {
-    private let apiClient: APIClient
+    private let apiClient: NetworkClient
 
-    init(apiClient: APIClient) {
+    init(apiClient: NetworkClient) {
         self.apiClient = apiClient
     }
 

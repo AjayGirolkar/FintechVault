@@ -19,3 +19,22 @@ enum APIKeys {
         Bundle.main.infoDictionary?["PERPLEXITY_API_KEY"] as? String ?? ""
     }
 }
+
+/// Supabase backend configuration. Values come from xcconfig → Info.plist.
+/// Anon key is safe to ship (RLS protects rows). Service role key NEVER on device.
+enum BackendKeys {
+    static var supabaseURL: URL? {
+        guard let raw = Bundle.main.infoDictionary?["SUPABASE_URL"] as? String,
+              !raw.isEmpty,
+              let url = URL(string: raw) else { return nil }
+        return url
+    }
+
+    static var supabaseAnonKey: String {
+        Bundle.main.infoDictionary?["SUPABASE_ANON_KEY"] as? String ?? ""
+    }
+
+    static var isConfigured: Bool {
+        supabaseURL != nil && !supabaseAnonKey.isEmpty
+    }
+}

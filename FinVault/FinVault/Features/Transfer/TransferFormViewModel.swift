@@ -81,7 +81,7 @@ final class TransferFormViewModel {
                 accountsRepository: StubValidationAccounts(accounts: accounts),
                 transactionsRepository: NoopTransactions(),
                 auditLog: NoopAudit(),
-                biometricAuthenticator: StubBiometricAuthenticator(mode: .alwaysSucceed),
+                biometricAuthenticator: StubVaultBiometricAuthenticator(mode: .alwaysSucceed),
                 appAttestService: StubAppAttestService()
             )
             try useCase.validate(request, accounts: accounts)

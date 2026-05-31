@@ -32,6 +32,10 @@
 	<string>$(PERPLEXITY_API_KEY)</string>
 	<key>RAZORPAY_KEY_ID</key>
 	<string>$(RAZORPAY_KEY_ID)</string>
+	<key>SUPABASE_URL</key>
+	<string>$(SUPABASE_URL)</string>
+	<key>SUPABASE_ANON_KEY</key>
+	<string>$(SUPABASE_ANON_KEY)</string>
 
 	<!-- Privacy -->
 	<key>NSCameraUsageDescription</key>

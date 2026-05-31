@@ -25,9 +25,10 @@ final class AppContainer {
 
     static let authRedirectURL = URL(string: "finvault://auth-callback")!
 
+    /// Auth is independent of `useLiveAPI` — live whenever Supabase keys configured.
+    /// Data layer migration is incremental; auth ships before per-repo PostgREST work.
     lazy var supabaseAuthStack: SupabaseAuthStack? = {
-        guard useLiveAPI,
-              let url = BackendKeys.supabaseURL,
+        guard let url = BackendKeys.supabaseURL,
               !BackendKeys.supabaseAnonKey.isEmpty else {
             return nil
         }
@@ -36,6 +37,19 @@ final class AppContainer {
             supabaseAnonKey: BackendKeys.supabaseAnonKey,
             redirectURL: Self.authRedirectURL,
             keychain: keychainService
+        )
+    }()
+
+    lazy var supabaseREST: SupabaseREST? = {
+        guard let url = BackendKeys.supabaseURL,
+              !BackendKeys.supabaseAnonKey.isEmpty else { return nil }
+        let stack = supabaseAuthStack
+        return SupabaseREST(
+            supabaseURL: url,
+            anonKey: BackendKeys.supabaseAnonKey,
+            accessTokenProvider: stack.map { stack in
+                { try await stack.tokenProvider.currentAccessToken() }
+            }
         )
     }()
 
@@ -82,10 +96,12 @@ final class AppContainer {
     }()
     lazy var auditLogRepository: any AuditLogRepositorying = MockAuditLogRepository(store: secureStore)
 
+    /// Billers migrated to Supabase PostgREST. Other 14 repos still mock pending migration.
     lazy var billersRepository: any BillersRepositorying = {
-        useLiveAPI
-            ? CachedBillersRepository(live: LiveBillersRepository(apiClient: apiClient), cache: cacheStore) as any BillersRepositorying
-            : MockBillersRepository() as any BillersRepositorying
+        if let rest = supabaseREST {
+            return CachedBillersRepository(live: LiveBillersRepository(rest: rest), cache: cacheStore)
+        }
+        return MockBillersRepository()
     }()
     
     lazy var beneficiariesRepository: any BeneficiariesRepositorying = {

@@ -34,6 +34,7 @@ struct FinVaultApp: App {
 
 private struct RootView: View {
     @Environment(AppCoordinator.self) private var coordinator
+    @Environment(UserPreferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
     @State private var backgroundedAt: Date?
 
@@ -51,6 +52,7 @@ private struct RootView: View {
                 }
             }
         }
+        .preferredColorScheme(preferences.theme.colorScheme)
         .onChange(of: scenePhase) { _, newValue in
             switch newValue {
             case .background:

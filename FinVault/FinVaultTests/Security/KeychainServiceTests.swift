@@ -4,7 +4,7 @@ import Testing
 
 @Suite("KeychainService", .serialized)
 struct KeychainServiceTests {
-    private let keychain = KeychainService()
+    private let keychain = KeychainService(service: "com.ajaygirolkar.fintechvault.keychain.tests")
 
     @Test func set_then_get_roundTrips_data() throws {
         let key = uniqueKey()

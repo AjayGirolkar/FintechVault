@@ -110,7 +110,15 @@ final class AppCoordinator {
     func authViewModelFactory() -> AuthViewModelFactory {
         if let existing = authViewModelFactoryCache { return existing }
         let factory = AuthViewModelFactory(
-            container: container,
+            sessionStore: container.authSessionStore,
+            signIn: container.signInUseCase,
+            signUp: container.signUpUseCase,
+            resetPassword: container.resetPasswordUseCase,
+            tokenProvider: container.tokenProvider,
+            accountStore: container.authUserStore,
+            socialAuth: container.socialAuthService,
+            phoneAuth: container.phoneAuthService,
+            emailLinkAuth: container.emailLinkAuthService,
             onAuthenticated: { [weak self] in self?.authSucceeded() }
         )
         authViewModelFactoryCache = factory

@@ -4,4 +4,5 @@
 @_exported import AIKit
 @_exported import NetworkingKit
 @_exported import CacheKit
+@_exported import SecurityKit
 @_exported import AuthKit

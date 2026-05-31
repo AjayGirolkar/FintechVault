@@ -172,7 +172,6 @@ struct PreviewUnlockUseCase: UnlockUseCasing {
     func unlock() async throws {
         if let unlockError { throw unlockError }
     }
-    func lockoutRemaining() throws -> TimeInterval { 0 }
 }
 
 struct PreviewSubmitTransferUseCase: SubmitTransferUseCasing {

@@ -21,7 +21,7 @@ struct CryptoServiceTests {
 
         sealed[sealed.count - 1] ^= 0xFF
 
-        #expect(throws: VaultError.self) {
+        #expect(throws: SecurityKitError.self) {
             _ = try service.open(sealed)
         }
     }
@@ -44,7 +44,7 @@ struct CryptoServiceTests {
 
         try service.rotateKey()
 
-        #expect(throws: VaultError.self) {
+        #expect(throws: SecurityKitError.self) {
             _ = try service.open(sealed)
         }
     }
@@ -53,7 +53,7 @@ struct CryptoServiceTests {
         let service = CryptoService(keychain: StubKeychain())
         let bogus = Data([0x00, 0x01, 0x02])
 
-        #expect(throws: VaultError.self) {
+        #expect(throws: SecurityKitError.self) {
             _ = try service.open(bogus)
         }
     }

@@ -1,1 +1,0 @@
-typealias APIError = NetworkError

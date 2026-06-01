@@ -344,10 +344,11 @@ echo | openssl s_client -servername <ref>.supabase.co -connect <ref>.supabase.co
 
 ## Data layer migration (Live repos → SupabaseREST)
 
-**Status:** `billersRepository` (reference) + **Batch 1** (accounts, addresses, userProfile,
-goals) + **Batch 2** (portfolio, holdings, sips, notifications) migrated. 6 repos remain on the
-old `useLiveAPI ? Cached(Live(apiClient:)) : Mock` path in `AppContainer` (Batch 3: cards,
-transactions, mandates, beneficiaries; Batch 4: offers, statements).
+**Status:** ✅ **All read migrations DONE.** `billersRepository` (reference) + Batch 1 (accounts, addresses,
+userProfile, goals) + Batch 2 (portfolio, holdings, sips, notifications) + Batch 3 (cards, transactions,
+mandates, beneficiaries) + **Batch 4** (offers, statements) all read through `SupabaseREST`. **Zero repos
+left on the old `apiClient` path.** Next lever: writes (every `Live*` mutation is still stubbed — see
+§ "Writes — next session" below).
 
 **Goal per repo:** rewrite `Live<X>Repository` to take `rest: SupabaseREST` instead of
 `apiClient: NetworkClient`, query the Postgres table directly, and rewire the
@@ -450,15 +451,100 @@ form. Domain models stay untouched.
 - `unreadCount` uses `select=id&is_read=eq.false` then `.count` (no PostgREST `count=exact` header support in
   `SupabaseREST` yet) — fine for the seeded volume (≤10 notifs/persona).
 
-### Batch 3 — enum-heavy / DTO required
-- [ ] `cardsRepository` → `LiveCardsRepository`, table `cards` (0003). ⚠️ card type/network/status enums + `encrypted_pan_ref` (never expose raw PAN).
-- [ ] `transactionsRepository` → `LiveTransactionsRepository`, table `transactions` (0002). ⚠️ txn type/direction/status enums; paginate (`order=ts.desc`, `limit`).
-- [ ] `mandatesRepository` → `LiveMandatesRepository`, table `mandates` (0005). ⚠️ status/frequency enums.
-- [ ] `beneficiariesRepository` → `LiveBeneficiariesRepository`, table `beneficiaries` (0005).
+### Batch 3 — enum-heavy / DTO required ✅ DONE (2026-06-01)
+- [x] `cardsRepository` → `LiveCardsRepository`, table `cards` (0003). `fetchAll`/`fetchDetail` live
+      (active rows only, `deleted_at is.null`). `fetchPAN` stubbed (KMS decrypt — Edge Function);
+      `recentTransactions` stubbed `[]` (no card→txn link in schema).
+- [x] `transactionsRepository` → `LiveTransactionsRepository`, table `transactions` (0002). `transactions(for:limit:)`
+      live (paginated `order=ts.desc`+`limit`, `deleted_at is.null`). `append` stubbed (ledger write).
+- [x] `mandatesRepository` → `LiveMandatesRepository`, table `mandates` (0005). `fetchAll`/`fetchDetail` live.
+      `create`/`revoke` stubbed (writes).
+- [x] `beneficiariesRepository` → `LiveBeneficiariesRepository`, table `beneficiaries` (0005). `recentPayees`/
+      `fetchAll` live. `add`/`update`/`remove`/`setFavourite` stubbed (writes).
 
-### Batch 4 — remaining reads
-- [ ] `offersRepository` → `LiveOffersRepository`, table `offers` (0006).
-- [ ] `statementsRepository` → `LiveStatementsRepository`, table `statements` (0007). ⚠️ PDF URL via Storage signed URL — read row only, signed-URL fetch is separate.
+**Batch 3 Notes (2026-06-01):** build **SUCCEEDED** (FinVault scheme, Debug, iPhone 17 Pro sim).
+- **The ⚠️ enum warnings were false alarms — NO custom mappers needed.** All four tables' DB enum labels
+  already equal the Swift rawValues (lowercase): `card_network` (visa/mastercard/rupay/amex),
+  `card_gradient_hint` (teal/cobalt/graphite/rose), `txn_direction` (credit/debit),
+  `mandate_frequency` (monthly/quarterly/annually), `mandate_status` (active/revoked). Decoded as
+  `String` → `Enum(rawValue:)`, `compactMap` to drop unknowns. (Contrast Batch 2's `asset_class`,
+  which genuinely diverged.) Lesson: check the migration enum vs the Swift rawValue before assuming a mapper.
+- **Bare dates again:** cards `due_date` (nullable), mandates `start_date` (not-null) + `end_date` (nullable)
+  are bare `date` → decoded as `String?`/`String` → `DateOnly.parse`. `created_at`/`ts` are timestamptz → `Date`
+  (decoder fractional-seconds fix from Batch 2 covers them).
+- **Nullable `bill_id` vs non-optional domain `billID`:** mandates `bill_id` `set null`s when its saved_bill
+  is deleted; domain `AutopayMandate.billID` is non-optional. Decode as `UUID?`, substitute `?? UUID()` —
+  the mandate stays renderable via its denormalised `biller_name`/`biller_icon`. Don't drop the row.
+- **Cards two stubs are by-design, not laziness:** PAN is *never* stored (only `encrypted_pan_ref` → KMS), so
+  `fetchPAN` must be a server-side decrypt (Edge Function, S8). And there is **no card↔transaction FK** in the
+  schema, so `recentTransactions(cardID:)` returns `[]` until a `card_transactions` view/function exists.
+- **Soft-delete filter:** cards + transactions carry `deleted_at`; every read adds `deleted_at=is.null` so
+  soft-deleted rows never surface (matches the partial indexes in 0002/0003).
+- **Not yet verified against seeded data** (no `supabase start` this session) — compiles + wired only.
+
+### Batch 4 — remaining reads ✅ DONE (2026-06-01)
+- [x] `offersRepository` → `LiveOffersRepository`, table `offers` (0006). `activeOffers(limit:)` live
+      (public read, `is_active=eq.true`, `order=created_at.desc` + `limit`).
+- [x] `statementsRepository` → `LiveStatementsRepository`, table `statements` (0007). `fetchStatements(for:)`
+      live (row read only). PDF signed-URL via Storage is a separate Edge-Function step (not wired).
+
+**Batch 4 Notes (2026-06-01):** build **SUCCEEDED** (FinVault scheme, Debug, iPhone 17 Pro sim).
+- **Offers needed an `OfferRow` DTO** — the only Batch-4 surprise. DB column is `deeplink` (no underscore),
+  so `convertFromSnakeCase` leaves it `deeplink` and it never bridges to the domain `deepLink`. Decode via
+  DTO prop `deeplink: String` → `Offer.DeepLink(rawValue:)`. The `offer_deeplink` enum labels
+  (`wealth/transactions/accounts/profile`) equal the domain rawValues exactly — no value mapper. `cta_title`
+  → `ctaTitle` bridges fine. `compactMap` drops any future unknown deeplink.
+- **Offers RLS does the date gating:** the public SELECT policy already filters `is_active` + the `ends_at`
+  window server-side (0009). Query still passes `is_active=eq.true` for the index + clarity; `ends_at` is not
+  filtered client-side (PostgREST can't reference `now()` in a filter value) — left to RLS.
+- **Statements:** straight DTO. `closing_balance_minor` (paise) → `Money(amount:/100, currencyCode:)`;
+  `period_start`/`period_end` are bare `date` → `String` → `DateOnly.parse` (drop row if either fails);
+  `is_pdf_available` is a generated bool → decodes directly. Read filters `owner_id=eq.<id>` + `deleted_at=is.null`,
+  `order=period_end.desc`.
+- **`statements` table is NOT seeded** (0 rows) → live `fetchStatements` returns `[]` against every persona
+  until an S8 aggregate job + Storage bucket populate it. Code is correct & ready; data isn't (same shape as
+  Batch 2's empty `portfolio_snapshots`/`holding_price_history`).
+- **Zero repos remain on the old `apiClient` path.** All 15 `Live*Repository` reads now go through `SupabaseREST`.
+  `PaymentsEndpoint.activeOffers` / `CardsEndpoint.statements` endpoint defs are now dead for the Live path
+  (Mock fallback doesn't use them) — leave them; harmless.
+- **Not yet verified against seeded data** (no `supabase start` this session) — compiles + wired only. Runtime
+  read-check vs a seeded persona is still the open item carried since Batch 1.
+
+### Writes — next session (the big lever)
+
+All `Live*Repository` mutations are still stubbed (`throw NetworkError.invalidURL`). Two tiers — **do not
+send ledger/transfer writes through direct PostgREST**; they need an Edge Function for atomicity + audit +
+idempotency (see § Cross-cutting + S8).
+
+**Step 1 — extend `SupabaseREST` with three write methods** (`Data/Networking/SupabaseREST.swift`):
+- `insert<Body: Encodable>(into:_ body:) async throws` — POST `/rest/v1/<table>`, header
+  `Prefer: return=minimal` (or `return=representation` if the caller needs the row back).
+- `update<Body: Encodable>(_ table:, set body:, match query:) async throws` — PATCH with PostgREST filters
+  in the query string (e.g. `id=eq.<uuid>`). RLS scopes to owner; still pass an explicit `id`/`user_id` filter.
+- `delete(from:match:) async throws` — DELETE with filters.
+- Add an **encoder** mirroring the decoder: `keyEncodingStrategy = .convertToSnakeCase`, ISO8601 dates.
+  Reuse the same `apikey` + `Authorization` header logic as `select`. Same 2xx/error mapping.
+- Encode bodies as small per-call `Encodable` structs (NOT the domain entity) so you control snake_case
+  column names, **minor-unit money** (`Decimal * 100 → Int`), bare-`date` strings, and **enum dbValues**
+  (reuse the `dbValue(for:)` helpers already in the holdings repo for `asset_class`; most other enums map 1:1).
+
+**Step 2 — unstub the direct-REST-safe writes** (owner INSERT/UPDATE/DELETE RLS policies already exist, 0009):
+- `notifications.markRead(id:)` / `markAllRead()` → UPDATE `is_read=true` (match `id=eq.` / `is_read=eq.false`).
+- `sips.updateStatus(...)` → UPDATE `status` (+ `cancelled_on` when cancelling).
+- `financial_goals` `upsert` (INSERT or PATCH by id) + `delete`.
+- `mandates.create` (INSERT) / `revoke` (UPDATE `status='revoked'`).
+- `beneficiaries.add` (INSERT) / `update` (PATCH) / `remove` (DELETE) / `setFavourite` (PATCH `is_favourite`).
+- `addresses` writes; `profiles` profile-edit (PATCH, RLS keyed `auth.uid()=id`).
+- Each: build the Encodable body, call the new REST method, drop the stub. Build after each repo.
+
+**Step 3 — leave for Edge Functions (S8), keep stubbed with the existing TODO note:**
+- `accounts.applyTransfer` + `transactions.append` — ledger writes need an atomic debit/credit + 2 txn rows
+  + 1 `audit_event` + idempotency key. NEVER a client-direct insert.
+- `cards.fetchPAN` — server-side KMS decrypt.
+- Anything writing `audit_events` (service_role only — no client INSERT policy).
+
+**Verify (still open since Batch 1):** `supabase start`, sign in as a seeded persona, confirm reads return
+seeded rows, then exercise one unstubbed write (e.g. mark a notification read) and re-fetch to confirm.
 
 ### Out of scope (mock-only, no DB table / no Live repo)
 `auditLogRepository`, `paymentsRepository`, `operatorsRepository`, `trainsRepository`,

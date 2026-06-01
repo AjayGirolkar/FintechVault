@@ -91,9 +91,10 @@ final class AppContainer {
         return MockAccountsRepository(store: secureStore)
     }()
     lazy var transactionsRepository: any TransactionsRepositorying = {
-        useLiveAPI
-            ? CachedTransactionsRepository(live: LiveTransactionsRepository(apiClient: apiClient), cache: cacheStore) as any TransactionsRepositorying
-            : MockTransactionsRepository(store: secureStore) as any TransactionsRepositorying
+        if let rest = supabaseREST {
+            return CachedTransactionsRepository(live: LiveTransactionsRepository(rest: rest), cache: cacheStore)
+        }
+        return MockTransactionsRepository(store: secureStore)
     }()
     lazy var auditLogRepository: any AuditLogRepositorying = MockAuditLogRepository(store: secureStore)
 
@@ -106,14 +107,16 @@ final class AppContainer {
     }()
     
     lazy var beneficiariesRepository: any BeneficiariesRepositorying = {
-        useLiveAPI
-            ? CachedBeneficiariesRepository(live: LiveBeneficiariesRepository(apiClient: apiClient), cache: cacheStore) as any BeneficiariesRepositorying
-            : MockBeneficiariesRepository() as any BeneficiariesRepositorying
+        if let rest = supabaseREST {
+            return CachedBeneficiariesRepository(live: LiveBeneficiariesRepository(rest: rest), cache: cacheStore)
+        }
+        return MockBeneficiariesRepository()
     }()
     lazy var offersRepository: any OffersRepositorying = {
-        useLiveAPI
-            ? CachedOffersRepository(live: LiveOffersRepository(apiClient: apiClient), cache: cacheStore) as any OffersRepositorying
-            : MockOffersRepository() as any OffersRepositorying
+        if let rest = supabaseREST {
+            return CachedOffersRepository(live: LiveOffersRepository(rest: rest), cache: cacheStore)
+        }
+        return MockOffersRepository()
     }()
 
     lazy var notificationsStore: NotificationsStore = NotificationsStore(seed: MockNotificationsRepository.seed())
@@ -125,19 +128,22 @@ final class AppContainer {
     }()
 
     lazy var cardsRepository: any CardsRepositorying = {
-        useLiveAPI
-            ? CachedCardsRepository(live: LiveCardsRepository(apiClient: apiClient), cache: cacheStore) as any CardsRepositorying
-            : MockCardsRepository() as any CardsRepositorying
+        if let rest = supabaseREST {
+            return CachedCardsRepository(live: LiveCardsRepository(rest: rest), cache: cacheStore)
+        }
+        return MockCardsRepository()
     }()
     lazy var statementsRepository: any StatementsRepositorying = {
-        useLiveAPI
-            ? CachedStatementsRepository(live: LiveStatementsRepository(apiClient: apiClient), cache: cacheStore) as any StatementsRepositorying
-            : MockStatementsRepository() as any StatementsRepositorying
+        if let rest = supabaseREST {
+            return CachedStatementsRepository(live: LiveStatementsRepository(rest: rest), cache: cacheStore)
+        }
+        return MockStatementsRepository()
     }()
     lazy var mandatesRepository: any MandatesRepositorying = {
-        useLiveAPI
-            ? CachedMandatesRepository(live: LiveMandatesRepository(apiClient: apiClient), cache: cacheStore) as any MandatesRepositorying
-            : MockMandatesRepository() as any MandatesRepositorying
+        if let rest = supabaseREST {
+            return CachedMandatesRepository(live: LiveMandatesRepository(rest: rest), cache: cacheStore)
+        }
+        return MockMandatesRepository()
     }()
 
     lazy var sipsRepository: any SIPsRepositorying = {

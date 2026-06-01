@@ -85,9 +85,10 @@ final class AppContainer {
     lazy var secureStore: SecureStoreActor = SecureStoreActor(crypto: cryptoService)
 
     lazy var accountsRepository: any AccountsRepositorying = {
-        useLiveAPI
-            ? CachedAccountsRepository(live: LiveAccountsRepository(apiClient: apiClient), cache: cacheStore) as any AccountsRepositorying
-            : MockAccountsRepository(store: secureStore) as any AccountsRepositorying
+        if let rest = supabaseREST {
+            return CachedAccountsRepository(live: LiveAccountsRepository(rest: rest), cache: cacheStore)
+        }
+        return MockAccountsRepository(store: secureStore)
     }()
     lazy var transactionsRepository: any TransactionsRepositorying = {
         useLiveAPI
@@ -117,9 +118,10 @@ final class AppContainer {
 
     lazy var notificationsStore: NotificationsStore = NotificationsStore(seed: MockNotificationsRepository.seed())
     lazy var notificationsRepository: any NotificationsRepositorying = {
-        useLiveAPI
-            ? CachedNotificationsRepository(live: LiveNotificationsRepository(apiClient: apiClient), cache: cacheStore) as any NotificationsRepositorying
-            : MockNotificationsRepository(store: notificationsStore) as any NotificationsRepositorying
+        if let rest = supabaseREST {
+            return CachedNotificationsRepository(live: LiveNotificationsRepository(rest: rest), cache: cacheStore)
+        }
+        return MockNotificationsRepository(store: notificationsStore)
     }()
 
     lazy var cardsRepository: any CardsRepositorying = {
@@ -139,35 +141,49 @@ final class AppContainer {
     }()
 
     lazy var sipsRepository: any SIPsRepositorying = {
-        useLiveAPI
-            ? CachedSIPsRepository(live: LiveSIPsRepository(apiClient: apiClient), cache: cacheStore) as any SIPsRepositorying
-            : MockSIPsRepository() as any SIPsRepositorying
+        if let rest = supabaseREST {
+            return CachedSIPsRepository(live: LiveSIPsRepository(rest: rest), cache: cacheStore)
+        }
+        return MockSIPsRepository()
     }()
     lazy var goalsRepository: any GoalsRepositorying = {
-        useLiveAPI
-            ? CachedGoalsRepository(live: LiveGoalsRepository(apiClient: apiClient), cache: cacheStore) as any GoalsRepositorying
-            : MockGoalsRepository() as any GoalsRepositorying
+        if let rest = supabaseREST {
+            return CachedGoalsRepository(live: LiveGoalsRepository(rest: rest), cache: cacheStore)
+        }
+        return MockGoalsRepository()
     }()
     lazy var portfolioRepository: any PortfolioRepositorying = {
-        useLiveAPI
-            ? CachedPortfolioRepository(live: LivePortfolioRepository(apiClient: apiClient), cache: cacheStore) as any PortfolioRepositorying
-            : MockPortfolioRepository() as any PortfolioRepositorying
+        if let rest = supabaseREST {
+            return CachedPortfolioRepository(
+                live: LivePortfolioRepository(
+                    holdings: holdingsRepository,
+                    sips: sipsRepository,
+                    goals: goalsRepository,
+                    rest: rest
+                ),
+                cache: cacheStore
+            )
+        }
+        return MockPortfolioRepository()
     }()
     lazy var holdingsRepository: any HoldingsRepositorying = {
-        useLiveAPI
-            ? CachedHoldingsRepository(live: LiveHoldingsRepository(apiClient: apiClient), cache: cacheStore) as any HoldingsRepositorying
-            : MockHoldingsRepository(sips: MockSIPsRepository.seed()) as any HoldingsRepositorying
+        if let rest = supabaseREST {
+            return CachedHoldingsRepository(live: LiveHoldingsRepository(rest: rest), cache: cacheStore)
+        }
+        return MockHoldingsRepository(sips: MockSIPsRepository.seed())
     }()
 
     lazy var userProfileRepository: any UserProfileRepositorying = {
-        useLiveAPI
-            ? CachedUserProfileRepository(live: LiveUserProfileRepository(apiClient: apiClient), cache: cacheStore) as any UserProfileRepositorying
-            : MockUserProfileRepository() as any UserProfileRepositorying
+        if let rest = supabaseREST {
+            return CachedUserProfileRepository(live: LiveUserProfileRepository(rest: rest), cache: cacheStore)
+        }
+        return MockUserProfileRepository()
     }()
     lazy var addressesRepository: any AddressesRepositorying = {
-        useLiveAPI
-            ? CachedAddressesRepository(live: LiveAddressesRepository(apiClient: apiClient), cache: cacheStore) as any AddressesRepositorying
-            : MockAddressesRepository() as any AddressesRepositorying
+        if let rest = supabaseREST {
+            return CachedAddressesRepository(live: LiveAddressesRepository(rest: rest), cache: cacheStore)
+        }
+        return MockAddressesRepository()
     }()
 
     lazy var paymentsRepository: any PaymentsRepositorying = MockPaymentsRepository()

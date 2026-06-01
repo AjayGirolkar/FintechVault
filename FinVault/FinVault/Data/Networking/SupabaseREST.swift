@@ -29,9 +29,37 @@ actor SupabaseREST {
 
         let dec = JSONDecoder()
         dec.keyDecodingStrategy = .convertFromSnakeCase
-        dec.dateDecodingStrategy = .iso8601
+        dec.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let raw = try container.decode(String.self)
+            if let date = Self.iso8601(raw) { return date }
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Unrecognised ISO8601 timestamp: \(raw)"
+            )
+        }
         self.decoder = dec
     }
+
+    /// PostgREST serialises `timestamptz` with fractional seconds (microseconds), which the
+    /// stock `.iso8601` strategy rejects. Try fractional first, fall back to plain. Bare `date`
+    /// columns are decoded as `String` by callers (`DateOnly`), so they never reach this path.
+    private static func iso8601(_ string: String) -> Date? {
+        if let date = fractionalFormatter.date(from: string) { return date }
+        return plainFormatter.date(from: string)
+    }
+
+    private static let fractionalFormatter: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+
+    private static let plainFormatter: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
 
     /// GET /rest/v1/<table> with optional PostgREST query (e.g. `["select": "*", "is_active": "eq.true"]`).
     func select<T: Decodable & Sendable>(

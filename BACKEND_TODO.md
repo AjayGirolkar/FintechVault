@@ -342,6 +342,137 @@ echo | openssl s_client -servername <ref>.supabase.co -connect <ref>.supabase.co
 
 ---
 
+## Data layer migration (Live repos → SupabaseREST)
+
+**Status:** `billersRepository` (reference) + **Batch 1** (accounts, addresses, userProfile,
+goals) + **Batch 2** (portfolio, holdings, sips, notifications) migrated. 6 repos remain on the
+old `useLiveAPI ? Cached(Live(apiClient:)) : Mock` path in `AppContainer` (Batch 3: cards,
+transactions, mandates, beneficiaries; Batch 4: offers, statements).
+
+**Goal per repo:** rewrite `Live<X>Repository` to take `rest: SupabaseREST` instead of
+`apiClient: NetworkClient`, query the Postgres table directly, and rewire the
+`AppContainer` property to the `if let rest = supabaseREST { Cached(Live(rest:)) } else { Mock }`
+form. Domain models stay untouched.
+
+### Reference pattern — copy from `LiveBillersRepository.swift`
+1. `init(rest: SupabaseREST)` (drop `apiClient`).
+2. Define a private `struct <X>Row: Decodable` matching DB columns. Decoder already does
+   `convertFromSnakeCase` + `.iso8601`, so `requires_consumer_number` → `requiresConsumerNumber`
+   for free. Only add a Row/DTO when DB shape ≠ domain shape or enums diverge.
+3. Query: `try await rest.select(from: "<table>", query: [("select","*"), ("is_active","eq.true"), ...])`.
+   PostgREST filters are `column` → `op.value` pairs, e.g. `("category","eq.credit_card")`,
+   `("user_id","eq.\(uid)")`, `("order","ts.desc")`, `("limit","50")`.
+4. Map `Row → Domain` with `.compactMap`. **Enum divergence** (Swift camelCase vs DB snake_case):
+   add `dbValue(for:)` / `swiftCategory(for:)` static helpers like Billers does — never change
+   the domain enum's rawValue.
+5. Anything with no table read (RPCs, writes, fetch-by-id against external systems) stays stubbed:
+   `throw NetworkError.invalidURL` or `return []`, with a `// TODO: Edge Function / RPC` note.
+6. In `AppContainer.swift` swap the property body to the `supabaseREST` form (see `billersRepository`,
+   ~line 100). Leave `MockX` as the no-keys fallback.
+7. `Cached<X>Repository` wrappers already exist in `Data/Cache/` — reuse, don't recreate.
+   They're typed on the concrete `Live<X>Repository`, so keeping the type name + method
+   signatures means they compile unchanged after the `apiClient:` → `rest:` swap.
+
+**Two gotchas that hit every money/date table (locked in Batch 1):**
+- **Money:** DB columns are `*_minor` `bigint` (paise); `Money.amount` is a major-unit `Decimal`.
+  Convert in the Row→Domain map: `Money(amount: Decimal(row.fooMinor) / 100, currencyCode: row.currency)`.
+  Decode the column as `Int` in the Row DTO.
+- **Bare dates:** Postgres `date` columns (`target_date`, `date_of_birth`, `as_of_date`) are
+  time-less → decode them as `String` in the Row DTO and convert with `DateOnly.parse(_:)`
+  (`Data/Networking/DateOnly.swift`).
+- **timestamptz:** decode as `Date` directly. The shared decoder uses a `.custom` strategy
+  (Batch 2 fix) that handles **fractional seconds** — needed because `now()`-seeded values carry
+  microseconds, which the stock `.iso8601` strategy rejects. Don't decode timestamptz as `String`.
+
+### Batch 1 — clean tables (no/low enum mapping). Do first to lock the pattern. ✅ DONE (2026-06-01)
+- [x] `accountsRepository` → `LiveAccountsRepository`, table `accounts` (migration 0002).
+      `fetchAccounts` live. `balanceHistory`/`netWorthHistory`/`applyTransfer` stubbed (see notes).
+- [x] `addressesRepository` → `LiveAddressesRepository`, table `addresses` (0001). `fetchAll` live; writes stubbed.
+- [x] `userProfileRepository` → `LiveUserProfileRepository`, table `profiles` (0001), RLS = `auth.uid() = id`.
+      `fetchProfile` + `fetchPaymentPreferences` live; writes/tickets/delete stubbed.
+- [x] `goalsRepository` → `LiveGoalsRepository`, table **`financial_goals`** (0004). `fetchAll` live (with
+      embedded linked holdings); `upsert`/`delete` stubbed.
+
+**Batch 1 Notes (2026-06-01):** build **SUCCEEDED** (FinVault scheme, Debug, iOS Simulator).
+- **Table-name gotcha:** goals table is `financial_goals`, *not* `goals` as the batch list said. Used the real name.
+- **Money minor units + bare-date parsing** surfaced here → both now documented in the reference
+  pattern above, plus a shared `DateOnly` helper added at `FinVault/Data/Networking/DateOnly.swift`
+  (reuse it in every later batch — don't re-derive). Project uses Xcode synchronized folders, so new
+  files auto-join the target (no pbxproj edit).
+- **No enum mapping needed** in Batch 1: `account_kind` (checking/savings/investment) and `kyc_status`
+  (full/minimum/pending/rejected) DB enums already equal the Swift `rawValue`s. Decoded as `String` →
+  `Kind(rawValue:)` / `KYCStatus(rawValue:)`, `compactMap` to skip unknowns.
+- **Goals linked holdings:** fetched via PostgREST embed `select=*,financial_goal_holdings(holding_id)`.
+  The M:N table has its own owner-select RLS policy (derives ownership via parent goal) so the embed returns rows.
+- **Payment prefs:** if no `payment_preferences` row exists, repo returns the 0001 migration column
+  defaults (₹1L / ₹5L / ₹10K) rather than throwing — graceful for personas that never customised limits.
+- **`fetchSupportTickets` returns `[]`** — no `support_tickets` table in schema yet (add in a later migration).
+- **Decoupled from `useLiveAPI`:** all 4 now use the `if let rest = supabaseREST { Cached(Live(rest:)) } else { Mock }`
+  form, matching billers — they go live whenever Supabase keys are present, same as auth.
+- **Not yet verified against seeded data** (no `supabase start` run this session). Compiles + wired; runtime
+  check vs a seeded persona is the open item before checking the per-session checklist's step 3.
+
+### Batch 2 — wealth group (shared migration 0004, possible status enums) ✅ DONE (2026-06-01)
+- [x] `holdingsRepository` → `LiveHoldingsRepository`, table `holdings` (0004). `fetchHoldings(for:)` live
+      with `asset_class` enum mapping; `fetchDetail` live (holding + price history); `linkedSIPs` stubbed `[]`.
+- [x] `sipsRepository` → `LiveSIPsRepository`, table `sips` (0004). `fetchAll`/`fetchDetail` live with
+      `sip_status` → `SIP.Status` mapping (cancelled carries bare-date `cancelled_on`). `updateStatus` stubbed (write).
+- [x] `notificationsRepository` → `LiveNotificationsRepository`, table `notifications` (0006). `fetchAll`/
+      `unreadCount` live. `markRead`/`markAllRead` stubbed (owner UPDATE writes).
+- [x] `portfolioRepository` → `LivePortfolioRepository`. **Composed** from holdings+sips+goals repos (mirrors
+      `MockPortfolioRepository`) + `portfolio_snapshots` for `netWorthHistory`. `fetchSnapshot` live.
+
+**Batch 2 Notes (2026-06-01):** build **SUCCEEDED** (FinVault scheme, Debug, iPhone 17 Pro sim).
+- **timestamptz fractional-seconds bug (would have broken at runtime):** seed sets every `ts` via
+  `now() - interval '...'`, so PostgREST returns microsecond-precision `2026-…T..:..:..+00:00`. The shared
+  `.iso8601` decoder strategy **rejects fractional seconds** → notifications decode would have thrown. Fixed
+  in `SupabaseREST` — replaced `.iso8601` with a `.custom` strategy that tries `[.withInternetDateTime,
+  .withFractionalSeconds]` then plain. (Batch 1's "timestamptz decodes as Date fine" claim was untested —
+  it never decoded a timestamptz column. This now actually works for any `Date` field; transactions `ts`
+  in Batch 3 benefits too.)
+- **asset_class mapping** (the flagged gotcha): DB enum is snake_case (`mutual_fund`, `fixed_deposit`) but
+  `AssetClass.rawValue` is a **display string** (`"Mutual Funds"`). Added `dbValue(for:)`/`swiftAssetClass(for:)`
+  in `LiveHoldingsRepository` — query filters by snake_case, decode maps back. Never touch the domain rawValue.
+- **sip_status** is plain (`active`/`paused`/`cancelled`) → mapped to the associated-value `SIP.Status`;
+  `cancelled` reads `cancelled_on` (bare `date` → `DateOnly`).
+- **notification deeplink needs NO mapping** — DB `notification_deeplink` labels equal `AppNotification.DeepLink`
+  rawValues exactly (`wealth/transactions/accounts/profile/none`). `DeepLink(rawValue:) ?? .none`.
+- **Portfolio is composed, not table-direct:** `portfolio_snapshots` only stores net-worth + deltas, *not*
+  assetClasses/sips/goals (all non-optional on the domain `PortfolioSnapshot`). So `LivePortfolioRepository`
+  takes the holdings/sips/goals repos via DI and aggregates client-side (same math as the Mock), reusing
+  their enum/date mapping instead of re-deriving 3 more DTOs. Per-class holdings fetched in parallel via
+  `withThrowingTaskGroup`. AppContainer wires it with the already-Cached sibling repos.
+- **Empty-history reality:** `portfolio_snapshots` and `holding_price_history` are **not seeded** → live
+  `netWorthHistory` and holding-detail `priceHistory` return `[]` for now (the net-worth chart / detail
+  sparkline render empty until an S8 aggregate job populates those tables). Code is correct & ready; data isn't.
+- **Not yet verified against seeded data** (no `supabase start` this session) — compiles + wired. Runtime
+  check vs a seeded persona is the open item (same as Batch 1's outstanding step 3).
+- `unreadCount` uses `select=id&is_read=eq.false` then `.count` (no PostgREST `count=exact` header support in
+  `SupabaseREST` yet) — fine for the seeded volume (≤10 notifs/persona).
+
+### Batch 3 — enum-heavy / DTO required
+- [ ] `cardsRepository` → `LiveCardsRepository`, table `cards` (0003). ⚠️ card type/network/status enums + `encrypted_pan_ref` (never expose raw PAN).
+- [ ] `transactionsRepository` → `LiveTransactionsRepository`, table `transactions` (0002). ⚠️ txn type/direction/status enums; paginate (`order=ts.desc`, `limit`).
+- [ ] `mandatesRepository` → `LiveMandatesRepository`, table `mandates` (0005). ⚠️ status/frequency enums.
+- [ ] `beneficiariesRepository` → `LiveBeneficiariesRepository`, table `beneficiaries` (0005).
+
+### Batch 4 — remaining reads
+- [ ] `offersRepository` → `LiveOffersRepository`, table `offers` (0006).
+- [ ] `statementsRepository` → `LiveStatementsRepository`, table `statements` (0007). ⚠️ PDF URL via Storage signed URL — read row only, signed-URL fetch is separate.
+
+### Out of scope (mock-only, no DB table / no Live repo)
+`auditLogRepository`, `paymentsRepository`, `operatorsRepository`, `trainsRepository`,
+`flightsRepository`, `bookingsRepository` — leave as Mock.
+
+### Per-session checklist
+1. Pick one batch (3–4 repos). Don't mix batches.
+2. For each repo: rewrite Live repo → build → rewire AppContainer → build.
+3. Verify against seeded data: `supabase start`, confirm rows return for a seeded persona.
+4. Commit per batch: `refactor(data): migrate batch <N> repos to SupabaseREST`.
+5. Update the checkboxes above + note any enum/DTO surprises inline.
+
+---
+
 ## Cross-cutting reminders
 
 - **Money math:** always integer minor units (paise). Never floats. Display layer formats with `NumberFormatter.currency` locale `en_IN`.

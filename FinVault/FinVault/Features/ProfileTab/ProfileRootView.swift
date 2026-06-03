@@ -38,7 +38,18 @@ struct ProfileRootView: View {
         case .loading:
             LoadingView()
         case .error(let error):
-            ErrorView(error: error, retry: { Task { await viewModel.onAppear() } })
+            // Keep a logout escape hatch on the failure path — otherwise a profile-load error (e.g. a
+            // dropped session) traps the user on a screen with no way back to the sign-in flow.
+            VStack(spacing: 24) {
+                ErrorView(error: error, retry: { Task { await viewModel.onAppear() } })
+                Button(role: .destructive) {
+                    viewModel.confirmLogout()
+                } label: {
+                    Label("Log Out", systemImage: "rectangle.portrait.and.arrow.right")
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("profile.error.logout")
+            }
         case .loaded(let snapshot):
             loadedList(snapshot)
         }

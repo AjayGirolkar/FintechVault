@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 @MainActor
@@ -40,15 +41,28 @@ final class AppContainer {
         )
     }()
 
+    /// Single source of truth for the user JWT used by PostgREST + Edge Functions. Live whenever
+    /// Supabase keys are present; see `SupabaseAuthSession` for why this replaces the iOSKit token
+    /// provider on the data path (the iOSKit provider never surfaces the access token).
+    lazy var supabaseAuthSession: SupabaseAuthSession? = {
+        guard let url = BackendKeys.supabaseURL,
+              !BackendKeys.supabaseAnonKey.isEmpty else { return nil }
+        return SupabaseAuthSession(
+            supabaseURL: url,
+            anonKey: BackendKeys.supabaseAnonKey,
+            keychain: keychainService
+        )
+    }()
+
     lazy var supabaseREST: SupabaseREST? = {
         guard let url = BackendKeys.supabaseURL,
               !BackendKeys.supabaseAnonKey.isEmpty else { return nil }
-        let stack = supabaseAuthStack
+        let authSession = supabaseAuthSession
         return SupabaseREST(
             supabaseURL: url,
             anonKey: BackendKeys.supabaseAnonKey,
-            accessTokenProvider: stack.map { stack in
-                { try await stack.tokenProvider.currentAccessToken() }
+            accessTokenProvider: authSession.map { authSession in
+                { try await authSession.currentAccessToken() }
             }
         )
     }()
@@ -174,7 +188,7 @@ final class AppContainer {
     }()
     lazy var holdingsRepository: any HoldingsRepositorying = {
         if let rest = supabaseREST {
-            return CachedHoldingsRepository(live: LiveHoldingsRepository(rest: rest), cache: cacheStore)
+            return CachedHoldingsRepository(live: LiveHoldingsRepository(rest: rest, sips: sipsRepository), cache: cacheStore)
         }
         return MockHoldingsRepository(sips: MockSIPsRepository.seed())
     }()
@@ -432,13 +446,23 @@ final class AppContainer {
         )
     }
 
+    /// Prefers the server-mediated `ai-analyze` Edge Function (no AI key on device) whenever Supabase
+    /// is configured; falls back to the on-device provider only when it isn't.
     lazy var aiProvider: any AIProviding = {
-        let key = APIKeys.perplexityAPIKey
-        if key.isEmpty || key.contains("REPLACE_ME") {
-            print("⚠️ PERPLEXITY_API_KEY not configured - add it to your xcconfig secrets file")
+        if let url = BackendKeys.supabaseURL, !BackendKeys.supabaseAnonKey.isEmpty {
+            let authSession = supabaseAuthSession
+            return SupabaseAIProvider(
+                supabaseURL: url,
+                anonKey: BackendKeys.supabaseAnonKey,
+                accessTokenProvider: authSession.map { authSession in
+                    { try await authSession.currentAccessToken() }
+                }
+            )
         }
-        //return OpenAIProvider(apiKey: key)
-        return PerplexityProvider(apiKey: key)
+        if APIKeys.perplexityAPIKey.isEmpty || APIKeys.perplexityAPIKey.contains("REPLACE_ME") {
+            Logger.app.warning("No Supabase + no PERPLEXITY_API_KEY — AI features unavailable.")
+        }
+        return PerplexityProvider(apiKey: APIKeys.perplexityAPIKey)
     }()
 
     func makeFinAIViewModel(snapshot: PortfolioSnapshot) -> FinAIViewModel {
@@ -480,10 +504,13 @@ final class AppContainer {
     lazy var authSessionStore: AuthSessionStore = AuthSessionStore()
     lazy var authUserStore: any AuthUserStoring = MockAuthUserStore()
     lazy var tokenProvider: any TokenProviding = {
-        if let stack = supabaseAuthStack { return stack.tokenProvider }
+        if let authSession = supabaseAuthSession { return authSession }
         return MockTokenProvider()
     }()
-    lazy var signInUseCase: any SignInUseCasing = MockSignInUseCase()
+    lazy var signInUseCase: any SignInUseCasing = {
+        if let authSession = supabaseAuthSession { return SupabaseEmailPasswordSignIn(session: authSession) }
+        return MockSignInUseCase()
+    }()
     lazy var signUpUseCase: any SignUpUseCasing = MockSignUpUseCase()
     lazy var resetPasswordUseCase: any ResetPasswordUseCasing = MockResetPasswordUseCase()
     lazy var socialAuthService: any SocialAuthServicing = {

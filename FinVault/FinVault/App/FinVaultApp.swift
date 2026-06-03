@@ -87,7 +87,7 @@ private struct RootView: View {
         case .onboarding:
             OnboardingView(viewModel: coordinator.onboardingViewModel())
         case .auth:
-            AuthRootView(
+            AppLoginView(
                 factory: coordinator.authViewModelFactory(),
                 config: AuthKitConfig(appName: "FinVault", appTagline: "Your Wealth. Secured.")
             )

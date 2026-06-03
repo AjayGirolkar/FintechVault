@@ -203,6 +203,43 @@ CREATE POLICY "owner_delete" ON accounts FOR DELETE USING (auth.uid() = user_id)
 
 **Deliverable:** all 5 personas can sign in via at least 1 method each.
 
+**S5 Notes (2026-06-03 — email/password auth wired; the "no data / profile error" fix):**
+- **Root cause of empty screens + "something went wrong" on Profile:** `signInUseCase` was still
+  `MockSignInUseCase()`, so email/password login produced **no Supabase session**. `SupabaseREST` then
+  fell back to `Bearer <anonKey>` → `auth.uid()` null → every RLS-scoped read returned `[]` (public
+  `billers`/`offers` still worked). Verified against the live project: service_role row counts are
+  healthy (5 profiles, 13 accounts, 120 txns, 390 balance pts…), anon returns `[]` on `accounts`, and a
+  real persona JWT returns all rows. Backend/RLS/seed were correct — the gap was 100% the iOS token.
+- **Fix (app target only — no iOSKit edit, no `import Supabase`, no pbxproj change):**
+  - [x] `SupabaseAuthSession` (`Data/Networking/SupabaseAuthSession.swift`) — actor conforming
+    `TokenProviding`; signs in via GoTrue REST `POST /auth/v1/token?grant_type=password`, holds the
+    access token in memory, auto-refreshes via `grant_type=refresh_token`, persists the refresh token to
+    Keychain (`.whenPasscodeSetThisDeviceOnly` → silent, no biometric prompt) and rehydrates on launch
+    in `startObservingAuthChanges()`.
+  - [x] `SupabaseEmailPasswordSignIn` (same file) — live `SignInUseCasing` backed by the session.
+  - [x] `AppContainer`: new `supabaseAuthSession`; `supabaseREST` + `aiProvider` + `tokenProvider` +
+    `signInUseCase` all now route through it (was the iOSKit `stack.tokenProvider`, which never surfaces
+    the access token — only persists the refresh token).
+  - [x] `AppCoordinator.logout()` now calls `tokenProvider.clearTokens()` (was leaking the session).
+  - [x] `ProfileRootView` `.error` state now shows a **Log Out** button so a load failure never traps
+    the user (the loaded state already shows name + all sections + logout).
+  - [x] **`AppLoginView` (`App/AppLoginView.swift`) — new app-owned sign-in screen, replaces iOSKit
+    `AuthRootView` for the `.auth` route.** iOSKit's `LoginView` collected email+password but its primary
+    button routed to the **phone OTP** flow (`validateForOtp()`), never calling `LoginViewModel.signIn()`
+    — so password login was unreachable and OTP had no code source. `AppLoginView` uses the public
+    `factory.makeLogin()` and wires a real **Login** button → `signIn()` → live email/password. OTP stays
+    reachable via a "Continue with OTP" button that presents the unchanged iOSKit `AuthRootView` in a
+    sheet (works once the Supabase phone provider + Test-OTP are configured). Verified rendering in-sim.
+- **Why not the iOSKit `SupabaseTokenProvider`:** it's backed by the supabase-swift `SupabaseClient`,
+  which the app can't drive (supabase-swift is a *transitive* dep of the pinned remote iOSKit package —
+  not importable in the app target). So the app owns its own token actor.
+- **Still on the client-session path (NOT wired to data reads):** phone OTP / email-link / social. Route
+  those through `SupabaseAuthSession` too when real-user auth lands. Test personas use **email/password**
+  (`Password123!`); phone OTP also needs the dashboard Test-OTP step (still `[ ]`).
+- Build **SUCCEEDED** (FinVault scheme, Debug, iPhone 17 Pro sim). Login as `ajay.test@finvault.app`
+  should now load 3 accounts + profile + 25 txns. **Runtime sign-in not yet exercised in-sim this
+  session** — GoTrue + REST round-trip verified via curl; the Swift path mirrors it.
+
 ---
 
 ### S5.5 — Remote pushed + Billers wired (2026-05-13)
@@ -260,19 +297,62 @@ CREATE POLICY "owner_delete" ON accounts FOR DELETE USING (auth.uid() = user_id)
 
 ---
 
-### S8. Edge Functions (sensitive ops — never client-direct)
+### S8. Edge Functions (sensitive ops — never client-direct) — 🟡 code DONE, deploy pending
 **Outcome:** Server-mediated mutations for ledger integrity, key protection, attest verification.
 
-- [ ] `supabase/functions/transfer/index.ts` — input: from_account, to_account, amount_minor, idempotency_key. Atomic SQL transaction debiting source + crediting dest + writing 2 transaction rows + 1 audit_event. Returns 409 if idempotency_key seen in last 24h (Postgres unique constraint on `idempotency_keys` table).
-- [ ] `supabase/functions/pay-bill/index.ts` — biller API integration (stub for now; real BBPS later), writes transaction, debits account, returns receipt.
-- [ ] `supabase/functions/ai-analyze/index.ts` — accepts `{ portfolio_summary, prompt_kind }`, calls Claude using **server-side** `CLAUDE_API_KEY` (Supabase Vault secret), streams response back via SSE. **Removes Claude key from device.**
-- [ ] `supabase/functions/verify-app-attest/index.ts` — input: assertion + payload hash. Verifies via Apple's App Attest server-side (use `appattest-checker-node` or implement per Apple docs). Required header on `transfer`, `pay-bill`, `add-beneficiary`, `add-mandate`.
-- [ ] `supabase/functions/_shared/middleware.ts` — auth check, attest check, rate limit (Postgres-backed counter or Upstash Redis).
-- [ ] Deploy: `supabase functions deploy <name>`. Set secrets: `supabase secrets set CLAUDE_API_KEY=...`
-- [ ] Update iOS `ClaudeProvider` in `iOSKit/Sources/AIKit/Providers/ClaudeProvider.swift`: change base URL to `${SUPABASE_URL}/functions/v1/ai-analyze`, drop `Authorization: x-api-key`, send Supabase JWT instead. Remove `CLAUDE_API_KEY` from xcconfig.
-- [ ] Update mutating repos (transfers, bill pay, mandate create, beneficiary add) to call Edge Function endpoints, attach `X-App-Attest-Assertion` header generated via `AppAttestService.assertion(payloadHash:)`.
+- [x] `supabase/functions/transfer/index.ts` — gateway (auth + attest + validation); the atomic work
+      (debit + credit + 2 txn rows + 1 audit_event + idempotency) is the `execute_transfer` RPC in
+      **migration 0010**, not the function. **iOS wired** (`LiveAccountsRepository.applyTransfer`).
+- [x] `supabase/functions/pay-bill/index.ts` — gateway → `execute_bill_payment` RPC (0010). Biller/BBPS
+      settlement still stubbed (call provider before the RPC later). iOS payments repo still Mock (not wired).
+- [x] `supabase/functions/ai-analyze/index.ts` — `{ portfolio_summary, prompt_kind }` → Anthropic
+      Messages API with server-side `ANTHROPIC_API_KEY`. **Non-streaming JSON** for now (SSE = follow-up).
+      iOS still on `PerplexityProvider` — provider switch not wired this session.
+- [x] `supabase/functions/verify-app-attest/index.ts` — standalone endpoint; **stub verifier** (parity
+      with the iOS degraded path). Real Apple flow = S9.
+- [x] `supabase/functions/_shared/` — `cors.ts`, `http.ts` (json + pg-error→HTTP mapping), `auth.ts`
+      (user-scoped + admin clients), `attest.ts` (gate, `APP_ATTEST_ENFORCED` toggle). (Named `_shared/*`
+      not `middleware.ts`; rate-limit deferred.)
+- [x] `supabase/functions/delete-account/index.ts` — audit + service-role `auth.admin.deleteUser`
+      (cascade). Hard delete; 30-day soft-delete grace = S12 follow-up.
+- [x] `config.toml` — `[functions.*]` entries (verify_jwt = true) for all five.
+- [ ] **Deploy (manual, blocked on CLI/secrets):** `supabase db push` (applies 0010), then
+      `supabase functions deploy transfer pay-bill ai-analyze verify-app-attest delete-account`, then
+      `supabase secrets set ANTHROPIC_API_KEY=... APP_ATTEST_ENFORCED=false`.
+- [x] Switch iOS AI to `ai-analyze` (drop on-device AI key) — `SupabaseAIProvider` hits
+      `${SUPABASE_URL}/functions/v1/ai-analyze` with the Supabase JWT; `AppContainer.aiProvider`
+      prefers it whenever Supabase keys are present (Perplexity is now fallback-only). `ai-analyze`
+      generalised to a chat proxy (`{ messages, system_prompt, max_tokens }` → `{ text }`) so it's a
+      drop-in for the public `AIProviding` contract. Streaming yields the whole body once (SSE = follow-up).
+      ⚠️ **GOTCHA (cost me a 10-min build): `iOSKit` is a *remote* pinned SPM package**
+      (`github.com/AjayGirolkar/iOSKit`, `XCRemoteSwiftPackageReference`), built from a DerivedData
+      checkout — **editing the local `iOSKit/` working copy does NOT affect the FinVault build.** New
+      shared code must be pushed to that repo + the pin bumped. So `SupabaseAIProvider` lives in the
+      **app target** (`Data/Networking/`, next to `SupabaseREST`) — app-specific backend glue conforming
+      to AIKit's public protocol. Same rule for any future iOSKit change.
+- [ ] Attach `X-App-Attest-Assertion` on the iOS transfer call (header support exists in `_shared/attest`;
+      iOS currently sends none → unenforced/degraded path). Wire once App Attest is enforced (S9).
 
-**Deliverable:** no API keys for 3rd-party services on device; all mutations server-verified.
+**S8 Notes (2026-06-02):** iOS build **SUCCEEDED**. The keystone (transfer) is end-to-end wired + compiles.
+- **Atomicity via RPC, not the function.** Edge Functions can't wrap multi-statement work in one txn
+  cleanly, so `0010_edge_function_rpcs.sql` holds `execute_transfer` + `execute_bill_payment` as
+  `SECURITY DEFINER` plpgsql. Definer bypasses RLS, so each re-checks `auth.uid()` itself and writes the
+  service-role-only tables (`audit_events`, `idempotency_keys`). The functions are thin gateways.
+- **Idempotency gotcha:** `transactions_idempotency_idx` is unique on `(user_id, idempotency_key)`, so a
+  transfer's **two** rows can't share the key — only the **debit** row carries it, credit row = `null`.
+  Key is claimed up-front (insert → on `unique_violation` return the stored response / "in_progress"),
+  whole body is one txn so a mid-flight error rolls back the claim → safe retry.
+- **`transactions.append` is now a live no-op** (was a stub) — the transfer RPC already writes both ledger
+  rows; `SubmitTransferUseCase` still calls `append` after `applyTransfer`, and inserting there would
+  double the debit. Documented in the repo. (There *is* a `transactions_owner_insert` RLS policy, so the
+  guard is behavioural, not enforced by RLS.)
+- **`SupabaseREST.invokeFunction(_:body:idempotencyKey:)`** added (POST `/functions/v1/<name>`, reuses
+  `applyAuthHeaders`, optional `Idempotency-Key`). `applyTransfer` generates a per-call UUID key — a
+  *stable* key across retries would need threading it through `TransferRequest` (domain change, deferred).
+- **Not runtime-verified** (no `supabase start` / deno here; CLI not on PATH). TS is unlinted locally.
+
+**Deliverable:** no API keys for 3rd-party services on device; all mutations server-verified. *(Code in place;
+realised once deployed + the iOS AI-provider switch lands.)*
 
 ---
 
@@ -347,8 +427,34 @@ echo | openssl s_client -servername <ref>.supabase.co -connect <ref>.supabase.co
 **Status:** ✅ **All read migrations DONE.** `billersRepository` (reference) + Batch 1 (accounts, addresses,
 userProfile, goals) + Batch 2 (portfolio, holdings, sips, notifications) + Batch 3 (cards, transactions,
 mandates, beneficiaries) + **Batch 4** (offers, statements) all read through `SupabaseREST`. **Zero repos
-left on the old `apiClient` path.** Next lever: writes (every `Live*` mutation is still stubbed — see
-§ "Writes — next session" below).
+left on the old `apiClient` path.**
+
+✅ **Leftover table-backed reads DONE (2026-06-03).** The four reads that were still stubbed *despite*
+their tables being seeded are now live: `accounts.balanceHistory` (reads `balance_history`),
+`accounts.netWorthHistory` (reads all rows, sums per day client-side — no RPC), `billers.savedBills`
+(reads `saved_bills`), `holdings.linkedSIPs` (reverse-lookup on `sips.linked_holding_id` via the
+injected SIPs repo, so SIP→domain mapping is reused not duplicated). iOS build **SUCCEEDED**. The only
+stubs that remain are the ones genuinely blocked on missing infra (NOT direct-REST migratable) —
+`cards.fetchPAN` (KMS decrypt), `cards.recentTransactions` (no card↔txn FK in schema),
+`billers.fetchBill` (external BBPS call → Edge Function), `userProfile` support tickets (no table). See
+§ "Leftover reads Notes" below.
+
+✅ **Direct-REST writes DONE (2026-06-02).** `SupabaseREST` now has `insert`/`update`/`delete` +
+`currentUserID()`; all owner-RLS-safe mutations are unstubbed (notifications, SIP status, goals
+upsert/delete, mandate create/revoke, beneficiary CRUD, address upsert/delete/setPrimary, profile +
+payment-prefs edits). See § "Writes — next session" notes below.
+
+🟡 **S8 Edge Functions — code DONE, deploy pending (2026-06-02).** `transfer` + `pay-bill` + `ai-analyze`
++ `verify-app-attest` + `delete-account` written, atomic ledger RPCs in migration 0010, `config.toml`
+wired. `SupabaseREST.invokeFunction` added; `accounts.applyTransfer` now calls the `transfer` function and
+`transactions.append` is a live no-op (server owns ledger writes). iOS build SUCCEEDED. See § S8 notes.
+`profiles.deleteAllData` now invokes the `delete-account` function. ✅ **iOS AI switched to `ai-analyze`**
+(`SupabaseAIProvider`) — on-device AI key dropped when Supabase is configured. **Still stubbed:**
+`cards.fetchPAN` — **deferred, blocked on KMS infra** (no key-management set up; `encrypted_pan_ref` is a
+placeholder, seed has no real ciphertext — a decrypt Edge Function would have nothing to decrypt; needs a
+KMS decision first: Supabase Vault/pgsodium vs external KMS). Support tickets (no table). **Manual deploy**
+(`db push` 0010 + `functions deploy` + secrets incl. `ANTHROPIC_API_KEY`) and **live runtime verify**
+(needs `supabase start` + sign-in) remain open.
 
 **Goal per repo:** rewrite `Live<X>Repository` to take `rest: SupabaseREST` instead of
 `apiClient: NetworkClient`, query the Postgres table directly, and rewire the
@@ -510,13 +616,46 @@ form. Domain models stay untouched.
 - **Not yet verified against seeded data** (no `supabase start` this session) — compiles + wired only. Runtime
   read-check vs a seeded persona is still the open item carried since Batch 1.
 
-### Writes — next session (the big lever)
+### Writes — ✅ DONE (2026-06-02) — direct-REST tier
 
-All `Live*Repository` mutations are still stubbed (`throw NetworkError.invalidURL`). Two tiers — **do not
-send ledger/transfer writes through direct PostgREST**; they need an Edge Function for atomicity + audit +
-idempotency (see § Cross-cutting + S8).
+Two tiers — **do not send ledger/transfer writes through direct PostgREST**; they need an Edge Function
+for atomicity + audit + idempotency (see § Cross-cutting + S8). The direct-REST-safe tier is now done.
 
-**Step 1 — extend `SupabaseREST` with three write methods** (`Data/Networking/SupabaseREST.swift`):
+**Writes Notes (2026-06-02):** build **SUCCEEDED** (FinVault scheme, Debug, iPhone 17 Pro sim).
+- **`SupabaseREST` write surface:** added `insert(into:_:upsert:)`, `update(_:set:match:)`,
+  `delete(from:match:)`, a `.convertToSnakeCase` encoder mirroring the decoder, a private `send(...)`
+  (shared 2xx/error mapping), and `applyAuthHeaders(to:)` (refactored `select`'s header block out so
+  reads + writes share it). `Prefer: return=minimal`; upsert adds `resolution=merge-duplicates`.
+- **`currentUserID()` — the key unlock.** Inserts must set `user_id` to pass the owner `WITH CHECK` RLS
+  policy, and the schema gives those columns **no `auth.uid()` default**. Rather than add a migration
+  (would need a `db push`), `currentUserID()` base64url-decodes the JWT `sub` claim from the access token.
+  Used by every INSERT that owns a `user_id`/`user_id`-PK column (goals, mandates, beneficiaries,
+  addresses, payment_preferences). UPDATE/DELETE match by `id` and let RLS scope — no user_id needed.
+- **Two null-handling gotchas (synthesized `Encodable` omits nil via `encodeIfPresent`):**
+  1. `sips.updateStatus` → un-cancelling must send `cancelled_on: null` (not omit) or `sips_cancelled_chk`
+     fails. Wrote a custom `encode(to:)` that force-encodes the optional.
+  2. `beneficiaries.update` + `addresses.upsert` → editing away a VPA/bank/line2 must `null` the column,
+     not leave the stale value. Same custom-encode trick on the update DTOs. **Insert** DTOs keep the
+     synthesized behavior (omitting nil nullables is correct for a fresh row).
+- **Money write-side:** added `Money.minorUnits` (`Data/Networking/MoneyMinor.swift`) — round-half-up at
+  scale 0, the inverse of the `Decimal(minor)/100` read decode. Reuse it for every `*_minor` write.
+- **Bare dates:** added `DateOnly.format(_:)` (UTC `yyyy-MM-dd`) — write-side inverse of `DateOnly.parse`.
+- **Upsert chosen over insert-vs-update branching** for goals/addresses/payment_prefs: one POST with
+  `resolution=merge-duplicates` resolves on the PK (`id`, or `user_id` for payment_prefs).
+- **Goals M:N links:** `upsert` re-syncs `financial_goal_holdings` (delete-all-for-goal, then bulk
+  insert the current set — PostgREST accepts a JSON array body). `delete` relies on the FK
+  `ON DELETE CASCADE` to drop links.
+- **`addresses` one-primary index:** `addresses_one_primary_per_user` is partial-unique on `is_primary`.
+  Both `setPrimary` and `upsert(isPrimary:true)` first clear other primaries (`is_primary=eq.true` +
+  `id=neq.<self>`) so the write can't collide.
+- **`mandates.create`** generates the `id` client-side (so it returns the new `AutopayMandate` without a
+  round-trip); `bill_id` FK must reference an existing `saved_bills` row (domain guarantees it).
+- **Cached* decorators unchanged** — they already forward writes + `cache.clear(...)`; only `Live*` changed,
+  so `AppContainer` needed no edits.
+- **Profile:** `updateProfile` deliberately excludes `kyc_status` + masked PAN/Aadhaar (server/KYC-owned).
+- **Not yet runtime-verified** against seeded data (no `supabase start` this session) — compiles + wired.
+
+~~**Step 1 — extend `SupabaseREST` with three write methods**~~ (`Data/Networking/SupabaseREST.swift`):
 - `insert<Body: Encodable>(into:_ body:) async throws` — POST `/rest/v1/<table>`, header
   `Prefer: return=minimal` (or `return=representation` if the caller needs the row back).
 - `update<Body: Encodable>(_ table:, set body:, match query:) async throws` — PATCH with PostgREST filters
@@ -528,16 +667,15 @@ idempotency (see § Cross-cutting + S8).
   column names, **minor-unit money** (`Decimal * 100 → Int`), bare-`date` strings, and **enum dbValues**
   (reuse the `dbValue(for:)` helpers already in the holdings repo for `asset_class`; most other enums map 1:1).
 
-**Step 2 — unstub the direct-REST-safe writes** (owner INSERT/UPDATE/DELETE RLS policies already exist, 0009):
-- `notifications.markRead(id:)` / `markAllRead()` → UPDATE `is_read=true` (match `id=eq.` / `is_read=eq.false`).
-- `sips.updateStatus(...)` → UPDATE `status` (+ `cancelled_on` when cancelling).
-- `financial_goals` `upsert` (INSERT or PATCH by id) + `delete`.
-- `mandates.create` (INSERT) / `revoke` (UPDATE `status='revoked'`).
-- `beneficiaries.add` (INSERT) / `update` (PATCH) / `remove` (DELETE) / `setFavourite` (PATCH `is_favourite`).
-- `addresses` writes; `profiles` profile-edit (PATCH, RLS keyed `auth.uid()=id`).
-- Each: build the Encodable body, call the new REST method, drop the stub. Build after each repo.
+~~**Step 2 — unstub the direct-REST-safe writes**~~ ✅ ALL DONE (owner RLS policies exist, 0009):
+- [x] `notifications.markRead(id:)` / `markAllRead()` → UPDATE `is_read=true`.
+- [x] `sips.updateStatus(...)` → UPDATE `status` (+ `cancelled_on`, force-null when un-cancelling).
+- [x] `financial_goals` `upsert` (PostgREST upsert on PK + M:N link re-sync) + `delete` (FK cascade).
+- [x] `mandates.create` (INSERT, client-gen id) / `revoke` (UPDATE `status='revoked'`).
+- [x] `beneficiaries.add` (INSERT) / `update` (PATCH, force-null nullables) / `remove` (DELETE) / `setFavourite` (PATCH).
+- [x] `addresses` upsert/delete/setPrimary (primary-uniqueness handled); `profiles` profile-edit + payment-prefs upsert.
 
-**Step 3 — leave for Edge Functions (S8), keep stubbed with the existing TODO note:**
+**Step 3 — leave for Edge Functions (S8), still stubbed with the existing TODO note:**
 - `accounts.applyTransfer` + `transactions.append` — ledger writes need an atomic debit/credit + 2 txn rows
   + 1 `audit_event` + idempotency key. NEVER a client-direct insert.
 - `cards.fetchPAN` — server-side KMS decrypt.
@@ -545,6 +683,28 @@ idempotency (see § Cross-cutting + S8).
 
 **Verify (still open since Batch 1):** `supabase start`, sign in as a seeded persona, confirm reads return
 seeded rows, then exercise one unstubbed write (e.g. mark a notification read) and re-fetch to confirm.
+
+### Leftover reads Notes (2026-06-03) — finished the last 4 table-backed stubs
+
+build **SUCCEEDED** (FinVault scheme, Debug, iPhone 17 Pro sim). One chunk, 4 files + 1 AppContainer line.
+- **`accounts.balanceHistory`** — `balance_history` read, `order=as_of_date.desc` + `limit=days`, then
+  `Array(...reversed())` for chronological asc. `as_of_date` is a bare `date` → `BalanceRow.asOfDate:String`
+  → `DateOnly.parse`. New private `BalanceRow` + `point(from:)` helper.
+- **`accounts.netWorthHistory`** — no RPC/view: read all of the user's `balance_history` rows (RLS-scoped),
+  group by `as_of_date`, sum `balance_minor` across accounts, emit one `BalancePoint`/day, `suffix(days)`.
+  Seeded volume is tiny (≤90 days × few accounts) so reading all is fine; add a `?as_of_date=gte.<date>`
+  filter only if volume grows. Mixed-currency aggregation is out of scope — uses the day's first row currency.
+- **`billers.savedBills`** — `saved_bills` read (RLS owner-scoped), `order=due_date.asc`. New `SavedBillRow`
+  DTO: `biller_name` denormalized, `due_date` bare-date `String?`, `amount_due_minor` nullable paise.
+  Domain `SavedBill` requires non-optional `dueDate`+`amountDue` → `compactMap` drops rows with no parseable
+  due date; null amount defaults to 0. `fetchBill` stays stubbed (external BBPS → Edge Function).
+- **`holdings.linkedSIPs`** — injected `SIPsRepositorying` into `LiveHoldingsRepository` (init now
+  `(rest:sips:)`), `fetchDetail` runs `priceHistory` + `linkedSIPs` as `async let` in parallel, filters
+  `sips.fetchAll()` by `linkedHoldingID`. Reuses the (cached) SIP→domain mapping instead of duplicating it —
+  same "composed repo" pattern as `LivePortfolioRepository`. AppContainer change = 1 line (pass `sipsRepository`).
+- **Not yet runtime-verified** vs seeded data (no `supabase start` this session) — compiles + wired only.
+  `balance_history` / `saved_bills` / `sips.linked_holding_id` are all confirmed seeded (11 / 13 / 3 refs in
+  `seed.sql`), so a live read-check should return rows for a seeded persona.
 
 ### Out of scope (mock-only, no DB table / no Live repo)
 `auditLogRepository`, `paymentsRepository`, `operatorsRepository`, `trainsRepository`,

@@ -208,6 +208,10 @@ final class AppCoordinator {
     }
 
     func logout() {
+        // Drop the Supabase session (in-memory JWT + persisted refresh token) so the next user starts
+        // anonymous — otherwise stale tokens would keep returning the previous persona's RLS-scoped data.
+        let tokenProvider = container.tokenProvider
+        Task { try? await tokenProvider.clearTokens() }
         invalidateSessionViewModels()
         rootTabCoordinatorCache = nil
         authViewModelFactoryCache = nil

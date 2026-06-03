@@ -4,8 +4,9 @@ import Foundation
 /// not `goals`) with linked holdings embedded via the `financial_goal_holdings` M:N table.
 /// RLS scopes rows to `auth.uid()`.
 ///
-/// `upsert` / `delete` stay stubbed until `SupabaseREST` gains write methods — see
-/// `BACKEND_TODO.md` § Data layer migration.
+/// `upsert` writes the goal row (PostgREST upsert on PK `id`) then re-syncs the
+/// `financial_goal_holdings` M:N links (clear + re-insert). `delete` removes the row; its links
+/// cascade via the FK. Owner INSERT/UPDATE/DELETE policies exist in migration 0009.
 struct LiveGoalsRepository: GoalsRepositorying {
     private let rest: SupabaseREST
 
@@ -50,10 +51,53 @@ struct LiveGoalsRepository: GoalsRepositorying {
     }
 
     func upsert(_ goal: FinancialGoal) async throws -> FinancialGoal {
-        throw NetworkError.invalidURL  // TODO: SupabaseREST.upsert + holdings link — next session
+        let userID = try await rest.currentUserID()
+        let currency = goal.targetAmount.currencyCode
+        let body = GoalUpsert(
+            id: goal.id,
+            userId: userID,
+            icon: goal.icon,
+            name: goal.name,
+            targetAmountMinor: goal.targetAmount.minorUnits,
+            currentAmountMinor: goal.currentAmount.minorUnits,
+            targetDate: DateOnly.format(goal.targetDate),
+            monthlyContributionMinor: goal.monthlyContribution.minorUnits,
+            currency: currency
+        )
+        try await rest.insert(into: "financial_goals", body, upsert: true)
+
+        // Re-sync the M:N links: clear the existing set, then insert the current one.
+        let goalFilter = "eq.\(goal.id.uuidString.lowercased())"
+        try await rest.delete(from: "financial_goal_holdings", match: [("goal_id", goalFilter)])
+        if !goal.linkedHoldingIDs.isEmpty {
+            let links = goal.linkedHoldingIDs.map { GoalHoldingLink(goalId: goal.id, holdingId: $0) }
+            try await rest.insert(into: "financial_goal_holdings", links)
+        }
+        return goal
     }
 
     func delete(goalID: UUID) async throws {
-        throw NetworkError.invalidURL  // TODO: SupabaseREST.delete — next session
+        // financial_goal_holdings rows cascade via the FK ON DELETE CASCADE.
+        try await rest.delete(
+            from: "financial_goals",
+            match: [("id", "eq.\(goalID.uuidString.lowercased())")]
+        )
+    }
+
+    private struct GoalUpsert: Encodable {
+        let id: UUID
+        let userId: UUID
+        let icon: String
+        let name: String
+        let targetAmountMinor: Int
+        let currentAmountMinor: Int
+        let targetDate: String
+        let monthlyContributionMinor: Int
+        let currency: String
+    }
+
+    private struct GoalHoldingLink: Encodable {
+        let goalId: UUID
+        let holdingId: UUID
     }
 }

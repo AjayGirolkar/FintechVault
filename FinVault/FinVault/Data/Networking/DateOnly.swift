@@ -9,6 +9,11 @@ enum DateOnly {
         formatter.date(from: string)
     }
 
+    /// Serialises a `Date` back to a Postgres bare `date` (`yyyy-MM-dd`, UTC) for write bodies.
+    static func format(_ date: Date) -> String {
+        formatter.string(from: date)
+    }
+
     private static let formatter: DateFormatter = {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .iso8601)

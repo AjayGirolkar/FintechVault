@@ -3,8 +3,9 @@ import Foundation
 /// PostgREST-backed profile. Reads `public.profiles` (PK = auth.users.id, RLS `auth.uid() = id`)
 /// and `public.payment_preferences`.
 ///
-/// Writes + support tickets stay stubbed: `support_tickets` has no table yet, and updates/
-/// deletes need `SupabaseREST` write methods. See `BACKEND_TODO.md` § Data layer migration.
+/// `updateProfile` PATCHes the user-editable columns (never `kyc_status` / masked PAN-Aadhaar,
+/// which are KYC/server-owned). `updatePaymentPreferences` upserts `payment_preferences` (PK
+/// `user_id`). `support_tickets` (no table) and `deleteAllData` (Edge Function, S12) stay stubbed.
 struct LiveUserProfileRepository: UserProfileRepositorying {
     private let rest: SupabaseREST
 
@@ -74,11 +75,51 @@ struct LiveUserProfileRepository: UserProfileRepositorying {
     }
 
     func updateProfile(_ profile: UserProfile) async throws {
-        throw NetworkError.invalidURL  // TODO: SupabaseREST.update — next session
+        // RLS keys profiles by `auth.uid() = id`; match the PK explicitly. KYC + masked identifiers
+        // are server-owned and deliberately excluded from the write body.
+        try await rest.update(
+            "profiles",
+            set: ProfileUpdate(
+                fullName: profile.fullName,
+                displayName: profile.displayName,
+                dateOfBirth: DateOnly.format(profile.dateOfBirth),
+                email: profile.email,
+                phone: profile.phone,
+                primaryUpiId: profile.primaryUPIID
+            ),
+            match: [("id", "eq.\(profile.id.uuidString.lowercased())")]
+        )
     }
 
     func updatePaymentPreferences(_ preferences: PaymentPreferences) async throws {
-        throw NetworkError.invalidURL  // TODO: SupabaseREST.upsert payment_preferences — next session
+        let userID = try await rest.currentUserID()
+        let body = PaymentPrefsUpsert(
+            userId: userID,
+            defaultUpiId: preferences.defaultUPIID,
+            perTransactionLimitMinor: preferences.perTransactionLimit.minorUnits,
+            dailyLimitMinor: preferences.dailyLimit.minorUnits,
+            largeAmountOtpThresholdMinor: preferences.largeAmountOTPThreshold.minorUnits,
+            currency: preferences.perTransactionLimit.currencyCode
+        )
+        try await rest.insert(into: "payment_preferences", body, upsert: true)
+    }
+
+    private struct ProfileUpdate: Encodable {
+        let fullName: String
+        let displayName: String
+        let dateOfBirth: String
+        let email: String
+        let phone: String
+        let primaryUpiId: String
+    }
+
+    private struct PaymentPrefsUpsert: Encodable {
+        let userId: UUID
+        let defaultUpiId: String
+        let perTransactionLimitMinor: Int
+        let dailyLimitMinor: Int
+        let largeAmountOtpThresholdMinor: Int
+        let currency: String
     }
 
     func fetchSupportTickets() async throws -> [SupportTicket] {
@@ -90,6 +131,10 @@ struct LiveUserProfileRepository: UserProfileRepositorying {
     }
 
     func deleteAllData() async throws {
-        throw NetworkError.invalidURL  // TODO: Edge Function `delete-account` (S12). Stub.
+        // Server-mediated: the `delete-account` Edge Function audits then hard-deletes the auth user
+        // (every owned row cascades). No body needed.
+        try await rest.invokeFunction("delete-account", body: EmptyBody())
     }
+
+    private struct EmptyBody: Encodable {}
 }

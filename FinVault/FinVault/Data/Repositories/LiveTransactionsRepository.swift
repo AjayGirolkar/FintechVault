@@ -4,8 +4,11 @@ import Foundation
 /// newest-first, paginated via `limit`; RLS scopes rows to `auth.uid()`. `txn_direction` matches the
 /// domain rawValue. The DB column is `ts` (timestamptz) → domain `date`.
 ///
-/// `append` is a ledger write (server-mediated for integrity) and stays stubbed — see
-/// `BACKEND_TODO.md` § Data layer migration.
+/// `append` is intentionally a **no-op on the live path**: ledger rows are written server-side by the
+/// `transfer` / `pay-bill` Edge Functions (migration 0010), which emit both the debit and credit in one
+/// atomic transaction. `SubmitTransferUseCase` calls `applyTransfer` (→ Edge Function) and then this
+/// `append`; inserting here would duplicate the debit. The next `transactions(for:)` fetch surfaces the
+/// authoritative server rows. See `BACKEND_TODO.md` § Cross-cutting (ledger integrity) + S8.
 struct LiveTransactionsRepository: TransactionsRepositorying {
     private let rest: SupabaseREST
 
@@ -50,7 +53,7 @@ struct LiveTransactionsRepository: TransactionsRepositorying {
     }
 
     func append(_ transaction: Transaction) async throws {
-        // Ledger write — server-mediated (Edge Function). Stub.
-        throw NetworkError.invalidURL
+        // No-op: the `transfer` / `pay-bill` Edge Functions own ledger writes (atomic debit+credit).
+        // A client insert here would double-write the debit. See the type doc above.
     }
 }

@@ -5,8 +5,7 @@ import Foundation
 /// The DB `notification_deeplink` enum labels match `AppNotification.DeepLink`'s rawValues exactly
 /// (`wealth`/`transactions`/`accounts`/`profile`/`none`), so no bespoke mapping is needed.
 ///
-/// `markRead` / `markAllRead` are mutating writes (owner UPDATE policy) and stay stubbed until
-/// `SupabaseREST` gains write methods — see `BACKEND_TODO.md` § Data layer migration.
+/// `markRead` / `markAllRead` UPDATE `is_read` directly (owner UPDATE policy, migration 0009).
 struct LiveNotificationsRepository: NotificationsRepositorying {
     private let rest: SupabaseREST
 
@@ -53,12 +52,20 @@ struct LiveNotificationsRepository: NotificationsRepositorying {
     }
 
     func markRead(id: UUID) async throws {
-        // Owner UPDATE — needs SupabaseREST.update / an Edge Function. Stub.
-        throw NetworkError.invalidURL
+        try await rest.update(
+            "notifications",
+            set: ReadFlag(isRead: true),
+            match: [("id", "eq.\(id.uuidString.lowercased())")]
+        )
     }
 
     func markAllRead() async throws {
-        // Owner UPDATE — needs SupabaseREST.update / an Edge Function. Stub.
-        throw NetworkError.invalidURL
+        try await rest.update(
+            "notifications",
+            set: ReadFlag(isRead: true),
+            match: [("is_read", "eq.false")]
+        )
     }
+
+    private struct ReadFlag: Encodable { let isRead: Bool }
 }

@@ -5,8 +5,9 @@ import Foundation
 /// `sip_status` is a DB enum (`active`/`paused`/`cancelled`) mapped to the domain's associated-value
 /// `SIP.Status` — `cancelled` carries `cancelled_on` (a bare `date`, parsed via `DateOnly`).
 ///
-/// `updateStatus` is a mutating write and stays stubbed until `SupabaseREST` gains write methods
-/// (or an Edge Function lands) — see `BACKEND_TODO.md` § Data layer migration.
+/// `updateStatus` UPDATEs `status` (and `cancelled_on`) directly — the DB check constraint requires
+/// `cancelled_on` to be set iff `status = 'cancelled'`, so the write body always sends the column
+/// (a literal `null` when un-cancelling) rather than omitting it.
 struct LiveSIPsRepository: SIPsRepositorying {
     private let rest: SupabaseREST
 
@@ -48,8 +49,37 @@ struct LiveSIPsRepository: SIPsRepositorying {
     }
 
     func updateStatus(_ status: SIP.Status, sipID: UUID) async throws -> SIP {
-        // Mutating write — needs SupabaseREST.update / an Edge Function (S8). Stub.
-        throw NetworkError.invalidURL
+        let body: StatusUpdate
+        switch status {
+        case .active:
+            body = StatusUpdate(status: "active", cancelledOn: nil)
+        case .paused:
+            body = StatusUpdate(status: "paused", cancelledOn: nil)
+        case .cancelled(let date):
+            body = StatusUpdate(status: "cancelled", cancelledOn: DateOnly.format(date))
+        }
+        try await rest.update(
+            "sips",
+            set: body,
+            match: [("id", "eq.\(sipID.uuidString.lowercased())")]
+        )
+        return try await fetchDetail(sipID: sipID)
+    }
+
+    /// Encodes `cancelledOn` even when `nil` (as JSON `null`) so PATCH clears the column when
+    /// un-cancelling — the synthesized `encodeIfPresent` would otherwise omit it and leave the
+    /// stale date, violating `sips_cancelled_chk`.
+    private struct StatusUpdate: Encodable {
+        let status: String
+        let cancelledOn: String?
+
+        enum CodingKeys: String, CodingKey { case status, cancelledOn }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(status, forKey: .status)
+            try c.encode(cancelledOn, forKey: .cancelledOn)
+        }
     }
 
     private static func sip(from row: SIPRow) -> SIP? {

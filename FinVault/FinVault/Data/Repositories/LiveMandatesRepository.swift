@@ -7,8 +7,8 @@ import Foundation
 /// `billID` is non-optional — an unlinked mandate substitutes a fresh UUID (the denormalised
 /// `biller_name`/`biller_icon` keep it renderable).
 ///
-/// `create` / `revoke` are mutating writes and stay stubbed pending `SupabaseREST` writes / an Edge
-/// Function — see `BACKEND_TODO.md` § Data layer migration.
+/// `create` INSERTs a mandate (client-generated `id` so the new row is returned without a round-trip);
+/// `revoke` UPDATEs `status = 'revoked'`. Owner INSERT/UPDATE policies exist in migration 0009.
 struct LiveMandatesRepository: MandatesRepositorying {
     private let rest: SupabaseREST
 
@@ -47,14 +47,60 @@ struct LiveMandatesRepository: MandatesRepositorying {
     }
 
     func create(_ request: NewMandateRequest) async throws -> AutopayMandate {
-        // Write — needs SupabaseREST.insert / an Edge Function. Stub.
-        throw NetworkError.invalidURL
+        let userID = try await rest.currentUserID()
+        let id = UUID()
+        let createdAt = Date()
+        let body = MandateInsert(
+            id: id,
+            userId: userID,
+            billId: request.billID,
+            billerName: request.billerName,
+            billerIcon: request.billerIcon,
+            maxAmountMinor: request.maxAmount.minorUnits,
+            currency: request.maxAmount.currencyCode,
+            frequency: request.frequency.rawValue,
+            startDate: DateOnly.format(request.startDate),
+            endDate: request.endDate.map(DateOnly.format),
+            status: AutopayMandate.Status.active.rawValue
+        )
+        try await rest.insert(into: "mandates", body)
+        return AutopayMandate(
+            id: id,
+            billID: request.billID,
+            billerName: request.billerName,
+            billerIcon: request.billerIcon,
+            maxAmount: request.maxAmount,
+            frequency: request.frequency,
+            startDate: request.startDate,
+            endDate: request.endDate,
+            status: .active,
+            createdAt: createdAt
+        )
     }
 
     func revoke(id: UUID) async throws {
-        // Write — needs SupabaseREST.update / an Edge Function. Stub.
-        throw NetworkError.invalidURL
+        try await rest.update(
+            "mandates",
+            set: StatusUpdate(status: AutopayMandate.Status.revoked.rawValue),
+            match: [("id", "eq.\(id.uuidString.lowercased())")]
+        )
     }
+
+    private struct MandateInsert: Encodable {
+        let id: UUID
+        let userId: UUID
+        let billId: UUID
+        let billerName: String
+        let billerIcon: String
+        let maxAmountMinor: Int
+        let currency: String
+        let frequency: String
+        let startDate: String
+        let endDate: String?
+        let status: String
+    }
+
+    private struct StatusUpdate: Encodable { let status: String }
 
     private static func mandate(from row: MandateRow) -> AutopayMandate? {
         guard let frequency = AutopayMandate.Frequency(rawValue: row.frequency),

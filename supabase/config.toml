@@ -380,6 +380,28 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# ============================================================
+# Edge Functions (S8). All require a signed-in user (verify_jwt = true, the default — listed
+# explicitly for clarity). Secrets (ANTHROPIC_API_KEY, APP_ATTEST_ENFORCED) are set out-of-band:
+#   supabase secrets set ANTHROPIC_API_KEY=...
+# SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY are injected by the platform.
+# ============================================================
+
+[functions.transfer]
+verify_jwt = true
+
+[functions.pay-bill]
+verify_jwt = true
+
+[functions.ai-analyze]
+verify_jwt = true
+
+[functions.verify-app-attest]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
 [analytics]
 enabled = true
 port = 54327

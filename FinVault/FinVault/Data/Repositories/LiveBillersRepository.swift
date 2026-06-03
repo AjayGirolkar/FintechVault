@@ -1,9 +1,10 @@
 import Foundation
 
-/// PostgREST-backed billers. Reads `public.billers` catalog directly via Supabase REST.
+/// PostgREST-backed billers. Reads `public.billers` catalog + `public.saved_bills` (RLS-scoped to the
+/// owner) directly via Supabase REST.
 ///
-/// `savedBills` and `fetchBill` remain stubbed (table read + RPC respectively, wired in
-/// later sessions — see `BACKEND_TODO.md` § Data layer migration).
+/// `fetchBill` remains stubbed — fetching a live bill from the biller is an external BBPS settlement
+/// call, so it needs an Edge Function (see `BACKEND_TODO.md` § Data layer migration).
 struct LiveBillersRepository: BillersRepositorying {
     private let rest: SupabaseREST
 
@@ -21,9 +22,33 @@ struct LiveBillersRepository: BillersRepositorying {
         let consumerNumberLabel: String
     }
 
+    /// `saved_bills` row. `biller_name` is denormalized for fast list render; `due_date` is a bare
+    /// `date` (parsed via `DateOnly`); `amount_due_minor` is nullable paise.
+    private struct SavedBillRow: Decodable {
+        let id: UUID
+        let billerName: String
+        let nickname: String?
+        let dueDate: String?
+        let amountDueMinor: Int?
+        let currency: String
+    }
+
     func savedBills() async throws -> [SavedBill] {
-        // TODO: query saved_bills joined w/ billers, filtered by auth.uid(). Next session.
-        []
+        let rows: [SavedBillRow] = try await rest.select(
+            from: "saved_bills",
+            query: [("select", "*"), ("order", "due_date.asc")]
+        )
+        // Domain `SavedBill` requires a due date + amount; skip rows without a parseable due date.
+        return rows.compactMap { row in
+            guard let due = row.dueDate.flatMap(DateOnly.parse) else { return nil }
+            return SavedBill(
+                id: row.id,
+                billerName: row.billerName,
+                nickname: row.nickname,
+                dueDate: due,
+                amountDue: Money(amount: Decimal(row.amountDueMinor ?? 0) / 100, currencyCode: row.currency)
+            )
+        }
     }
 
     func billers(in category: Biller.Category) async throws -> [Biller] {

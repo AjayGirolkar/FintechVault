@@ -37,6 +37,28 @@
 	<key>SUPABASE_ANON_KEY</key>
 	<string>$(SUPABASE_ANON_KEY)</string>
 
+	<!-- OAuth callbacks: Google (REVERSED_CLIENT_ID from FintechVault-iOS-Google.plist)
+	     + finvault:// for Supabase magic-link / OAuth redirect -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>GoogleSignIn</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.195306054091-s0bhsulnaf9a702gecqt5akk89ugcapu</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>FinVaultAuthCallback</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>finvault</string>
+			</array>
+		</dict>
+	</array>
+
 	<!-- Privacy -->
 	<key>NSCameraUsageDescription</key>
 	<string>FinVault uses the camera to scan UPI QR codes for payments.</string>

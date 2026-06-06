@@ -513,9 +513,22 @@ final class AppContainer {
     }()
     lazy var signUpUseCase: any SignUpUseCasing = MockSignUpUseCase()
     lazy var resetPasswordUseCase: any ResetPasswordUseCasing = MockResetPasswordUseCase()
+    /// iOS OAuth client from `FintechVault-iOS-Google.plist` (bundle `com.ajaygirolkar.fintechvault`).
+    /// A client ID is public, so it's safe to embed; the matching secret lives only server-side and is
+    /// not needed for the native `id_token` flow.
+    static let googleIOSClientID = "195306054091-s0bhsulnaf9a702gecqt5akk89ugcapu.apps.googleusercontent.com"
+
+    /// Native Google (`GIDSignIn` → Supabase `id_token`) funnels the JWT into `supabaseAuthSession` so
+    /// PostgREST is live immediately; Apple stays on the iOSKit stack. Falls back to the iOSKit stack /
+    /// mock when Supabase keys are absent.
     lazy var socialAuthService: any SocialAuthServicing = {
-        if let stack = supabaseAuthStack { return stack.socialAuthService }
-        return MockSocialAuthService()
+        guard let stack = supabaseAuthStack else { return MockSocialAuthService() }
+        guard let session = supabaseAuthSession else { return stack.socialAuthService }
+        return GoogleSocialAuthService(
+            session: session,
+            appleFallback: stack.socialAuthService,
+            clientID: Self.googleIOSClientID
+        )
     }()
     lazy var phoneAuthService: any PhoneAuthServicing = {
         if let stack = supabaseAuthStack { return stack.phoneAuthService }

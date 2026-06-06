@@ -8,7 +8,25 @@
       "Bash(mkdir -p \"/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit/Sources/AIKit/Providers\")",
       "Bash(mkdir -p \"/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit/Sources/AIKit/UI\")",
       "Bash(swift build *)",
-      "Bash(echo \"EXIT:$?\")"
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(ls -la supabase)",
+      "Bash(supabase --version)",
+      "Bash(supabase projects *)",
+      "Bash(supabase status *)",
+      "Bash(xcrun xcodebuild *)",
+      "Bash(/usr/libexec/PlistBuddy -c \"Print :SUPABASE_URL\" /Users/ajaygirolkar/Library/Developer/Xcode/DerivedData/FinVault-ebnodpppkgpnsqhfatqveqzadqoz/Build/Products/Debug-iphonesimulator/FinVault.app/Info.plist)",
+      "Bash(/usr/libexec/PlistBuddy -c \"Print :SUPABASE_ANON_KEY\" /Users/ajaygirolkar/Library/Developer/Xcode/DerivedData/FinVault-ebnodpppkgpnsqhfatqveqzadqoz/Build/Products/Debug-iphonesimulator/FinVault.app/Info.plist)",
+      "Bash(python3 -c \"from PIL import Image; print\\('PIL ok'\\)\")",
+      "Bash(git --no-pager diff FinVault/FinVault/App/AppCoordinator.swift FinVault/FinVault/App/FinVaultApp.swift FinVault/FinVault/App/iOSKit+Exports.swift)",
+      "Bash(git --no-pager diff FinVault/FinVault/DI/AppContainer.swift)",
+      "Bash(git --no-pager diff FinVault/FinVault/App/FinVaultApp.swift)",
+      "Bash(git --no-pager diff FinVault/FinVault/DI/APIKeys.swift)",
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(xcrun simctl *)",
+      "Bash(sed -n 1,80p /Users/ajaygirolkar/Library/Developer/Xcode/DerivedData/FinVault-ebnodpppkgpnsqhfatqveqzadqoz/SourcePackages/checkouts/iOSKit/Sources/AuthKit/Live/SupabaseTokenProvider.swift)",
+      "Bash(sed -n 12,40p /Users/ajaygirolkar/Library/Developer/Xcode/DerivedData/FinVault-ebnodpppkgpnsqhfatqveqzadqoz/SourcePackages/checkouts/iOSKit/Sources/AuthKit/Live/SupabaseAuthStack.swift)",
+      "Bash(awk '/packageProductDependencies/,/\\\\\\);/' FinVault.xcodeproj/project.pbxproj)",
+      "Bash(echo \"exit:$?\")"
     ],
     "additionalDirectories": [
       "/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit"

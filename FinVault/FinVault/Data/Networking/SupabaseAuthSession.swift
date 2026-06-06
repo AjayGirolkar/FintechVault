@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import AuthKit
 import SecurityKit
 import NetworkingKit
@@ -53,6 +54,18 @@ actor SupabaseAuthSession: TokenProviding {
             grantType: "password",
             body: ["email": email, "password": password]
         )
+        apply(resp)
+        return (resp.authUser, AuthTokens(accessToken: resp.accessToken, refreshToken: resp.refreshToken))
+    }
+
+    /// Native social sign-in via `POST /auth/v1/token?grant_type=id_token`. Exchanges a provider ID
+    /// token (e.g. Google's, from `GIDSignIn`) for a Supabase session — auto-creating the `auth.users`
+    /// row on first sign-in — and keeps the JWT in this same actor so `SupabaseREST` is live at once.
+    /// `nonce` is omitted for the iOS GoogleSignIn flow (Supabase "Skip nonce checks" must be ON).
+    func signInWithIDToken(provider: String, idToken: String, nonce: String? = nil) async throws -> (AuthUser, AuthTokens) {
+        var body = ["provider": provider, "id_token": idToken]
+        if let nonce { body["nonce"] = nonce }
+        let resp = try await requestToken(grantType: "id_token", body: body)
         apply(resp)
         return (resp.authUser, AuthTokens(accessToken: resp.accessToken, refreshToken: resp.refreshToken))
     }
@@ -145,6 +158,8 @@ actor SupabaseAuthSession: TokenProviding {
             throw NetworkError.networkError(URLError(.badServerResponse))
         }
         guard (200..<300).contains(http.statusCode) else {
+            let body = String(data: data, encoding: .utf8) ?? "<non-utf8>"
+            Logger.app.error("GoTrue \(grantType) failed [\(http.statusCode)]: \(body, privacy: .public)")
             throw NetworkError.httpError(statusCode: http.statusCode, data: data)
         }
         do {

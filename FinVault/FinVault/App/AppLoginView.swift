@@ -144,6 +144,21 @@ private struct LoginScreen: View {
                     .disabled(viewModel.isLoading)
                     .accessibilityIdentifier("auth.otp")
 
+                #if DEBUG
+                // Debug-only: prefill the Ajay test persona and hit the LIVE Supabase
+                // email/password path. Creds from supabase/seed.sql (Password123!).
+                Button("Login with Mock (Ajay)") {
+                    viewModel.email = "ajay.test@finvault.app"
+                    viewModel.password = "Password123!"
+                    Task { await viewModel.signIn() }
+                }
+                .font(theme.captionFont)
+                .foregroundStyle(theme.textSecondary)
+                .frame(maxWidth: .infinity)
+                .disabled(viewModel.isLoading)
+                .accessibilityIdentifier("auth.mockLogin")
+                #endif
+
                 Divider().padding(.vertical, AuthLayout.xs)
 
                 socialButtons(viewModel: viewModel, config: config)

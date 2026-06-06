@@ -297,7 +297,7 @@ CREATE POLICY "owner_delete" ON accounts FOR DELETE USING (auth.uid() = user_id)
 
 ---
 
-### S8. Edge Functions (sensitive ops — never client-direct) — 🟡 code DONE, deploy pending
+### S8. Edge Functions (sensitive ops — never client-direct) — ✅ DEPLOYED + transfer verified (2026-06-04)
 **Outcome:** Server-mediated mutations for ledger integrity, key protection, attest verification.
 
 - [x] `supabase/functions/transfer/index.ts` — gateway (auth + attest + validation); the atomic work
@@ -316,9 +316,28 @@ CREATE POLICY "owner_delete" ON accounts FOR DELETE USING (auth.uid() = user_id)
 - [x] `supabase/functions/delete-account/index.ts` — audit + service-role `auth.admin.deleteUser`
       (cascade). Hard delete; 30-day soft-delete grace = S12 follow-up.
 - [x] `config.toml` — `[functions.*]` entries (verify_jwt = true) for all five.
-- [ ] **Deploy (manual, blocked on CLI/secrets):** `supabase db push` (applies 0010), then
-      `supabase functions deploy transfer pay-bill ai-analyze verify-app-attest delete-account`, then
-      `supabase secrets set ANTHROPIC_API_KEY=... APP_ATTEST_ENFORCED=false`.
+- [x] **Deploy — DONE (2026-06-04, project `ooewiyxjbpjhmvedauut` Tokyo).**
+      - Migration **0010 applied** via Tokyo pooler psql (`execute_transfer` + `execute_bill_payment`,
+        both `SECURITY DEFINER`). Direct `db.<ref>.supabase.co:5432` is **IPv6-only → times out** on this
+        network; must use the pooler `aws-1-ap-northeast-1.pooler.supabase.com:6543`. (Fixed `.supabase.env`
+        `SUPABASE_DB_URL_POOLER` — it had the wrong region `aws-0-ap-south-1`, the ENOTFOUND trap.)
+      - **All 5 functions deployed** with `supabase functions deploy … --use-api` (no Docker needed —
+        `--use-api` bundles server-side; the box has no running Docker).
+      - **Secrets set** (`supabase secrets set --env-file`, key never in argv): `ANTHROPIC_API_KEY` =
+        the existing `CLAUDE_API_KEY` (`sk-ant…`) from `Secrets.Debug.xcconfig`; `APP_ATTEST_ENFORCED=false`.
+      - **transfer runtime-verified** as Ajay persona (anon JWT, RLS+attest-unenforced path): ₹1
+        checking→savings → 200, balances moved (42500000→42499900 / 19000000→19000100), **2 ledger rows**
+        (debit carries idempotency_key, credit `null` — matches the unique index), **1 audit_event**
+        `transfer_succeeded/success`, **idempotency** re-call with the same key returned the *same* debit
+        txn id (no double-debit) + stored response_body. **Seed restored** (balances reversed, test
+        txns/audit/key deleted) — DB left pristine.
+      - ⚠️ **`ai-analyze` deployed + wired correctly but returns 502** — Anthropic replied *"credit balance
+        too low"*. The function/secret/round-trip are RIGHT; the **Anthropic API account has no credits**
+        (Pro plan ≠ API credits — needs pay-as-you-go top-up). No code fix; add API credits or swap the key.
+        iOS `SupabaseAIProvider` will get the 502 → ensure it falls back to Perplexity gracefully (S8 note
+        says Perplexity is fallback-only; confirm the fallback path on a real run).
+      - **Not runtime-tested:** `pay-bill` (same gateway+RPC shape as transfer — needs a `saved_bill`),
+        `verify-app-attest` (stub returns ok), `delete-account` (destructive — would delete a persona).
 - [x] Switch iOS AI to `ai-analyze` (drop on-device AI key) — `SupabaseAIProvider` hits
       `${SUPABASE_URL}/functions/v1/ai-analyze` with the Supabase JWT; `AppContainer.aiProvider`
       prefers it whenever Supabase keys are present (Perplexity is now fallback-only). `ai-analyze`
@@ -444,17 +463,20 @@ stubs that remain are the ones genuinely blocked on missing infra (NOT direct-RE
 upsert/delete, mandate create/revoke, beneficiary CRUD, address upsert/delete/setPrimary, profile +
 payment-prefs edits). See § "Writes — next session" notes below.
 
-🟡 **S8 Edge Functions — code DONE, deploy pending (2026-06-02).** `transfer` + `pay-bill` + `ai-analyze`
+✅ **S8 Edge Functions — DEPLOYED + transfer verified (2026-06-04).** `transfer` + `pay-bill` + `ai-analyze`
 + `verify-app-attest` + `delete-account` written, atomic ledger RPCs in migration 0010, `config.toml`
 wired. `SupabaseREST.invokeFunction` added; `accounts.applyTransfer` now calls the `transfer` function and
 `transactions.append` is a live no-op (server owns ledger writes). iOS build SUCCEEDED. See § S8 notes.
 `profiles.deleteAllData` now invokes the `delete-account` function. ✅ **iOS AI switched to `ai-analyze`**
-(`SupabaseAIProvider`) — on-device AI key dropped when Supabase is configured. **Still stubbed:**
-`cards.fetchPAN` — **deferred, blocked on KMS infra** (no key-management set up; `encrypted_pan_ref` is a
-placeholder, seed has no real ciphertext — a decrypt Edge Function would have nothing to decrypt; needs a
-KMS decision first: Supabase Vault/pgsodium vs external KMS). Support tickets (no table). **Manual deploy**
-(`db push` 0010 + `functions deploy` + secrets incl. `ANTHROPIC_API_KEY`) and **live runtime verify**
-(needs `supabase start` + sign-in) remain open.
+(`SupabaseAIProvider`) — on-device AI key dropped when Supabase is configured.
+**Deploy done:** 0010 applied (Tokyo pooler), all 5 functions deployed (`--use-api`, no Docker), secrets
+set (`ANTHROPIC_API_KEY`=`CLAUDE_API_KEY`, `APP_ATTEST_ENFORCED=false`), **transfer end-to-end verified**
+(₹1, idempotency, audit, seed restored). ⚠️ **`ai-analyze` 502 = Anthropic account out of API credits**
+(code/wiring correct — needs credit top-up, not a fix). **Still stubbed:** `cards.fetchPAN` — **deferred,
+blocked on KMS infra** (no key-management set up; `encrypted_pan_ref` is a placeholder, seed has no real
+ciphertext — a decrypt Edge Function would have nothing to decrypt; needs a KMS decision first: Supabase
+Vault/pgsodium vs external KMS). Support tickets (no table). **Remaining S8:** add API credits (or swap AI
+key); attach `X-App-Attest-Assertion` on the iOS transfer call once App Attest enforced (S9).
 
 **Goal per repo:** rewrite `Live<X>Repository` to take `rest: SupabaseREST` instead of
 `apiClient: NetworkClient`, query the Postgres table directly, and rewire the
@@ -653,7 +675,8 @@ for atomicity + audit + idempotency (see § Cross-cutting + S8). The direct-REST
 - **Cached* decorators unchanged** — they already forward writes + `cache.clear(...)`; only `Live*` changed,
   so `AppContainer` needed no edits.
 - **Profile:** `updateProfile` deliberately excludes `kyc_status` + masked PAN/Aadhaar (server/KYC-owned).
-- **Not yet runtime-verified** against seeded data (no `supabase start` this session) — compiles + wired.
+- **✅ Runtime-verified (2026-06-04)** against the live remote as a seeded persona, RLS enforced —
+  INSERT/UPDATE/DELETE round-trips + cross-user isolation all green. See § "Verify — ✅ DONE" below.
 
 ~~**Step 1 — extend `SupabaseREST` with three write methods**~~ (`Data/Networking/SupabaseREST.swift`):
 - `insert<Body: Encodable>(into:_ body:) async throws` — POST `/rest/v1/<table>`, header
@@ -681,8 +704,19 @@ for atomicity + audit + idempotency (see § Cross-cutting + S8). The direct-REST
 - `cards.fetchPAN` — server-side KMS decrypt.
 - Anything writing `audit_events` (service_role only — no client INSERT policy).
 
-**Verify (still open since Batch 1):** `supabase start`, sign in as a seeded persona, confirm reads return
-seeded rows, then exercise one unstubbed write (e.g. mark a notification read) and re-fetch to confirm.
+**Verify — ✅ DONE (2026-06-04, live remote `ooewiyxjbpjhmvedauut`).** No `supabase start` needed —
+verified against the pushed remote via GoTrue + PostgREST (the exact path the app's `SupabaseAuthSession`
++ `SupabaseREST` take), as Ajay persona (`ajay.test@finvault.app` / `Password123!`), RLS enforced (anon
+publishable key, not service_role):
+- **Sign-in** → 200, JWT `sub` = `…0001`.
+- **READ** `accounts` → 3 rows, ₹6.55L total (matches seed); `notifications` → 6 rows, 4 unread.
+- **UPDATE** `notifications.is_read` (mark-read) → 204 → re-fetch confirms persisted → restored to original.
+- **INSERT** `beneficiaries` (owner `WITH CHECK` + explicit `user_id`, the `currentUserID()` path) → 201 →
+  re-fetch confirms row → **DELETE** → 204 → re-fetch 0 rows (seed left clean).
+- **Cross-user RLS isolation:** Ajay PATCH of a Shalini-owned notification → 200 / **0 rows affected**
+  (RLS scopes the update to owner; no leak). Confirms the owner policies in 0009 hold on the write path.
+- Gotcha for future REST probes: `beneficiaries` display column is **`display_name`**, not `name`
+  (a `name` guess returns `PGRST204`). App DTO already uses `display_name` — harness-only footgun.
 
 ### Leftover reads Notes (2026-06-03) — finished the last 4 table-backed stubs
 

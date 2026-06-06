@@ -57,6 +57,7 @@
 		ABCA67752FA769C2009D2770 /* SecurityKit in Frameworks */ = {isa = PBXBuildFile; productRef = ABCA67742FA769C2009D2770 /* SecurityKit */; };
 		ABCA67772FA769C2009D2770 /* SharedUtils in Frameworks */ = {isa = PBXBuildFile; productRef = ABCA67762FA769C2009D2770 /* SharedUtils */; };
 		ABCA67792FA769C2009D2770 /* ThemeKit in Frameworks */ = {isa = PBXBuildFile; productRef = ABCA67782FA769C2009D2770 /* ThemeKit */; };
+		ABCA67812FA769C2009D2770 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = ABCA67802FA769C2009D2770 /* GoogleSignIn */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -168,6 +169,7 @@
 				ABCA676B2FA769C2009D2770 /* AIKit in Frameworks */,
 				ABCA67732FA769C2009D2770 /* NetworkingKit in Frameworks */,
 				ABCA67792FA769C2009D2770 /* ThemeKit in Frameworks */,
+				ABCA67812FA769C2009D2770 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -390,6 +392,7 @@
 				ABCA67742FA769C2009D2770 /* SecurityKit */,
 				ABCA67762FA769C2009D2770 /* SharedUtils */,
 				ABCA67782FA769C2009D2770 /* ThemeKit */,
+				ABCA67802FA769C2009D2770 /* GoogleSignIn */,
 			);
 			productName = FinVault;
 			productReference = AB64295C2F94DBD900E7D751 /* FinVault.app */;
@@ -474,7 +477,6 @@
 			mainGroup = AB6429532F94DBD900E7D751;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				AB64401C2F9BCC3500E7D751 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				AB64401D2F9BCC5000E7D751 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				AB6449F92F9E278900E7D751 /* XCRemoteSwiftPackageReference "razorpay-pod" */,
 				ABCA67692FA769C2009D2770 /* XCRemoteSwiftPackageReference "iOSKit" */,
@@ -724,7 +726,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = B7N28739PP;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = "";
 				GENERATE_INFOPLIST_FILE = NO;
@@ -755,7 +757,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = B7N28739PP;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = "";
 				GENERATE_INFOPLIST_FILE = NO;
@@ -903,14 +905,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		AB64401C2F9BCC3500E7D751 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 12.12.1;
-			};
-		};
 		AB64401D2F9BCC5000E7D751 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
@@ -982,6 +976,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = ABCA67692FA769C2009D2770 /* XCRemoteSwiftPackageReference "iOSKit" */;
 			productName = ThemeKit;
+		};
+		ABCA67802FA769C2009D2770 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB64401D2F9BCC5000E7D751 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

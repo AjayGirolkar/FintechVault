@@ -31,6 +31,14 @@
 ## S-UI-1. Token API skill (do first — saves tokens every later session)
 **Outcome:** a `finvault-design-system` skill so future UI work doesn't re-read the doc.
 
+> ⚠️ **BLOCKED this session.** The `Write` tool crashes in the current VSCode-extension
+> env (rejected 3×), so the new `SKILL.md` couldn't be created. `Edit` and `Bash` work fine.
+> **Retry next session** via `/skill-builder`, or create the file with a Bash heredoc
+> (`cat > .claude/skills/finvault-design-system/SKILL.md <<'EOF' … EOF`). The content is
+> already designed: encode the real API (note code names differ from the doc —
+> `FinAmountText`/`FinDeltaPill`/`FinEmptyState`, `finCardElevation()`, no `FinElevation`
+> enum, no `FinRadius.xl`). Cross-reference `[[finvault-conventions]]`, don't duplicate it.
+
 - [ ] Use `/skill-builder` (or `skill-creator`) to make `.claude/skills/finvault-design-system/`.
 - [ ] Encode: the token names + when to use each, the component API, the do/don't rules, the
       "no raw Color.green/.red/.blue/.accentColor in Features" gate. Point to the design-language doc.
@@ -40,36 +48,50 @@
 
 ---
 
-## S-UI-2. Signature polish & motion (1 session — the screenshot "wow")
+## S-UI-2. Signature polish & motion (✅ mostly done — commit `c8c1a0a`)
 **Outcome:** the small motion details that make screenshots/video sell. All low-risk; gate every
 animation behind `@Environment(\.accessibilityReduceMotion)`.
 
-- [ ] **Home net-worth hero** (`Features/HomeTab/HomeTabView.swift`): animate the figure count-up
-      on first appear; `.contentTransition(.numericText())` on the amount so reloads tween.
-- [ ] Replace the file-private `DeltaPill` in HomeTabView with the shared `FinDeltaPill`.
-- [ ] **Scroll reveal**: `.scrollTransition { c, p in c.opacity(...).scaleEffect(...) }` (opacity
-      0.6→1, scale 0.97→1) on Home section cards + Wealth list rows.
-- [ ] **Haptics**: `.success` on Transfer success (`Features/Transfer/TransferSuccessView.swift`)
-      and payment success; `.impact(.soft)` on biometric unlock (`Features/Unlock/UnlockView.swift`).
-      Use `UINotificationFeedbackGenerator` / `UIImpactFeedbackGenerator` (or `.sensoryFeedback`).
-- [ ] **Empty states**: swap the entry-state persona's "no data" views to `FinEmptyState`
-      (Wealth holdings/SIPs/goals empty; Transactions empty). Test as **Ashish** persona.
-- [ ] Build after each (FinVault scheme, iPhone 17 Pro sim). Commit `style(ui): signature motion`.
+- [x] **Home net-worth hero**: counts up 0→value on first appear, tweens on reload. Done by
+      swapping the hand-rolled `Text` for `FinAmountText(.hero)` (numericText baked in) driven by
+      a `@State heroNetWorth`, with `countUpHero`/`tweenHero` helpers gated on Reduce Motion.
+- [x] Replaced file-private `DeltaPill` → shared `FinDeltaPill` (also removed the dead struct).
+- [x] **Scroll reveal** on Home section cards via a private `finScrollReveal(reduceMotion:)` helper.
+      ⏳ **Wealth list rows still TODO** (only Home done this session — see leftover below).
+- [x] **Haptics**: added `.success` on **payment** success (`Common/PaymentSuccessView.swift`).
+      ⚠️ **Surprise:** transfer & unlock success haptics ALREADY exist in their *view models*
+      (`Transfer{Confirm,OTP}ViewModel`, `UnlockViewModel` call `Haptics.success()` — a helper
+      from **iOSKit**). Adding view-level haptics there would **double-fire** — left them alone.
+      So the doc's `.impact(.soft)` on unlock is effectively covered (it's a `.success` today).
+- [x] **Empty states** → `FinEmptyState` for holdings (`chart.pie`), goals (`target`, with
+      "Create goal" action folded in), SIPs (`calendar.badge.clock`), transactions
+      (`list.bullet.rectangle.portrait`). Note: legacy `EmptyStateView` is an **iOSKit** type.
+- [x] Build green (FinVault scheme, iPhone 17 Pro sim). Committed `c8c1a0a`.
 
-**Deliverable:** Home + Wealth feel alive; empty states designed.
+**Leftover for a quick follow-up:** add `finScrollReveal` to the Wealth list rows
+(`Features/WealthTab/WealthRootView.swift` + `ClassHoldingsView`/`SIPsListView`/`GoalsListView`
+`loaded(...)` rows). Helper currently lives `private` in `HomeTabView` — promote it to
+`DesignSystem/FinComponents.swift` (or the future skill's component set) before reusing.
+
+**Deliverable:** Home feels alive; empty states designed. Wealth-row reveal = small follow-up.
 
 ---
 
-## S-UI-3. App icon (1 short session — blocks every screenshot/TestFlight)
-**Outcome:** real app icon (`Assets.xcassets/AppIcon.appiconset` is empty — only Contents.json).
+## S-UI-3. App icon (✅ done — commit `61858d3`)
+**Outcome:** real app icon (was empty — only Contents.json).
 
-- [ ] Design a restrained mark matching the palette (accent `#2E50E6` on light/ink ground;
-      e.g. a vault/shield/"V" glyph — simple, Apple-clean, legible at small size).
-- [ ] Produce 1024×1024 + required sizes (use an icon generator or a single 1024 with the
-      single-size appiconset format). Drop into the appiconset, update Contents.json.
-- [ ] Build + verify icon shows on the sim home screen.
+- [x] Restrained mark: bold white **"V"** (vault) on the accent `#2E50E6→#223AB8` indigo gradient.
+- [x] Rendered 1024×1024 via a **CoreGraphics + ImageIO Swift script** (`/tmp/finvault_icon.swift`,
+      run with `swift <file> <appiconset-path>`) — no third-party deps, palette exact. Produced all
+      3 iOS-18 variants: `icon-1024.png` (light, no-alpha), `icon-1024-dark.png` (near-black indigo
+      + light-accent V, no-alpha), `icon-1024-tinted.png` (transparent + white V). Contents.json wired.
+- [x] Build + validation pass (no alpha-channel error). 
 
-**Deliverable:** icon renders; app no longer generic.
+> Note: the icon generator script is reproducible — re-run it to tweak the mark. Light/dark are
+> App-Store-safe (no alpha). If you want a more distinctive glyph later (shield/keyhole), edit
+> `drawV` in the script.
+
+**Deliverable:** icon renders; app no longer generic. ✅
 
 ---
 

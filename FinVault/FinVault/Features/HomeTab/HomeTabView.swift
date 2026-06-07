@@ -86,7 +86,7 @@ struct HomeTabView: View {
                         )
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color.accentColor.opacity(0.30), Color.accentColor.opacity(0.03)],
+                                colors: [FinColors.accent.opacity(0.30), FinColors.accent.opacity(0.03)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -97,7 +97,7 @@ struct HomeTabView: View {
                             x: .value("Date", point.date),
                             y: .value("Balance", NSDecimalNumber(decimal: point.balance.amount).doubleValue)
                         )
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(FinColors.accent)
                         .interpolationMethod(.catmullRom)
                     }
                     .chartXAxis(.hidden)
@@ -110,7 +110,7 @@ struct HomeTabView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Color(.secondarySystemBackground))
+                    .fill(FinColors.surfaceElevated)
             )
         }
         .buttonStyle(.plain)
@@ -190,7 +190,7 @@ struct HomeTabView: View {
                         .padding(14)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(Color(.secondarySystemBackground))
+                                .fill(FinColors.surfaceElevated)
                         )
                     }
                     .buttonStyle(.plain)
@@ -276,7 +276,7 @@ private struct AvatarView: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.accentColor.opacity(0.16))
+                .fill(FinColors.accent.opacity(0.16))
             Text(initials)
                 .font(.system(.headline, design: .rounded, weight: .bold))
                 .foregroundStyle(.tint)
@@ -298,7 +298,7 @@ private struct NotificationBell: View {
                     .frame(width: 40, height: 40)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color(.secondarySystemBackground))
+                            .fill(FinColors.surfaceElevated)
                     )
                 if unread > 0 {
                     Text("\(min(unread, 9))")
@@ -306,7 +306,7 @@ private struct NotificationBell: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(Color.red))
+                        .background(Capsule().fill(FinColors.loss))
                         .offset(x: 6, y: -6)
                         .accessibilityHidden(true)
                 }
@@ -336,7 +336,7 @@ private struct DeltaPill: View {
             .padding(.vertical, 6)
             .background(
                 Capsule()
-                    .fill(Color.accentColor.opacity(0.14))
+                    .fill(FinColors.accent.opacity(0.14))
             )
             .foregroundStyle(.primary)
     }
@@ -356,7 +356,7 @@ private struct AccountCard: View {
                     .frame(width: 30, height: 30)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.accentColor.opacity(0.14))
+                            .fill(FinColors.accent.opacity(0.14))
                     )
                 Spacer()
             }
@@ -374,7 +374,7 @@ private struct AccountCard: View {
         .frame(width: 220, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color(.secondarySystemBackground))
+                .fill(FinColors.surfaceElevated)
         )
     }
 }
@@ -405,7 +405,7 @@ private struct OfferCard: View {
                             .frame(width: 28, height: 28)
                             .background(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(Color(.tertiarySystemBackground))
+                                    .fill(FinColors.surfaceElevated)
                             )
                     }
                     .buttonStyle(.plain)
@@ -417,14 +417,14 @@ private struct OfferCard: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(
-                        Capsule().fill(Color.accentColor.opacity(0.14))
+                        Capsule().fill(FinColors.accent.opacity(0.14))
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(14)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color(.secondarySystemBackground))
+                    .fill(FinColors.surfaceElevated)
             )
         }
         .buttonStyle(.plain)

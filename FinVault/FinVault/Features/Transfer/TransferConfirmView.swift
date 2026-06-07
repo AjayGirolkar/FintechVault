@@ -14,7 +14,7 @@ struct TransferConfirmView: View {
             if case .error(let error) = viewModel.state {
                 Text(error.errorDescription ?? "")
                     .font(.footnote)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(FinColors.loss)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 16)
                     .accessibilityIdentifier("transfer.confirm.error")
@@ -41,7 +41,7 @@ struct TransferConfirmView: View {
         .padding(20)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(.secondarySystemBackground))
+                .fill(FinColors.surfaceElevated)
         )
     }
 
@@ -54,7 +54,7 @@ struct TransferConfirmView: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemBackground))
+                .fill(FinColors.surfaceElevated)
         )
     }
 
@@ -85,7 +85,7 @@ struct TransferConfirmView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(.secondarySystemBackground))
+                .fill(FinColors.surfaceElevated)
         )
     }
 

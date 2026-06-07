@@ -53,6 +53,7 @@ private struct RootView: View {
             }
         }
         .preferredColorScheme(preferences.theme.colorScheme)
+        .tint(FinColors.accent)
         .onChange(of: scenePhase) { _, newValue in
             switch newValue {
             case .background:

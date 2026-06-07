@@ -65,7 +65,7 @@ struct SavedBillDetailView: View {
                     viewModel.tapRevokeAutopay()
                 } label: {
                     Label("Revoke autopay", systemImage: "lock.fill")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(FinColors.loss)
                 }
                 .accessibilityLabel("Revoke autopay mandate. Biometric authentication required.")
             } else {

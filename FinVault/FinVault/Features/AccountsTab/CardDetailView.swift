@@ -96,7 +96,7 @@ struct CardDetailView: View {
         }
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemBackground))
+                .fill(FinColors.surfaceElevated)
         )
     }
 
@@ -110,7 +110,7 @@ struct CardDetailView: View {
                 .padding(.vertical, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.accentColor)
+                        .fill(FinColors.accent)
                 )
                 .foregroundStyle(.white)
         }
@@ -165,7 +165,7 @@ struct CardDetailView: View {
                 .padding(.vertical, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color(.secondarySystemBackground))
+                        .fill(FinColors.surfaceElevated)
                 )
                 .foregroundStyle(.primary)
         }
@@ -348,7 +348,7 @@ private struct TransactionRow: View {
     var body: some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(.tertiarySystemBackground))
+                .fill(FinColors.surfaceElevated)
                 .frame(width: 38, height: 38)
                 .overlay(
                     Image(systemName: "creditcard")
@@ -367,7 +367,7 @@ private struct TransactionRow: View {
             Text(masked ? "₹••••" : txn.amount.formatted(locale: .init(identifier: "en_IN")))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-                .foregroundStyle(txn.direction == .debit ? Color.primary : Color.green)
+                .foregroundStyle(txn.direction == .debit ? Color.primary : FinColors.gain)
         }
         .padding(.vertical, 8)
         .accessibilityElement(children: .combine)

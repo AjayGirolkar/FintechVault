@@ -114,7 +114,7 @@ private struct BankAccountRow: View {
     var body: some View {
         HStack(spacing: 14) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(0.15))
+                .fill(FinColors.accentSoft)
                 .frame(width: 40, height: 40)
                 .overlay(
                     Image(systemName: symbol)
@@ -185,7 +185,7 @@ private struct NavigationRowButton: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Color.accentColor.opacity(0.14))
+                    .fill(FinColors.accentSoft)
                     .frame(width: 34, height: 34)
                     .overlay(
                         Image(systemName: systemImage)
@@ -201,7 +201,7 @@ private struct NavigationRowButton: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(Color(.tertiarySystemBackground)))
+                        .background(Capsule().fill(FinColors.surfaceElevated))
                 }
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))

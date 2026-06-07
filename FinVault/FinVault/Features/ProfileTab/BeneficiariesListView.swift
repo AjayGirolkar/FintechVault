@@ -108,11 +108,11 @@ private struct BeneficiaryRow: View {
         HStack(alignment: .center, spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(Color.accentColor.opacity(0.12))
+                    .fill(FinColors.accent.opacity(0.12))
                     .frame(width: 40, height: 40)
                 Text(initials)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(FinColors.accent)
             }
 
             VStack(alignment: .leading, spacing: 3) {

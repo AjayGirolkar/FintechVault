@@ -90,7 +90,7 @@ private struct AddressRow: View {
         Button(action: onEdit) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: address.isPrimary ? "star.fill" : "location")
-                    .foregroundStyle(address.isPrimary ? .orange : .secondary)
+                    .foregroundStyle(address.isPrimary ? FinColors.warning : .secondary)
                     .frame(width: 20)
                     .padding(.top, 2)
 
@@ -105,7 +105,7 @@ private struct AddressRow: View {
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(.orange, in: Capsule())
+                                .background(FinColors.warning, in: Capsule())
                         }
                     }
                     Text(formattedAddress)

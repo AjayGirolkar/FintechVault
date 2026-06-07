@@ -94,7 +94,7 @@ private struct GoalListRow: View {
                 .frame(width: 44, height: 44)
             Circle()
                 .trim(from: 0, to: goal.progressFraction)
-                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .stroke(FinColors.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .frame(width: 44, height: 44)
             Image(systemName: goal.icon)

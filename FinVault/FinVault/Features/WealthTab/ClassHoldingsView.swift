@@ -99,7 +99,7 @@ struct ClassHoldingsView: View {
                     HStack(spacing: 2) {
                         Image(systemName: isUp ? "arrow.up" : "arrow.down").font(.caption2.weight(.bold))
                         Text(String(format: "%.1f%%", abs(dayPct))).font(.caption.weight(.semibold))
-                    }.foregroundStyle(isUp ? .green : .red)
+                    }.foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
                     Text("All: \(String(format: "%.1f%%", abs(allPct)))").font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -141,7 +141,7 @@ struct HoldingRowView: View {
                     HStack(spacing: 3) {
                         Image(systemName: isUp ? "arrow.up" : "arrow.down").font(.caption2.weight(.bold))
                         Text(String(format: "%.1f%%", abs(holding.dayDeltaPercent))).font(.caption2.weight(.semibold))
-                    }.foregroundStyle(isUp ? .green : .red)
+                    }.foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
                 }
             }
             Text("\(formattedQty(holding.quantity)) \(holding.quantityUnit) @ \(holding.currentPrice.formatted(locale: Locale(identifier: "en_IN")))")

@@ -54,7 +54,7 @@ struct ConfirmDeleteAccountView: View {
                 VStack(spacing: 24) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 56))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(FinColors.loss)
                         .padding(.top, 32)
 
                     VStack(spacing: 8) {
@@ -70,7 +70,7 @@ struct ConfirmDeleteAccountView: View {
                         VStack(alignment: .leading, spacing: 10) {
                             Label("Outstanding Dues", systemImage: "exclamationmark.circle.fill")
                                 .font(.subheadline.bold())
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(FinColors.warning)
 
                             ForEach(blockingDues, id: \.self) { due in
                                 HStack(spacing: 8) {
@@ -85,10 +85,10 @@ struct ConfirmDeleteAccountView: View {
 
                             Text("Clear all dues before deleting your account.")
                                 .font(.caption)
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(FinColors.warning)
                         }
                         .padding()
-                        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .background(FinColors.warning.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                 }
                 .padding(.horizontal, 24)
@@ -102,7 +102,7 @@ struct ConfirmDeleteAccountView: View {
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Color.red, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .background(FinColors.loss, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .foregroundStyle(.white)
                 }
                 .disabled(!blockingDues.isEmpty)

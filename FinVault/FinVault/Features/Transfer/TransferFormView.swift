@@ -46,7 +46,7 @@ struct TransferFormView: View {
                 Section {
                     Text(validation.errorDescription ?? "")
                         .font(.footnote)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(FinColors.loss)
                         .accessibilityIdentifier("transfer.form.validation")
                 }
             }

@@ -48,7 +48,7 @@ struct RevealSensitiveFieldSheetView: View {
             Spacer()
             Image(systemName: "faceid")
                 .font(.system(size: 60))
-                .foregroundColor(.accentColor)
+                .foregroundColor(FinColors.accent)
                 .symbolEffect(.pulse)
             VStack(spacing: 8) {
                 Text("Face ID Required")
@@ -72,7 +72,7 @@ struct RevealSensitiveFieldSheetView: View {
             VStack(spacing: 20) {
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: 36))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(FinColors.gain)
 
                 Text(value)
                     .font(.system(size: 26, weight: .semibold, design: .monospaced))
@@ -111,7 +111,7 @@ struct RevealSensitiveFieldSheetView: View {
             Spacer()
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 52))
-                .foregroundStyle(.orange)
+                .foregroundStyle(FinColors.warning)
             VStack(spacing: 8) {
                 Text("Authentication Failed")
                     .font(.title3.bold())
@@ -140,7 +140,7 @@ struct RevealSensitiveFieldSheetView: View {
             Circle()
                 .trim(from: 0, to: CGFloat(viewModel.secondsRemaining) / 15.0)
                 .stroke(
-                    Color.accentColor,
+                    FinColors.accent,
                     style: StrokeStyle(lineWidth: 3, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))

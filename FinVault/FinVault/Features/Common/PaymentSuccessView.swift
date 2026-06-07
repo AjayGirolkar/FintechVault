@@ -24,7 +24,7 @@ struct PaymentSuccessView: View {
         VStack(spacing: 12) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 72))
-                .foregroundStyle(.green)
+                .foregroundStyle(FinColors.gain)
                 .symbolEffect(.bounce, options: .speed(0.6))
             Text("Payment Successful")
                 .font(.title2.bold())
@@ -54,7 +54,7 @@ struct PaymentSuccessView: View {
             Divider().padding(.horizontal)
             receiptRow("Account", value: "•••\(receipt.sourceAccountSuffix)")
         }
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .background(FinColors.surfaceElevated, in: RoundedRectangle(cornerRadius: 14))
     }
 
     @ViewBuilder

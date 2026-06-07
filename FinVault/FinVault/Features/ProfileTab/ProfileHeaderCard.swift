@@ -7,11 +7,11 @@ struct ProfileHeaderCard: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(Color.accentColor.opacity(0.15))
+                    .fill(FinColors.accent.opacity(0.15))
                     .frame(width: 72, height: 72)
                 Text(initials)
                     .font(.title.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(FinColors.accent)
             }
             VStack(spacing: 4) {
                 Text(profile.fullName)
@@ -35,7 +35,7 @@ struct ProfileHeaderCard: View {
         .padding(.horizontal, 16)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+                .fill(FinColors.surfaceElevated)
         )
     }
 
@@ -58,10 +58,10 @@ struct ProfileHeaderCard: View {
 
     private var kycColor: Color {
         switch profile.kycStatus {
-        case .full:     return .green
+        case .full:     return FinColors.gain
         case .minimum:  return Color(hue: 0.13, saturation: 0.85, brightness: 0.78)
-        case .pending:  return .orange
-        case .rejected: return .red
+        case .pending:  return FinColors.warning
+        case .rejected: return FinColors.loss
         }
     }
 }

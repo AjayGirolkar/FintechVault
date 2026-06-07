@@ -95,7 +95,7 @@ struct SendMoneyUPIView: View {
                     HStack { Spacer(); ProgressView(); Spacer() }
                 } else if let name = viewModel.resolvedName {
                     HStack {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(FinColors.gain)
                         Text(name).foregroundStyle(.secondary)
                     }
                 }
@@ -117,7 +117,7 @@ struct SendMoneyUPIView: View {
                 }
             }
             if case .loading = viewModel.state { ProgressView() }
-            if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(.red) }
+            if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(FinColors.loss) }
         }
         .navigationTitle("Pay to UPI ID")
         .navigationBarTitleDisplayMode(.inline)
@@ -229,7 +229,7 @@ struct RequestMoneyView: View {
             Section("Amount") { TextField("₹0", text: $viewModel.amount).keyboardType(.decimalPad) }
             Section("Note (optional)") { TextField("Reason", text: $viewModel.note) }
             if case .loading = viewModel.state { ProgressView() }
-            if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(.red) }
+            if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(FinColors.loss) }
             Section { Button("Request Money") { Task { await viewModel.request() } }.disabled(viewModel.fromVPA.isEmpty || viewModel.amount.isEmpty) }
         }
         .navigationTitle("Request Money")
@@ -412,7 +412,7 @@ struct BillFetchView: View {
                 Button("Fetch Bill") { Task { await viewModel.fetch() } }
                     .disabled(viewModel.consumerNumber.isEmpty)
                 if case .loading = viewModel.state { ProgressView() }
-                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(.red) }
+                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(FinColors.loss) }
             }
         }
         .navigationTitle(viewModel.billerName)
@@ -497,7 +497,7 @@ struct BillPaymentView: View {
             Section {
                 Button("Pay Bill") { Task { await viewModel.pay() } }
                 if case .loading = viewModel.state { ProgressView() }
-                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(.red) }
+                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(FinColors.loss) }
             }
         }
         .navigationTitle("Pay Bill")
@@ -545,7 +545,7 @@ struct RechargeHomeView: View {
                 if viewModel.isDetecting { ProgressView() }
                 else if let op = viewModel.detectedOperator {
                     HStack {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(FinColors.gain)
                         Text(op.name)
                     }
                 }
@@ -702,7 +702,7 @@ struct RechargeCheckoutView: View {
             Section {
                 Button("Recharge \(viewModel.plan.amount.formatted())") { Task { await viewModel.recharge() } }
                 if case .loading = viewModel.state { ProgressView() }
-                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(.red) }
+                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(FinColors.loss) }
             }
         }
         .navigationTitle("Recharge")
@@ -852,14 +852,14 @@ struct TrainResultsView: View {
                                     VStack(spacing: 2) {
                                         Text(cls.code.rawValue).font(.caption.bold())
                                         switch cls.availability {
-                                        case .available(let n): Text("Avbl \(n)").font(.caption2).foregroundStyle(.green)
-                                        case .waitlisted(let n): Text("WL \(n)").font(.caption2).foregroundStyle(.orange)
+                                        case .available(let n): Text("Avbl \(n)").font(.caption2).foregroundStyle(FinColors.gain)
+                                        case .waitlisted(let n): Text("WL \(n)").font(.caption2).foregroundStyle(FinColors.warning)
                                         case .notAvailable: Text("N/A").font(.caption2).foregroundStyle(.secondary)
                                         }
                                         Text(cls.fare.formatted()).font(.caption2)
                                     }
                                     .padding(8)
-                                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 8))
+                                    .background(FinColors.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -963,7 +963,7 @@ struct TrainBookingReviewView: View {
             Section {
                 Button("Book & Pay") { Task { await viewModel.book() } }
                     .disabled(viewModel.passengers.contains { $0.name.isEmpty })
-                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(.red) }
+                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(FinColors.loss) }
             }
         }
         .navigationTitle("Booking Review")
@@ -1090,7 +1090,7 @@ struct FlightResultsView: View {
                                     Text(seg.arrival.formatted(.dateTime.hour().minute()))
                                     Text("· \(option.totalDurationMinutes / 60)h \(option.totalDurationMinutes % 60)m").font(.caption).foregroundStyle(.secondary)
                                     Spacer()
-                                    if option.seatsLeft <= 5 { Text("\(option.seatsLeft) left").font(.caption).foregroundStyle(.orange) }
+                                    if option.seatsLeft <= 5 { Text("\(option.seatsLeft) left").font(.caption).foregroundStyle(FinColors.warning) }
                                 }
                             }
                         }
@@ -1176,7 +1176,7 @@ struct FlightBookingReviewView: View {
             Section {
                 Button("Book & Pay") { Task { await viewModel.book() } }
                     .disabled(viewModel.passengers.contains { $0.name.isEmpty })
-                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(.red) }
+                if case .error(let e) = viewModel.state { Text(e.localizedDescription).foregroundStyle(FinColors.loss) }
             }
         }
         .navigationTitle("Booking Review")
@@ -1195,7 +1195,7 @@ struct BookingConfirmationView: View {
             Spacer()
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 72))
-                .foregroundStyle(.green)
+                .foregroundStyle(FinColors.gain)
             Text("Booking Confirmed!")
                 .font(.title.bold())
             Text(booking.totalFare.formatted())
@@ -1469,7 +1469,7 @@ struct QRScannerView: View {
                 Spacer()
                 if let err = errorMessage {
                     Text(err)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(FinColors.loss)
                         .padding()
                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
                         .padding(.bottom, 24)

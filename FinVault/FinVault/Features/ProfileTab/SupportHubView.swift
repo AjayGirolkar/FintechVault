@@ -17,7 +17,7 @@ struct SupportHubView: View {
     private var contactSection: some View {
         Section("Contact Us") {
             contactRow(
-                icon: "message.fill", iconColor: .green,
+                icon: "message.fill", iconColor: FinColors.gain,
                 title: "Live Chat", subtitle: "Avg. wait: 2 mins",
                 action: {}
             )
@@ -27,7 +27,7 @@ struct SupportHubView: View {
                 action: {}
             )
             contactRow(
-                icon: "ticket.fill", iconColor: .orange,
+                icon: "ticket.fill", iconColor: FinColors.warning,
                 title: "Submit a Ticket", subtitle: "Email response within 24 hours",
                 action: { viewModel.openTicket() }
             )

@@ -66,13 +66,13 @@ private struct MandateRow: View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(mandate.status == .active
-                      ? Color.accentColor.opacity(0.14)
-                      : Color(.tertiarySystemBackground))
+                      ? FinColors.accentSoft
+                      : FinColors.surfaceElevated)
                 .frame(width: 38, height: 38)
                 .overlay(
                     Image(systemName: mandate.billerIcon)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(mandate.status == .active ? Color.accentColor : .secondary)
+                        .foregroundStyle(mandate.status == .active ? FinColors.accent : .secondary)
                 )
             VStack(alignment: .leading, spacing: 2) {
                 Text(mandate.billerName)
@@ -98,9 +98,9 @@ private struct StatusBadge: View {
             .padding(.vertical, 3)
             .background(
                 Capsule().fill(status == .active
-                               ? Color.green.opacity(0.14)
-                               : Color(.tertiarySystemBackground))
+                               ? FinColors.gain.opacity(0.14)
+                               : FinColors.surfaceElevated)
             )
-            .foregroundStyle(status == .active ? Color.green : Color.secondary)
+            .foregroundStyle(status == .active ? FinColors.gain : Color.secondary)
     }
 }

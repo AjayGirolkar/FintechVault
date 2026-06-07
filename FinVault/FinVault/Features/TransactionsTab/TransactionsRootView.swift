@@ -281,8 +281,8 @@ private extension PaymentReceipt.Kind {
 
     var tintColor: Color {
         switch self {
-        case .upiSend:      return .orange
-        case .upiCollect:   return .green
+        case .upiSend:      return FinColors.warning
+        case .upiCollect:   return FinColors.gain
         case .bankTransfer: return .blue
         case .billPayment:  return .purple
         case .recharge:     return .yellow

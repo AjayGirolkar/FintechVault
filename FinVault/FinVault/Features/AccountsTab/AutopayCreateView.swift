@@ -42,7 +42,7 @@ struct AutopayCreateView: View {
         Section("Biller") {
             HStack(spacing: 12) {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.accentColor.opacity(0.14))
+                    .fill(FinColors.accentSoft)
                     .frame(width: 36, height: 36)
                     .overlay(
                         Image(systemName: viewModel.billerIcon)
@@ -117,7 +117,7 @@ struct AutopayCreateView: View {
                 .padding(24)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color(.systemBackground))
+                        .fill(FinColors.surface)
                 )
         }
     }

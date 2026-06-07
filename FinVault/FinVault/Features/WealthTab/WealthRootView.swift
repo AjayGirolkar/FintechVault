@@ -89,11 +89,11 @@ struct WealthRootView: View {
                 Spacer()
                 let isUp = s.netWorthDelta.amount >= 0
                 Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
-                    .foregroundStyle(isUp ? .green : .red)
+                    .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
                     .font(.caption.weight(.bold))
                 Text(String(format: "%.1f%%", abs(s.allTimeDeltaPercent)))
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(isUp ? .green : .red)
+                    .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
             }
 
             Text(maskedMoney(s.netWorth))
@@ -110,7 +110,7 @@ struct WealthRootView: View {
 
             if !s.netWorthHistory.isEmpty {
                 let isUp = s.netWorthDelta.amount >= 0
-                let chartColor: Color = isUp ? .green : .red
+                let chartColor: Color = isUp ? FinColors.gain : FinColors.loss
                 Chart(s.netWorthHistory, id: \.date) { point in
                     AreaMark(x: .value("Date", point.date), y: .value("₹", point.price))
                         .foregroundStyle(LinearGradient(colors: [chartColor.opacity(0.25), chartColor.opacity(0.03)],
@@ -127,7 +127,7 @@ struct WealthRootView: View {
             }
         }
         .padding(18)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(FinColors.surfaceElevated))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Net worth \(maskedMoney(s.netWorth)), \(s.netWorthDelta.amount >= 0 ? "up" : "down") \(String(format: "%.2f%%", abs(s.netWorthDeltaPercent))) today. Tracker only.")
     }
@@ -139,7 +139,7 @@ struct WealthRootView: View {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.accentColor.opacity(0.14))
+                        .fill(FinColors.accent.opacity(0.14))
                         .frame(width: 44, height: 44)
                     Image(systemName: "sparkles")
                         .font(.headline.weight(.semibold))
@@ -161,7 +161,7 @@ struct WealthRootView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(.secondarySystemBackground)))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FinColors.surfaceElevated))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Analyze portfolio with AI. Not financial advice.")
@@ -177,10 +177,10 @@ struct WealthRootView: View {
             HStack(spacing: 4) {
                 Image(systemName: isUp ? "arrow.up" : "arrow.down")
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(isUp ? .green : .red)
+                    .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
                 Text(maskedMoney(delta))
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(isUp ? .green : .red)
+                    .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
                 Text(String(format: "%.2f%%", abs(pct)))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -209,7 +209,7 @@ struct WealthRootView: View {
                     donutLegend(s.assetClasses.filter { $0.currentValue.amount > 0 })
                 }
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(.secondarySystemBackground)))
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FinColors.surfaceElevated))
             }
         }
     }
@@ -333,7 +333,7 @@ struct WealthRootView: View {
                             }
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
-                            .background(Capsule().fill(Color.accentColor.opacity(0.12)))
+                            .background(Capsule().fill(FinColors.accent.opacity(0.12)))
                             .foregroundStyle(.tint)
                         }
                         .buttonStyle(.plain)
@@ -368,7 +368,7 @@ private struct AssetClassCard: View {
                 Image(systemName: summary.assetClass.systemImage)
                     .font(.caption.weight(.semibold))
                     .frame(width: 28, height: 28)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.accentColor.opacity(0.14)))
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(FinColors.accent.opacity(0.14)))
                 Spacer()
                 let isUp = summary.dayDelta.amount >= 0
                 HStack(spacing: 2) {
@@ -377,7 +377,7 @@ private struct AssetClassCard: View {
                     Text(String(format: "%.1f%%", abs(summary.dayDeltaPercent)))
                         .font(.caption2.weight(.semibold))
                 }
-                .foregroundStyle(isUp ? .green : .red)
+                .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
             }
             Text(summary.assetClass.displayName)
                 .font(.caption.weight(.medium))
@@ -390,7 +390,7 @@ private struct AssetClassCard: View {
                 let isUp = summary.dayDelta.amount >= 0
                 Chart(Array(summary.sparkline.enumerated()), id: \.offset) { idx, val in
                     LineMark(x: .value("i", idx), y: .value("v", val))
-                        .foregroundStyle(isUp ? Color.green : Color.red)
+                        .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
                         .interpolationMethod(.catmullRom)
                 }
                 .chartXAxis(.hidden)
@@ -401,7 +401,7 @@ private struct AssetClassCard: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FinColors.surfaceElevated))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(summary.assetClass.displayName), \(masked ? "amount hidden" : summary.currentValue.formatted(locale: Locale(identifier: "en_IN"))), \(summary.dayDelta.amount >= 0 ? "up" : "down") \(String(format: "%.1f%%", abs(summary.dayDeltaPercent))) today")
     }
@@ -414,7 +414,7 @@ private struct SIPRowView: View {
     var body: some View {
         HStack {
             Circle()
-                .fill(Color.accentColor.opacity(0.16))
+                .fill(FinColors.accent.opacity(0.16))
                 .frame(width: 36, height: 36)
                 .overlay(Image(systemName: "chart.pie").font(.caption).foregroundStyle(.tint))
             VStack(alignment: .leading, spacing: 2) {
@@ -427,11 +427,11 @@ private struct SIPRowView: View {
             }
             Spacer()
             Circle()
-                .fill(sip.isActive ? Color.green : Color.orange)
+                .fill(sip.isActive ? FinColors.gain : Color.orange)
                 .frame(width: 8, height: 8)
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(FinColors.surfaceElevated))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(sip.fundName), \(masked ? "amount hidden" : sip.monthlyAmount.formatted(locale: Locale(identifier: "en_IN"))) per month, \(sip.completedInstallments) of \(sip.totalInstallments) installments, \(sip.status.displayLabel)")
     }
@@ -449,7 +449,7 @@ private struct GoalRowView: View {
                     .frame(width: 44, height: 44)
                 Circle()
                     .trim(from: 0, to: goal.progressFraction)
-                    .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .stroke(FinColors.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .frame(width: 44, height: 44)
                 Image(systemName: goal.icon)
@@ -477,7 +477,7 @@ private struct GoalRowView: View {
                 .foregroundStyle(.tertiary)
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(FinColors.surfaceElevated))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(goal.name) goal, \(Int(goal.progressFraction * 100))% complete")
     }

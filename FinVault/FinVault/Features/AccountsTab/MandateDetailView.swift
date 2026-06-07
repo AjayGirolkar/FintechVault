@@ -34,7 +34,7 @@ struct MandateDetailView: View {
             Section {
                 HStack(spacing: 14) {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.accentColor.opacity(0.14))
+                        .fill(FinColors.accentSoft)
                         .frame(width: 48, height: 48)
                         .overlay(
                             Image(systemName: mandate.billerIcon)
@@ -84,7 +84,7 @@ struct MandateDetailView: View {
                             }
                             Text("Revoke autopay")
                         }
-                        .foregroundStyle(.red)
+                        .foregroundStyle(FinColors.loss)
                     }
                     .disabled(viewModel.isRevoking)
                     .accessibilityLabel("Revoke autopay mandate. Biometric authentication required.")
@@ -121,9 +121,9 @@ private struct StatusBadge: View {
             .padding(.vertical, 3)
             .background(
                 Capsule().fill(status == .active
-                               ? Color.green.opacity(0.14)
-                               : Color(.tertiarySystemBackground))
+                               ? FinColors.gain.opacity(0.14)
+                               : FinColors.surfaceElevated)
             )
-            .foregroundStyle(status == .active ? Color.green : Color.secondary)
+            .foregroundStyle(status == .active ? FinColors.gain : Color.secondary)
     }
 }

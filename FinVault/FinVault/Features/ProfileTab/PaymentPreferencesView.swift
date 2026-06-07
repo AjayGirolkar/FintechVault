@@ -109,7 +109,7 @@ struct PaymentPreferencesView: View {
     private var savedBanner: some View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+                .foregroundStyle(FinColors.gain)
             Text("Preferences saved")
                 .fontWeight(.medium)
         }

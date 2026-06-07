@@ -15,7 +15,7 @@ struct SIPsListView: View {
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(Color(.systemBackground)).shadow(radius: 4))
+                        .background(Capsule().fill(FinColors.surface).shadow(radius: 4))
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .onAppear {
                             Task {
@@ -119,7 +119,7 @@ struct SIPsListView: View {
             } label: {
                 Label("Resume", systemImage: "play.fill")
             }
-            .tint(.green)
+            .tint(FinColors.gain)
             Button(role: .destructive) {
                 Task { await viewModel.cancel(sipID: sip.id) }
             } label: {

@@ -57,7 +57,7 @@ struct HoldingDetailView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            .foregroundStyle(isUp ? .green : .red)
+            .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
         }
         .padding(.top, 8)
     }
@@ -74,11 +74,11 @@ struct HoldingDetailView: View {
                 Chart(filtered, id: \.date) { point in
                     AreaMark(x: .value("Date", point.date), y: .value("₹", point.price))
                         .foregroundStyle(LinearGradient(
-                            colors: [(isUp ? Color.green : Color.red).opacity(0.2), .clear],
+                            colors: [(isUp ? FinColors.gain : FinColors.loss).opacity(0.2), .clear],
                             startPoint: .top, endPoint: .bottom))
                         .interpolationMethod(.catmullRom)
                     LineMark(x: .value("Date", point.date), y: .value("₹", point.price))
-                        .foregroundStyle(isUp ? Color.green : Color.red)
+                        .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
                         .interpolationMethod(.catmullRom)
                 }
                 .chartXAxis(.hidden)
@@ -88,7 +88,7 @@ struct HoldingDetailView: View {
             }
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FinColors.surfaceElevated))
     }
 
     private var periodPicker: some View {
@@ -102,7 +102,7 @@ struct HoldingDetailView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(viewModel.selectedPeriod == period
-                            ? Capsule().fill(Color.accentColor)
+                            ? Capsule().fill(FinColors.accent)
                             : Capsule().fill(Color.clear))
                         .foregroundStyle(viewModel.selectedPeriod == period ? .white : .secondary)
                 }
@@ -125,7 +125,7 @@ struct HoldingDetailView: View {
             infoRow(label: "Current", value: holding.currentValue.formatted(locale: Locale(identifier: "en_IN")))
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FinColors.surfaceElevated))
     }
 
     private func pnlCard(_ holding: Holding) -> some View {
@@ -148,13 +148,13 @@ struct HoldingDetailView: View {
                     Text(String(format: "(%.1f%%)", pnlPct))
                         .font(.subheadline)
                 }
-                .foregroundStyle(isUp ? .green : .red)
+                .foregroundStyle(isUp ? FinColors.gain : FinColors.loss)
             }
             Spacer()
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .fill((isUp ? Color.green : Color.red).opacity(0.08)))
+            .fill((isUp ? FinColors.gain : FinColors.loss).opacity(0.08)))
     }
 
     private func linkedSIPsSection(_ sips: [SIP]) -> some View {
@@ -173,7 +173,7 @@ struct HoldingDetailView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FinColors.surfaceElevated))
     }
 
     private var ctaRow: some View {
@@ -184,7 +184,7 @@ struct HoldingDetailView: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.accentColor))
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(FinColors.accent))
                     .foregroundStyle(.white)
             }
             .buttonStyle(.plain)
@@ -196,7 +196,7 @@ struct HoldingDetailView: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.secondarySystemBackground)))
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(FinColors.surfaceElevated))
                     .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
@@ -241,7 +241,7 @@ private struct SIPRowView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Circle().fill(sip.isActive ? Color.green : Color.orange).frame(width: 8, height: 8)
+            Circle().fill(sip.isActive ? FinColors.gain : Color.orange).frame(width: 8, height: 8)
         }
         .padding(.vertical, 4)
     }

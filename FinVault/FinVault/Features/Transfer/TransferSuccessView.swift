@@ -9,11 +9,11 @@ struct TransferSuccessView: View {
             Spacer()
             ZStack {
                 Circle()
-                    .fill(Color.green.opacity(0.15))
+                    .fill(FinColors.gain.opacity(0.15))
                     .frame(width: 96, height: 96)
                 Image(systemName: "checkmark")
                     .font(.system(size: 42, weight: .bold))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(FinColors.gain)
             }
             Text("Transfer sent")
                 .font(.system(.title, design: .rounded, weight: .bold))

@@ -26,7 +26,7 @@ struct StatementDetailView: View {
                 } label: {
                     HStack {
                         Label("Download PDF", systemImage: "arrow.down.doc.fill")
-                            .foregroundStyle(statement.isPDFAvailable ? Color.accentColor : Color.secondary)
+                            .foregroundStyle(statement.isPDFAvailable ? FinColors.accent : Color.secondary)
                         Spacer()
                         if !statement.isPDFAvailable {
                             Text("Not available")

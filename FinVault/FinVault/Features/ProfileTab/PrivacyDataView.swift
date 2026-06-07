@@ -121,7 +121,7 @@ struct PrivacyDataView: View {
         VStack(spacing: 4) {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(FinColors.gain)
                 Text("Export requested")
                     .fontWeight(.medium)
             }

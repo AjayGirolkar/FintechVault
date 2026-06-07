@@ -13,7 +13,7 @@ struct OnboardingView: View {
         .tabViewStyle(.page)
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .overlay(alignment: .bottom) { footer }
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .background(FinColors.surface.ignoresSafeArea())
         .accessibilityIdentifier("onboarding.view")
     }
 

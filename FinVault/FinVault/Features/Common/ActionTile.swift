@@ -14,7 +14,7 @@ struct ActionTile: View {
                     .frame(width: 34, height: 34)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.accentColor.opacity(0.14))
+                            .fill(FinColors.accent.opacity(0.14))
                     )
                 Text(title)
                     .font(.subheadline.weight(.semibold))
@@ -34,7 +34,7 @@ struct ActionTile: View {
             .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color(.secondarySystemBackground))
+                    .fill(FinColors.surfaceElevated)
             )
         }
         .buttonStyle(.plain)

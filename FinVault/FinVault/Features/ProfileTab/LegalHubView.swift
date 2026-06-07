@@ -21,7 +21,7 @@ struct LegalHubView: View {
                 legalRow(
                     "Open Source Licences",
                     icon: "books.vertical.fill",
-                    iconColor: .orange
+                    iconColor: FinColors.warning
                 ) { onNavigate(.legalLicences) }
             } footer: {
                 Text("FinVault v1.0 · © 2026 FinVault Technologies Pvt. Ltd. All rights reserved.")

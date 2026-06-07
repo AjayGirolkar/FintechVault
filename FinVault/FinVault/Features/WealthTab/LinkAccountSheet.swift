@@ -67,7 +67,7 @@ struct LinkAccountSheet: View {
             if let error {
                 Text(error)
                     .font(.subheadline)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(FinColors.loss)
             }
 
             Spacer()
@@ -83,7 +83,7 @@ struct LinkAccountSheet: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.accentColor))
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(FinColors.accent))
                 .foregroundStyle(.white)
             }
             .buttonStyle(.plain)
@@ -105,7 +105,7 @@ struct LinkAccountSheet: View {
             Spacer()
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 64))
-                .foregroundStyle(.green)
+                .foregroundStyle(FinColors.gain)
             VStack(spacing: 8) {
                 Text("\(kind.displayName) linked!")
                     .font(.title2.weight(.bold))

@@ -13,7 +13,7 @@ struct SIPDetailView: View {
                     Text(msg)
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 16).padding(.vertical, 10)
-                        .background(Capsule().fill(Color(.systemBackground)).shadow(radius: 4))
+                        .background(Capsule().fill(FinColors.surface).shadow(radius: 4))
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .onAppear {
                             Task { try? await Task.sleep(for: .seconds(2)); viewModel.toastMessage = nil }
@@ -65,7 +65,7 @@ struct SIPDetailView: View {
             }
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FinColors.surfaceElevated))
     }
 
     private func progressCard(_ sip: SIP) -> some View {
@@ -89,7 +89,7 @@ struct SIPDetailView: View {
                 .accessibilityValue("\(Int(fraction * 100))% complete, \(sip.completedInstallments) of \(sip.totalInstallments) installments")
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FinColors.surfaceElevated))
     }
 
     @ViewBuilder
@@ -100,10 +100,10 @@ struct SIPDetailView: View {
                     Task { await viewModel.pause() }
                 }
             } else if case .paused = sip.status {
-                actionButton(title: "Resume SIP", color: .green, systemImage: "play.fill") {
+                actionButton(title: "Resume SIP", color: FinColors.gain, systemImage: "play.fill") {
                     Task { await viewModel.resume() }
                 }
-                actionButton(title: "Cancel SIP", color: .red, systemImage: "xmark.circle.fill") {
+                actionButton(title: "Cancel SIP", color: FinColors.loss, systemImage: "xmark.circle.fill") {
                     Task { await viewModel.cancel() }
                 }
             }

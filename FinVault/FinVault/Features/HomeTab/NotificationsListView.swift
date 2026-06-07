@@ -48,7 +48,7 @@ private struct NotificationRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Circle()
-                .fill(notification.isRead ? Color.secondary.opacity(0.25) : Color.accentColor)
+                .fill(notification.isRead ? Color.secondary.opacity(0.25) : FinColors.accent)
                 .frame(width: 8, height: 8)
                 .padding(.top, 6)
 

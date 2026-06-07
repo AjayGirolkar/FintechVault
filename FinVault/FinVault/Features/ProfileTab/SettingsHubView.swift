@@ -15,14 +15,14 @@ struct SettingsHubView: View {
 
                 settingsRow(
                     icon: "lock.shield.fill",
-                    iconColor: .green,
+                    iconColor: FinColors.gain,
                     title: "Security",
                     subtitle: "Key rotation, audit log, attestation"
                 ) { viewModel.openSecurity() }
 
                 settingsRow(
                     icon: "indianrupeesign.circle.fill",
-                    iconColor: .orange,
+                    iconColor: FinColors.warning,
                     title: "Payment Preferences",
                     subtitle: "UPI ID, transaction limits"
                 ) { viewModel.openPayments() }

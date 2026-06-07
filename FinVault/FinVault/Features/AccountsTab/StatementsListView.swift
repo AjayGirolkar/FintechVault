@@ -41,7 +41,7 @@ private struct StatementRow: View {
     var body: some View {
         HStack(spacing: 14) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(0.12))
+                .fill(FinColors.accentSoft)
                 .frame(width: 38, height: 38)
                 .overlay(
                     Image(systemName: "doc.text.fill")

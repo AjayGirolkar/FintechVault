@@ -32,14 +32,14 @@ struct TransferOTPView: View {
                 .padding()
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color(.secondarySystemBackground))
+                        .fill(FinColors.surfaceElevated)
                 )
                 .accessibilityIdentifier("transfer.otp.field")
 
             if let error = viewModel.error {
                 Text(error.errorDescription ?? "")
                     .font(.footnote)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(FinColors.loss)
                     .accessibilityIdentifier("transfer.otp.error")
             }
 

@@ -20,7 +20,7 @@ struct UnlockView: View {
             if let error = viewModel.error {
                 Text(error.errorDescription ?? "")
                     .font(.footnote)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(FinColors.loss)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
                     .accessibilityIdentifier("unlock.error")
@@ -55,7 +55,7 @@ struct UnlockView: View {
             Spacer().frame(height: 44)
             #endif
         }
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .background(FinColors.surface.ignoresSafeArea())
         .accessibilityIdentifier("unlock.view")
         .task { await viewModel.onAppear() }
     }

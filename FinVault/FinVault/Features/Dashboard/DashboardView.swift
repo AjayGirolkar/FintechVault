@@ -74,7 +74,7 @@ struct DashboardView: View {
                     )
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color.accentColor.opacity(0.35), Color.accentColor.opacity(0.02)],
+                            colors: [FinColors.accent.opacity(0.35), FinColors.accent.opacity(0.02)],
                             startPoint: .top, endPoint: .bottom
                         )
                     )
@@ -84,7 +84,7 @@ struct DashboardView: View {
                         x: .value("Date", point.date),
                         y: .value("Balance", NSDecimalNumber(decimal: point.balance.amount).doubleValue)
                     )
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(FinColors.accent)
                     .interpolationMethod(.catmullRom)
                 }
                 .chartXAxis(.hidden)
@@ -96,7 +96,7 @@ struct DashboardView: View {
         .padding(20)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(.secondarySystemBackground))
+                .fill(FinColors.surfaceElevated)
         )
     }
 
@@ -124,7 +124,7 @@ private struct AccountRow: View {
     var body: some View {
         HStack(spacing: 14) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(0.15))
+                .fill(FinColors.accent.opacity(0.15))
                 .frame(width: 40, height: 40)
                 .overlay(
                     Image(systemName: symbol)
@@ -145,7 +145,7 @@ private struct AccountRow: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(.secondarySystemBackground))
+                .fill(FinColors.surfaceElevated)
         )
     }
 

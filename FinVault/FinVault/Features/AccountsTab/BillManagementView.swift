@@ -174,16 +174,16 @@ private struct DateCell: View {
 
             Text(date, format: .dateTime.day())
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isSelected ? .white : (calendar.isDateInToday(date) ? .accentColor : .primary))
+                .foregroundStyle(isSelected ? .white : (calendar.isDateInToday(date) ? FinColors.accent : .primary))
 
             Circle()
-                .fill(hasDot ? (isSelected ? Color.white : Color.accentColor) : Color.clear)
+                .fill(hasDot ? (isSelected ? Color.white : FinColors.accent) : Color.clear)
                 .frame(width: 5, height: 5)
         }
         .frame(width: 38, height: 58)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isSelected ? Color.accentColor : Color.clear)
+                .fill(isSelected ? FinColors.accent : Color.clear)
         )
         .accessibilityLabel("\(date.formatted(date: .abbreviated, time: .omitted))\(hasDot ? ", bill due" : "")")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -199,7 +199,7 @@ private struct UpcomingBillRow: View {
     var body: some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(.tertiarySystemBackground))
+                .fill(FinColors.surfaceElevated)
                 .frame(width: 38, height: 38)
                 .overlay(
                     Image(systemName: billerIcon)
@@ -259,7 +259,7 @@ private struct SavedBillRow: View {
     var body: some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(.tertiarySystemBackground))
+                .fill(FinColors.surfaceElevated)
                 .frame(width: 38, height: 38)
                 .overlay(
                     Image(systemName: "doc.text.fill")

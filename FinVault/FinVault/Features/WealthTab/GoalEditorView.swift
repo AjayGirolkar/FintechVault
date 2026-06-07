@@ -18,7 +18,7 @@ struct GoalEditorView: View {
                                     .frame(width: 44, height: 44)
                                     .background(
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .fill(viewModel.icon == iconName ? Color.accentColor : Color(.secondarySystemBackground))
+                                            .fill(viewModel.icon == iconName ? FinColors.accent : FinColors.surfaceElevated)
                                     )
                                     .foregroundStyle(viewModel.icon == iconName ? .white : .secondary)
                             }
@@ -57,7 +57,7 @@ struct GoalEditorView: View {
                 Section {
                     Text(error)
                         .font(.subheadline)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(FinColors.loss)
                 }
             }
         }

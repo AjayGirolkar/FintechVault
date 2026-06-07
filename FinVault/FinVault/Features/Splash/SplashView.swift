@@ -6,7 +6,7 @@ struct SplashView: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color.accentColor, Color.accentColor.opacity(0.55)],
+                colors: [FinColors.accent, FinColors.accent.opacity(0.55)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )

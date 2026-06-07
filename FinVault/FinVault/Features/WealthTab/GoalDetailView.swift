@@ -28,7 +28,7 @@ struct GoalDetailView: View {
                     Text(msg)
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 16).padding(.vertical, 10)
-                        .background(Capsule().fill(Color(.systemBackground)).shadow(radius: 4))
+                        .background(Capsule().fill(FinColors.surface).shadow(radius: 4))
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .onAppear {
                             Task { try? await Task.sleep(for: .seconds(2)); viewModel.toastMessage = nil }
@@ -96,7 +96,7 @@ struct GoalDetailView: View {
                     .frame(width: 140, height: 140)
                 Circle()
                     .trim(from: 0, to: goal.progressFraction)
-                    .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .stroke(FinColors.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .frame(width: 140, height: 140)
                     .animation(.easeOut(duration: 0.6), value: goal.progressFraction)
@@ -117,7 +117,7 @@ struct GoalDetailView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(20)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FinColors.surfaceElevated))
     }
 
     private func detailCard(_ goal: FinancialGoal) -> some View {
@@ -129,7 +129,7 @@ struct GoalDetailView: View {
             infoRow(label: "Linked holdings", value: "\(goal.linkedHoldingIDs.count)")
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FinColors.surfaceElevated))
     }
 
     private var deleteButton: some View {
@@ -144,8 +144,8 @@ struct GoalDetailView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.red.opacity(0.1)))
-            .foregroundStyle(.red)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(FinColors.loss.opacity(0.1)))
+            .foregroundStyle(FinColors.loss)
         }
         .buttonStyle(.plain)
         .disabled(viewModel.isDeleting)

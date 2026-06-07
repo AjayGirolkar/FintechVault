@@ -81,7 +81,7 @@ struct SupportTicketView: View {
 
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 72))
-                .foregroundStyle(.green)
+                .foregroundStyle(FinColors.gain)
 
             VStack(spacing: 10) {
                 Text("Ticket Submitted")

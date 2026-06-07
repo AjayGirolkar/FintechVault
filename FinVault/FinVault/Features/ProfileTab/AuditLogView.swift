@@ -160,17 +160,17 @@ private struct AuditEventRow: View {
 
     private var iconColor: Color {
         switch event.outcome {
-        case .success: return .green
-        case .failure: return .red
-        case .info:    return .blue
+        case .success: return FinColors.gain
+        case .failure: return FinColors.loss
+        case .info:    return FinColors.accent
         }
     }
 
     private var outcomeBg: Color {
         switch event.outcome {
-        case .success: return Color.green.opacity(0.15)
-        case .failure: return Color.red.opacity(0.15)
-        case .info:    return Color.blue.opacity(0.15)
+        case .success: return FinColors.gain.opacity(0.15)
+        case .failure: return FinColors.loss.opacity(0.15)
+        case .info:    return FinColors.accent.opacity(0.15)
         }
     }
 

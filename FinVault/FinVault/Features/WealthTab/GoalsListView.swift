@@ -23,10 +23,13 @@ struct GoalsListView: View {
         case .loading:
             LoadingView(message: "Loading goals…")
         case .empty:
-            VStack(spacing: 16) {
-                EmptyStateView(title: "No goals yet", message: "Set a financial goal to track your progress.")
-                Button("Create goal") { viewModel.tapCreate() }.buttonStyle(.borderedProminent)
-            }
+            FinEmptyState(
+                icon: "target",
+                title: "No goals yet",
+                message: "Set a financial goal to track your progress.",
+                actionTitle: "Create goal",
+                action: { viewModel.tapCreate() }
+            )
         case .loaded(let goals):
             loaded(goals)
         case .error(let error):

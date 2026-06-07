@@ -4,6 +4,10 @@ import Charts
 struct HomeTabView: View {
     @Bindable var viewModel: HomeTabViewModel
     @Environment(UserPreferences.self) private var preferences
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Drives the hero count-up. Animates 0 → net worth on first appear and tweens on reload.
+    @State private var heroNetWorth = Money(amount: 0)
 
     var body: some View {
         content
@@ -29,12 +33,12 @@ struct HomeTabView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header(snapshot)
-                hero(snapshot)
-                quickActions
-                accountsStrip(snapshot)
-                upcomingBills(snapshot)
-                recentPayees(snapshot)
-                offers(snapshot)
+                hero(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                quickActions.finScrollReveal(reduceMotion: reduceMotion)
+                accountsStrip(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                upcomingBills(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                recentPayees(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                offers(snapshot).finScrollReveal(reduceMotion: reduceMotion)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 30)
@@ -67,14 +71,11 @@ struct HomeTabView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
-                Text(netWorthText(snapshot.netWorth))
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
+                FinAmountText(money: heroNetWorth, style: .hero, masked: preferences.hideAmounts)
                     .accessibilityIdentifier("home.netWorth")
 
                 HStack(spacing: 10) {
-                    DeltaPill(delta: snapshot.netWorthDelta, percent: snapshot.netWorthDeltaPercent, masked: preferences.hideAmounts)
+                    FinDeltaPill(delta: snapshot.netWorthDelta, percent: snapshot.netWorthDeltaPercent, masked: preferences.hideAmounts)
                     Spacer()
                 }
 
@@ -115,6 +116,21 @@ struct HomeTabView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens Wealth tab")
+        .onAppear { countUpHero(to: snapshot.netWorth) }
+        .onChange(of: snapshot.netWorth.amount) { _, _ in tweenHero(to: snapshot.netWorth) }
+    }
+
+    /// First-appear count-up: jumps to 0, then rolls to the real figure (numericText tween).
+    private func countUpHero(to value: Money) {
+        guard !reduceMotion else { heroNetWorth = value; return }
+        guard heroNetWorth.amount == 0 else { return } // don't replay on re-appear
+        withAnimation(.easeOut(duration: 0.9)) { heroNetWorth = value }
+    }
+
+    /// Reload tween: rolls from the current figure to the new one.
+    private func tweenHero(to value: Money) {
+        guard !reduceMotion else { heroNetWorth = value; return }
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { heroNetWorth = value }
     }
 
     private var quickActions: some View {
@@ -318,27 +334,19 @@ private struct NotificationBell: View {
     }
 }
 
-private struct DeltaPill: View {
-    let delta: Money
-    let percent: Double
-    let masked: Bool
-
-    var body: some View {
-        let sign = delta.isNegative ? "−" : "+"
-        let percentText = String(format: "%.1f%%", abs(percent))
-        let amountText = masked ? "₹••••••" : delta.formatted(locale: Locale(identifier: "en_IN"))
-        let label = "\(sign)\(amountText)  •  \(sign)\(percentText)"
-
-        Text(label)
-            .font(.caption.weight(.semibold))
-            .monospacedDigit()
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(
-                Capsule()
-                    .fill(FinColors.accent.opacity(0.14))
-            )
-            .foregroundStyle(.primary)
+private extension View {
+    /// Calm scroll reveal: cards fade/scale in as they enter the viewport.
+    /// No-op when Reduce Motion is on.
+    @ViewBuilder func finScrollReveal(reduceMotion: Bool) -> some View {
+        if reduceMotion {
+            self
+        } else {
+            scrollTransition { content, phase in
+                content
+                    .opacity(phase.isIdentity ? 1 : 0.6)
+                    .scaleEffect(phase.isIdentity ? 1 : 0.97)
+            }
+        }
     }
 }
 

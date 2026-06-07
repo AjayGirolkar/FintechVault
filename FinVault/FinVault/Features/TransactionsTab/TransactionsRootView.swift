@@ -136,11 +136,11 @@ struct TransactionsRootView: View {
             .padding(.top, 8)
 
             if receipts.isEmpty {
-                Text("No recent transactions")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal)
-                    .padding(.top, 8)
+                FinEmptyState(
+                    icon: "list.bullet.rectangle.portrait",
+                    title: "No transactions yet",
+                    message: "When you send or receive money, it shows up here."
+                )
             } else {
                 ForEach(receipts) { receipt in
                     Button { viewModel.receiptTapped(receipt) } label: {

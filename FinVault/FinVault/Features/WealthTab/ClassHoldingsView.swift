@@ -31,7 +31,7 @@ struct ClassHoldingsView: View {
         case .loading:
             LoadingView(message: "Loading…")
         case .empty:
-            EmptyStateView(title: "No \(viewModel.assetClass.displayName) holdings", message: "Link an account to see holdings here.")
+            FinEmptyState(icon: "chart.pie", title: "No \(viewModel.assetClass.displayName) holdings", message: "Link an account to see holdings here.")
         case .loaded(let holdings):
             loaded(holdings)
         case .error(let error):

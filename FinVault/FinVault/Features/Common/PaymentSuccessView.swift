@@ -4,6 +4,8 @@ struct PaymentSuccessView: View {
     let receipt: PaymentReceipt
     let onDone: () -> Void
 
+    @State private var didLand = false
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
@@ -18,6 +20,8 @@ struct PaymentSuccessView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 24)
         .navigationBarBackButtonHidden()
+        .sensoryFeedback(.success, trigger: didLand)
+        .onAppear { didLand = true }
     }
 
     private var successBadge: some View {

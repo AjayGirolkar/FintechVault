@@ -33,7 +33,7 @@ struct SIPsListView: View {
         case .loading:
             LoadingView(message: "Loading SIPs…")
         case .empty:
-            EmptyStateView(title: "No SIPs", message: "Your systematic investment plans will appear here.")
+            FinEmptyState(icon: "calendar.badge.clock", title: "No SIPs", message: "Your systematic investment plans will appear here.")
         case .loaded(let sips):
             loaded(sips)
         case .error(let error):

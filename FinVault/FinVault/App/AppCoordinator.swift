@@ -151,7 +151,7 @@ final class AppCoordinator {
     func splashCompleted() {
         if container.isUITesting {
             UserDefaults.standard.set(true, forKey: onboardingCompletedKey)
-            replaceRoot(.unlock)
+            replaceRoot(container.uiTestSkipUnlock ? .tabs : .unlock)
             return
         }
         let completedOnboarding = UserDefaults.standard.bool(forKey: onboardingCompletedKey)

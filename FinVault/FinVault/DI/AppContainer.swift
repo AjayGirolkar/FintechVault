@@ -11,6 +11,8 @@ final class AppContainer {
     }
 
     var isUITesting: Bool { launchArguments.contains("-uiTest") }
+    /// Screenshot harness: route splash straight to the tab bar, skipping the unlock gate (S-UI-4).
+    var uiTestSkipUnlock: Bool { launchArguments.contains("-uiTestSkipUnlock") }
     var fakeBiometricSuccess: Bool { launchArguments.contains("-fakeBiometricSuccess") }
     var fakeBiometricFailure: Bool { launchArguments.contains("-fakeBiometricFailure") }
     var useLiveAPI: Bool {

@@ -5,8 +5,11 @@
 > fund-transfer flow — every security-sensitive path genuinely wired (LocalAuthentication, Keychain,
 > App Attest, CryptoKit, pinned URLSession), not stubbed.
 
-<!-- Hero screenshot — drop marketing/hero.png here after S-UI-4 capture -->
-<!-- ![FintechVault](marketing/hero.png) -->
+<p align="center">
+  <img src="marketing/light/01-Home.png" width="240" alt="Home" />
+  <img src="marketing/light/02-Wealth.png" width="240" alt="Wealth" />
+  <img src="marketing/dark/01-Home.png" width="240" alt="Home (dark)" />
+</p>
 
 **SwiftUI-first · MVVM + Coordinator · Clean Architecture · protocol-injected · fully testable.**
 Built by a senior iOS engineer (11+ yrs, banking/fintech — HSBC, TIAA). No real money, no real PII.
@@ -21,13 +24,23 @@ regulated apps before."* Security claims below link straight to the implementing
 
 ## Demo
 
-<!-- 20–30s demo GIF — drop marketing/demo.gif here after S-UI-4 capture -->
-<!-- ![Demo](marketing/demo.gif) -->
+<p align="center"><img src="marketing/demo.gif" width="260" alt="Tab tour" /></p>
 
 **Flagship flow:** Launch → App Attest gate → biometric unlock → dashboard → **Transfer**
 (source/destination → amount + memo → review + biometric re-auth + 6-digit OTP) → success
 (haptic + spring) → balances + audit log update. Every screen on this path is pixel-complete
 with empty/loading/error states, Dynamic Type, VoiceOver, and light + dark mode.
+
+### Screens (light · dark)
+
+| | Home | Wealth | Transactions | Accounts | Profile |
+|---|---|---|---|---|---|
+| **Light** | ![](marketing/light/01-Home.png) | ![](marketing/light/02-Wealth.png) | ![](marketing/light/03-Transactions.png) | ![](marketing/light/04-Accounts.png) | ![](marketing/light/05-Profile.png) |
+| **Dark** | ![](marketing/dark/01-Home.png) | ![](marketing/dark/02-Wealth.png) | ![](marketing/dark/03-Transactions.png) | ![](marketing/dark/04-Accounts.png) | ![](marketing/dark/05-Profile.png) |
+
+> Screenshots are generated deterministically by `FinVaultUITests/ScreenshotTests` — launch with
+> `-uiTest -uiTestSkipUnlock -uiTestLight|-uiTestDark`, then
+> `xcrun xcresulttool export attachments`. Re-run to refresh.
 
 ## Features
 

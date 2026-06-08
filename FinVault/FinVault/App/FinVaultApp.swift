@@ -10,6 +10,12 @@ struct FinVaultApp: App {
         let container = AppContainer()
         self.container = container
         let preferences = UserPreferences()
+        // Deterministic appearance for the UI-test screenshot harness (S-UI-4).
+        if CommandLine.arguments.contains("-uiTestDark") {
+            preferences.theme = .dark
+        } else if CommandLine.arguments.contains("-uiTestLight") {
+            preferences.theme = .light
+        }
         _preferences = State(initialValue: preferences)
         _coordinator = State(initialValue: AppCoordinator(container: container, preferences: preferences))
     }

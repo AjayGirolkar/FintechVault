@@ -26,7 +26,8 @@
       "Bash(sed -n 1,80p /Users/ajaygirolkar/Library/Developer/Xcode/DerivedData/FinVault-ebnodpppkgpnsqhfatqveqzadqoz/SourcePackages/checkouts/iOSKit/Sources/AuthKit/Live/SupabaseTokenProvider.swift)",
       "Bash(sed -n 12,40p /Users/ajaygirolkar/Library/Developer/Xcode/DerivedData/FinVault-ebnodpppkgpnsqhfatqveqzadqoz/SourcePackages/checkouts/iOSKit/Sources/AuthKit/Live/SupabaseAuthStack.swift)",
       "Bash(awk '/packageProductDependencies/,/\\\\\\);/' FinVault.xcodeproj/project.pbxproj)",
-      "Bash(echo \"exit:$?\")"
+      "Bash(echo \"exit:$?\")",
+      "Bash(git commit -q -m ' *)"
     ],
     "additionalDirectories": [
       "/Users/ajaygirolkar/Documents/AI Agent/Claude Code/Xcode/iOSKit"

@@ -110,32 +110,38 @@ animation behind `@Environment(\.accessibilityReduceMotion)`.
 
 ---
 
-## S-UI-5. README + case study (1–2 sessions — the client-winning deliverable)
+## S-UI-5. README + case study (✅ mostly done — LinkedIn post is the only leftover)
 **Outcome:** repo reads like a flagship in 60 seconds.
 
-- [ ] **README.md** (repo root, none today): one-line pitch, hero screenshot, demo GIF, feature
-      list, **architecture diagram** (MVVM + Coordinator + Clean + Supabase), security highlights
-      (Keychain ACL / CryptoKit / cert pinning / App Attest), tech stack, design-system summary,
-      local-run steps, the 5 personas table.
-- [ ] **Case study** (`Documentation/00-Overview/case-study.md`): problem → architecture decisions
-      → design-system story (token system enforced across a 290-file app) → security → AI → outcome.
+- [x] **README.md** (repo root) — pitch, ASCII architecture diagram (MVVM+Coordinator+Clean+
+      Supabase), verifiable **security table with direct file links** (VaultBiometricAuthenticator
+      in-repo + SecurityKit/NetworkingKit links to the iOSKit GitHub package), feature list, design-
+      system summary, tech stack, local-run steps, 5-persona table, project-docs index. Screenshot/
+      GIF spots are HTML-commented placeholders pointing at `marketing/` — uncomment after S-UI-4.
+- [x] **Case study** → `FinVault/Documentation/00-Overview/case-study.md` (note: docs live under
+      `FinVault/Documentation/`, not repo-root `Documentation/`): problem → constraints → architecture
+      decisions → security → design system → AI-agent workflow → outcome.
 - [ ] **LinkedIn post** via `/linkedin-post` (check `AboutMe.md` voice): "Senior iOS dev shipping
-      with AI agents" angle.
-- [ ] **Retire stale docs**: `Roadmap.md` + `Progress.md` describe the pre-Supabase state — update
-      or delete so a reviewer isn't misled.
+      with AI agents" angle. ⏳ **Left for you** — voice-dependent, best run interactively with the skill.
+- [x] **Retire stale docs**: prepended ⚠️ ARCHIVED banners to `Roadmap.md` + `Progress.md` (they
+      described a pre-Supabase APIClient/Live-Repo/**Razorpay** state — contradicts the no-3rd-party,
+      no-real-money brief). Banners point to README + REQUIREMENTS + BACKEND_TODO; history kept.
 
-**Deliverable:** README renders on GitHub with hero + GIF + diagram.
+**Deliverable:** README renders on GitHub with diagram + verifiable links. ✅ (hero/GIF after S-UI-4)
 
 ---
 
-## S-UI-6. Code-quality signals (1 session — backs the "senior" claim)
+## S-UI-6. Code-quality signals (✅ done — commit `5f8388e`)
 **Outcome:** tests beyond the current Security + Money only.
 
-- [ ] ViewModel unit tests for 3–4 representative VMs (Home, Wealth, Transfer) using the existing
-      Mock repositories (`Data/.../Mock*`). Fast, deterministic.
-- [ ] Note coverage + testing approach in the README.
+- [x] **18 VM unit tests** in `FinVaultTests/Features/` (Swift Testing) — Home (6), Wealth (5),
+      Transfer (7). Used the existing `Preview*UseCase` stubs + `PreviewFactory` (and a small
+      `StubPortfolioUseCase`/`CountingHomeUseCase`) instead of the Mock repos — cheaper, no network.
+      Covers load/empty/error states, greeting+initials, onAppear load-once, offer dismissal,
+      navigation routing, and transfer `builtRequest` validation. All green (iPhone 17 Pro sim).
+- [x] README "Testing" section documents the approach + the `xcodebuild test` command.
 
-**Deliverable:** green test target with VM coverage; README mentions it.
+**Deliverable:** green test target with VM coverage; README mentions it. ✅
 
 ---
 

@@ -1,5 +1,11 @@
 # FinVault — Roadmap
 
+> ⚠️ **ARCHIVED / STALE — do not treat as current state.** This describes an earlier
+> pre-Supabase iteration (APIClient/Endpoint stack, "Live Repositories", a Razorpay payment
+> integration) that no longer reflects the app. Current architecture and scope:
+> [README.md](README.md) + [REQUIREMENTS.md](REQUIREMENTS.md); backend plan:
+> [BACKEND_TODO.md](BACKEND_TODO.md); UI work: [UI_TODO.md](UI_TODO.md). Kept for history only.
+
 ## Completed
 
 ### Auth

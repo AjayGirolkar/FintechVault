@@ -1,5 +1,10 @@
 # FinVault — Progress & Documentation TODOs
 
+> ⚠️ **ARCHIVED / STALE — do not treat as current state.** Documentation TODOs for an earlier
+> pre-Supabase data layer (APIClient/Endpoint/JSONMockLoader/Live Repositories) that no longer
+> matches the app. Current source of truth: [README.md](README.md) + [REQUIREMENTS.md](REQUIREMENTS.md);
+> backend: [BACKEND_TODO.md](BACKEND_TODO.md). Kept for history only.
+
 ## Data Layer Documentation (pending — 2026-04-29)
 
 ### Networking

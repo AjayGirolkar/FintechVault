@@ -28,6 +28,20 @@ extension View {
             .chartYAxis(.hidden)
             .chartPlotStyle { $0.background(Color.clear) }
     }
+
+    /// Calm scroll reveal: content fades/scales in as it enters the viewport.
+    /// No-op when Reduce Motion is on. Works on ScrollView children and List rows.
+    @ViewBuilder func finScrollReveal(reduceMotion: Bool) -> some View {
+        if reduceMotion {
+            self
+        } else {
+            scrollTransition { content, phase in
+                content
+                    .opacity(phase.isIdentity ? 1 : 0.6)
+                    .scaleEffect(phase.isIdentity ? 1 : 0.97)
+            }
+        }
+    }
 }
 
 // MARK: - Buttons

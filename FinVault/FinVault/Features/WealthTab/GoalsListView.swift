@@ -2,6 +2,7 @@ import SwiftUI
 
 struct GoalsListView: View {
     @Bindable var viewModel: GoalsListViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         content
@@ -44,6 +45,7 @@ struct GoalsListView: View {
                     GoalListRow(goal: goal)
                 }
                 .buttonStyle(.plain)
+                .finScrollReveal(reduceMotion: reduceMotion)
             }
             Section {
                 Text("Values shown are for tracking only. FinVault does not execute trades.")

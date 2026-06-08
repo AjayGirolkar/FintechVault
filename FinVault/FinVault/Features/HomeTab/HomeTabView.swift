@@ -334,22 +334,6 @@ private struct NotificationBell: View {
     }
 }
 
-private extension View {
-    /// Calm scroll reveal: cards fade/scale in as they enter the viewport.
-    /// No-op when Reduce Motion is on.
-    @ViewBuilder func finScrollReveal(reduceMotion: Bool) -> some View {
-        if reduceMotion {
-            self
-        } else {
-            scrollTransition { content, phase in
-                content
-                    .opacity(phase.isIdentity ? 1 : 0.6)
-                    .scaleEffect(phase.isIdentity ? 1 : 0.97)
-            }
-        }
-    }
-}
-
 private struct AccountCard: View {
     let title: String
     let subtitle: String

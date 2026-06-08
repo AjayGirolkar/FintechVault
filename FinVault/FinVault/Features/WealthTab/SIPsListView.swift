@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SIPsListView: View {
     @Bindable var viewModel: SIPsListViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         content
@@ -49,17 +50,17 @@ struct SIPsListView: View {
 
             if !active.isEmpty {
                 Section("Active") {
-                    ForEach(active) { sip in sipRow(sip) }
+                    ForEach(active) { sip in sipRow(sip).finScrollReveal(reduceMotion: reduceMotion) }
                 }
             }
             if !paused.isEmpty {
                 Section("Paused") {
-                    ForEach(paused) { sip in sipRow(sip) }
+                    ForEach(paused) { sip in sipRow(sip).finScrollReveal(reduceMotion: reduceMotion) }
                 }
             }
             if !cancelled.isEmpty {
                 Section("Cancelled") {
-                    ForEach(cancelled) { sip in sipRow(sip) }
+                    ForEach(cancelled) { sip in sipRow(sip).finScrollReveal(reduceMotion: reduceMotion) }
                 }
             }
             Section {

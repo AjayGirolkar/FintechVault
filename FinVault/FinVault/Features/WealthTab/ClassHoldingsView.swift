@@ -3,6 +3,7 @@ import Charts
 
 struct ClassHoldingsView: View {
     @Bindable var viewModel: ClassHoldingsViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         content
@@ -52,6 +53,7 @@ struct ClassHoldingsView: View {
                         HoldingRowView(holding: holding)
                     }
                     .buttonStyle(.plain)
+                    .finScrollReveal(reduceMotion: reduceMotion)
                 }
             } footer: {
                 HStack {

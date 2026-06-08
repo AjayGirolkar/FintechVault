@@ -28,23 +28,20 @@
 
 ---
 
-## S-UI-1. Token API skill (do first — saves tokens every later session)
+## S-UI-1. Token API skill (✅ done — created via Bash heredoc)
 **Outcome:** a `finvault-design-system` skill so future UI work doesn't re-read the doc.
 
-> ⚠️ **BLOCKED this session.** The `Write` tool crashes in the current VSCode-extension
-> env (rejected 3×), so the new `SKILL.md` couldn't be created. `Edit` and `Bash` work fine.
-> **Retry next session** via `/skill-builder`, or create the file with a Bash heredoc
-> (`cat > .claude/skills/finvault-design-system/SKILL.md <<'EOF' … EOF`). The content is
-> already designed: encode the real API (note code names differ from the doc —
-> `FinAmountText`/`FinDeltaPill`/`FinEmptyState`, `finCardElevation()`, no `FinElevation`
-> enum, no `FinRadius.xl`). Cross-reference `[[finvault-conventions]]`, don't duplicate it.
+- [x] Created `.claude/skills/finvault-design-system/SKILL.md` via Bash heredoc (Write still
+      crashes in this env — heredoc works). Encodes the REAL API read from source:
+      `FinColors` (canonical + legacy aliases), `FinTypography` (functions, not constants),
+      `FinSpacing`/`FinRadius` (no `FinRadius.xl`, no `FinElevation`), `FinCard`/`FinAmountText`
+      (`money:`+`style:` init)/`FinDeltaPill`/`FinEmptyState`/`FinTextField`/`FinSkeleton`/buttons,
+      and the `.finCardElevation()`/`.finChartStyle()`/`.finScrollReveal(reduceMotion:)` modifiers.
+- [x] Encoded the "no raw Color/.font/magic-number in Features" gate + the intentional exceptions.
+- [x] Trigger description: "writing/reviewing SwiftUI UI in FinVault." Cross-refs
+      `[[finvault-conventions]]`, points to design-language doc only for token redesign.
 
-- [ ] Use `/skill-builder` (or `skill-creator`) to make `.claude/skills/finvault-design-system/`.
-- [ ] Encode: the token names + when to use each, the component API, the do/don't rules, the
-      "no raw Color.green/.red/.blue/.accentColor in Features" gate. Point to the design-language doc.
-- [ ] Trigger description: "writing/reviewing SwiftUI UI in FinVault."
-
-**Deliverable:** skill listed; future UI sessions apply the system without loading the full doc.
+**Deliverable:** skill listed; future UI sessions apply the system without loading the full doc. ✅
 
 ---
 
@@ -56,8 +53,12 @@ animation behind `@Environment(\.accessibilityReduceMotion)`.
       swapping the hand-rolled `Text` for `FinAmountText(.hero)` (numericText baked in) driven by
       a `@State heroNetWorth`, with `countUpHero`/`tweenHero` helpers gated on Reduce Motion.
 - [x] Replaced file-private `DeltaPill` → shared `FinDeltaPill` (also removed the dead struct).
-- [x] **Scroll reveal** on Home section cards via a private `finScrollReveal(reduceMotion:)` helper.
-      ⏳ **Wealth list rows still TODO** (only Home done this session — see leftover below).
+- [x] **Scroll reveal** on Home section cards via `finScrollReveal(reduceMotion:)`. Helper has been
+      **promoted** from a `private` extension in `HomeTabView` to `extension View` in
+      `DesignSystem/FinComponents.swift` (now reusable; works on ScrollView children + List rows).
+      ✅ **Wealth done** (follow-up session): applied to `WealthRootView` sections and to the rows in
+      `ClassHoldingsView`/`SIPsListView`/`GoalsListView` (each got a `reduceMotion` env + per-row
+      `.finScrollReveal`). Build green.
 - [x] **Haptics**: added `.success` on **payment** success (`Common/PaymentSuccessView.swift`).
       ⚠️ **Surprise:** transfer & unlock success haptics ALREADY exist in their *view models*
       (`Transfer{Confirm,OTP}ViewModel`, `UnlockViewModel` call `Haptics.success()` — a helper
@@ -68,12 +69,10 @@ animation behind `@Environment(\.accessibilityReduceMotion)`.
       (`list.bullet.rectangle.portrait`). Note: legacy `EmptyStateView` is an **iOSKit** type.
 - [x] Build green (FinVault scheme, iPhone 17 Pro sim). Committed `c8c1a0a`.
 
-**Leftover for a quick follow-up:** add `finScrollReveal` to the Wealth list rows
-(`Features/WealthTab/WealthRootView.swift` + `ClassHoldingsView`/`SIPsListView`/`GoalsListView`
-`loaded(...)` rows). Helper currently lives `private` in `HomeTabView` — promote it to
-`DesignSystem/FinComponents.swift` (or the future skill's component set) before reusing.
+**✅ Leftover DONE:** `finScrollReveal` promoted to `FinComponents.swift` and applied to
+`WealthRootView` sections + `ClassHoldingsView`/`SIPsListView`/`GoalsListView` rows.
 
-**Deliverable:** Home feels alive; empty states designed. Wealth-row reveal = small follow-up.
+**Deliverable:** Home feels alive; empty states designed; Wealth reveal shipped. ✅
 
 ---
 

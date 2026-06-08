@@ -4,6 +4,7 @@ import Charts
 struct WealthRootView: View {
     @Bindable var viewModel: WealthViewModel
     let coordinator: WealthCoordinator
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         content
@@ -66,13 +67,13 @@ struct WealthRootView: View {
     private func loaded(_ snapshot: PortfolioSnapshot) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                heroCard(snapshot)
-                aiAnalysisCard(snapshot)
-                allocationSection(snapshot)
-                breakdownSection(snapshot)
-                sipsSection(snapshot)
-                goalsSection(snapshot)
-                linkAccountButtons
+                heroCard(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                aiAnalysisCard(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                allocationSection(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                breakdownSection(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                sipsSection(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                goalsSection(snapshot).finScrollReveal(reduceMotion: reduceMotion)
+                linkAccountButtons.finScrollReveal(reduceMotion: reduceMotion)
                 disclaimerFooter
             }
             .padding(.horizontal, 16)

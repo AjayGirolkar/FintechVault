@@ -2,7 +2,7 @@
 title: Interview Prep — Session Roadmap
 companion: INTERVIEW-PREP-iOS-Architecture.md
 status: active
-last-updated: 2026-06-08
+last-updated: 2026-06-09
 ---
 
 # Interview Prep — Remaining Work Roadmap
@@ -18,13 +18,13 @@ Companion to [`INTERVIEW-PREP-iOS-Architecture.md`](./INTERVIEW-PREP-iOS-Archite
 
 | # | Session | Type | Est. tokens | Status |
 |---|---------|------|-------------|--------|
-| 1 | Security deep dive (code-level) | Doc | ~45K | ⬜ |
-| 2 | System-design reps (5 prompts) | Drill | ~50K | ⬜ |
-| 3 | Concurrency + Swift internals | Doc | ~40K | ⬜ |
-| 4 | Offline store design (SwiftData) | Design+code | ~55K | ⬜ |
-| 5 | Networking hardening (refresh/retry/pagination) | Doc | ~40K | ⬜ |
-| 6 | Behavioral / leadership STAR | Doc | ~30K | ⬜ |
-| 7 | Performance & Instruments | Doc | ~35K | ⬜ |
+| 1 | Security deep dive (code-level) | Doc | ~45K | ✅ → `Documentation/INTERVIEW-security-deep.md` |
+| 2 | System-design reps (5 prompts) | Drill | ~50K | ✅ → `Documentation/INTERVIEW-systemdesign-reps.md` |
+| 3 | Concurrency + Swift internals | Doc | ~40K | ✅ → `Documentation/INTERVIEW-concurrency-deep.md` |
+| 4 | Offline store design (SwiftData) | Design+code | ~55K | ✅ → `Documentation/INTERVIEW-offline-store.md` |
+| 5 | Networking hardening (refresh/retry/pagination) | Doc | ~40K | ✅ → `Documentation/INTERVIEW-networking-deep.md` |
+| 6 | Behavioral / leadership STAR | Doc | ~30K | ✅ → `Documentation/INTERVIEW-behavioral-STAR.md` |
+| 7 | Performance & Instruments | Doc | ~35K | ✅ → `Documentation/INTERVIEW-performance.md` |
 | 8 | Mock interview (full loop) | Drill | ~50K | ⬜ |
 
 ---
@@ -97,3 +97,10 @@ Companion to [`INTERVIEW-PREP-iOS-Architecture.md`](./INTERVIEW-PREP-iOS-Archite
 
 ## Progress log
 - 2026-06-08 — main doc `INTERVIEW-PREP-iOS-Architecture.md` shipped (Parts 0–9). Roadmap created. Sessions 1–8 pending.
+- 2026-06-08 — Session 1 ✅ `INTERVIEW-security-deep.md` (Keychain ACL, AES.GCM, cert pinning, App Attest).
+- 2026-06-09 — Session 2 ✅ `INTERVIEW-systemdesign-reps.md` — 5 reps (chat, feed, offline-sync, payments, file-upload) through 8-step framework, each w/ Mermaid + v1/later.
+- 2026-06-09 — Session 3 ✅ `INTERVIEW-concurrency-deep.md` — actor reentrancy (SupabaseREST reentrant vs CacheStore atomic), Sendable, MainActor hops, cancellation, async let vs TaskGroup, structured/unstructured, GCD→async, ARC/retain cycles. FinVault example + trick-Q each.
+- 2026-06-09 — Session 5 ✅ `INTERVIEW-networking-deep.md` — single-flight refresh (actor-reentrancy sign-out bug in `SupabaseAuthSession`), backoff+jitter (idempotent-only), keyset pagination, `Retry-After` (clamp), cancellation. Each: snippet + Why + "when NOT to use it".
+- 2026-06-09 — Session 4 ✅ `INTERVIEW-offline-store.md` — durable SwiftData store behind `TransactionsRepositorying`: `StoredTransaction` @Model + sync metadata, read-through w/ per-account TTL, server-authoritative reconcile (upsert + bounded tombstone), reconnect sync, 3 Mermaid paths, 7 gotchas, 60-sec verbal. Reframed premise: existing `CacheStore` already SwiftData but opaque-blob KV (gap = granularity, not durability). Remaining: Session 6 (Behavioral STAR), 7 (Performance), 8 (Mock).
+- 2026-06-09 — Session 7 ✅ `INTERVIEW-performance.md` — perf budget (16.6/8.3 ms, <400 ms launch); Instruments 4 (Time Profiler/Allocations/Leaks/Hitches+SwiftUI) + os_signpost; launch phases (pre-main vs first-frame); SwiftUI hitches (`@Observable` per-property tracking, stable ForEach id, move filter/sort out of `body`); image downsampling (ImageIO); list virtualization; main-thread hygiene; leak vs abandoned vs cache. Each symptom→tool→fix, grounded in `WealthRootView`/`HoldingDetailView`/`SIPsListView`. Remaining: Session 6 (Behavioral STAR), 8 (Mock).
+- 2026-06-09 — Session 6 ✅ `INTERVIEW-behavioral-STAR.md` — 8 STAR stories ≤200 words: (1) incremental Supabase migration (protocol-swapped, zero-downtime), (2) `.biometryCurrentSet` security call w/ trade-off, (3) conventions-as-skills (token gate + typed `VaultError`), (4) Firebase/Razorpay→Apple-only reversal, (5) mentoring-via-tooling, (6) committed-secrets failure+recovery, (7) App Attest server-stub scope-cut, (8) iOSKit package extraction. Plus question→story map + delivery/practice checklist. Stories 4–5 lean career (TIAA/HSBC) — personalize. Remaining: Session 8 (Mock).

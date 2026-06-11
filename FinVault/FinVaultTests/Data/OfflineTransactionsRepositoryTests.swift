@@ -61,7 +61,11 @@ struct OfflineTransactionsRepositoryTests {
 
     @Test func store_round_trips_persist_then_fetch() async throws {
         let store = Self.makeStore()
-        let original = Self.txn(merchant: "Round Trip", amount: 1234.56)
+        // Exact decimal: a Decimal float-literal (1234.56) carries Double drift, but the
+        // store normalizes through integer minor units (paise), so the round-trip value is
+        // exact. Compare against the exact decimal, not the drifting literal.
+        let exact = Decimal(string: "1234.56")!
+        let original = Self.txn(merchant: "Round Trip", amount: exact)
 
         try await store.upsert([original], fetchedAt: .now)
         let fetched = try await store.transactions(for: Self.accountID, limit: 20)
@@ -70,7 +74,7 @@ struct OfflineTransactionsRepositoryTests {
         let row = try #require(fetched.first)
         #expect(row.id == original.id)
         #expect(row.merchant == "Round Trip")
-        #expect(row.amount.amount == 1234.56)
+        #expect(row.amount.amount == exact)
         #expect(row.amount.currencyCode == "INR")
         #expect(row.direction == .debit)
     }

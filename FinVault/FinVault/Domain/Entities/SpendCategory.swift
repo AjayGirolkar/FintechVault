@@ -63,3 +63,11 @@ enum MerchantCategorizer {
         return .other
     }
 }
+
+extension SpendCategory {
+    /// Compatibility entry point used by Smart Search. Delegates to the canonical
+    /// `MerchantCategorizer` so both features share one keyword table.
+    static func categorize(merchant: String) -> SpendCategory {
+        MerchantCategorizer.category(for: merchant)
+    }
+}

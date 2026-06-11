@@ -64,6 +64,17 @@ struct TransactionsRootView: View {
         }
         .navigationTitle("Pay")
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    coordinator.startSmartSearch()
+                } label: {
+                    Image(systemName: "sparkle.magnifyingglass")
+                }
+                .accessibilityLabel("Smart search")
+                .accessibilityIdentifier("transactions.smartSearch")
+            }
+        }
         .task { await viewModel.onAppear() }
         .accessibilityIdentifier("transactions.root")
     }

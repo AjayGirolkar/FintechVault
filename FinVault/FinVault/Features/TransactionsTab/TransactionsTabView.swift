@@ -218,6 +218,8 @@ struct TransactionsTabView: View {
                 booking: booking,
                 onDone: { coordinator.dismissSheet(); coordinator.popToRoot() }
             )
+        case .smartSearch:
+            SmartSearchView(viewModel: coordinator.appContainer.makeSmartSearchViewModel())
         }
     }
 }

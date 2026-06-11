@@ -27,6 +27,7 @@ enum TransactionsSheet: Identifiable, Hashable {
     case rechargeCheckout(plan: RechargePlan, phone: String)
     case bookingConfirmation(booking: TravelBooking)
     case sendMoneyReview(prefill: UPIPrefill)
+    case smartSearch
 
     var id: String {
         switch self {
@@ -36,6 +37,7 @@ enum TransactionsSheet: Identifiable, Hashable {
         case .rechargeCheckout(let p, _):   return "recharge-\(p.id)"
         case .bookingConfirmation(let b):   return "booking-\(b.id)"
         case .sendMoneyReview(let p):       return "sendReview-\(p.vpa)"
+        case .smartSearch:                  return "smartSearch"
         }
     }
 }

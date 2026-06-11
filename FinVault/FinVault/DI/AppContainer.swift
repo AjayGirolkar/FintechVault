@@ -498,6 +498,21 @@ final class AppContainer {
         )
     }
 
+    // MARK: - SmartSearch (AI NL transaction search via Claude tool-use)
+    func makeSmartSearchViewModel() -> SmartSearchViewModel {
+        let key = APIKeys.claudeAPI
+        if key.isEmpty || key.contains("REPLACE_ME") {
+            print("⚠️ CLAUDE_API_KEY not configured - add it to your xcconfig secrets file")
+        }
+        let client = ClaudeToolUseClient(apiKey: key)
+        return SmartSearchViewModel(
+            client: client,
+            transactionsRepository: transactionsRepository,
+            accountsRepository: accountsRepository
+        )
+    }
+    // MARK: - End SmartSearch
+
     func makeExportDataUseCase() -> any ExportDataUseCasing {
         ExportDataUseCase(
             biometricAuthenticator: biometricAuthenticator,

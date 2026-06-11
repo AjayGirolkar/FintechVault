@@ -95,6 +95,8 @@ final class TransactionsTabCoordinator {
         path.append(.historyAll(filter: filter))
     }
 
+    func startSmartSearch() { sheet = .smartSearch }
+
     func openTransactionDetail(receipt: PaymentReceipt) {
         path.append(.transactionDetail(receipt: receipt))
     }

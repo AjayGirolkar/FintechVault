@@ -23,8 +23,13 @@ final class AppContainer {
         let str = ProcessInfo.processInfo.environment["FINVAULT_API_BASE_URL"] ?? "https://api.finvault.app"
         return URL(string: str) ?? URL(string: "https://api.finvault.app")!
     }
+    var useOfflineStore: Bool {
+        launchArguments.contains("-offlineStore") ||
+        ProcessInfo.processInfo.environment["FINVAULT_OFFLINE"] == "1"
+    }
 
     lazy var cacheStore: CacheStore = CacheStore()
+    lazy var offlineTransactionsStore: SwiftDataTransactionsStore = SwiftDataTransactionsStore()
 
     static let authRedirectURL = URL(string: "finvault://auth-callback")!
 
@@ -107,10 +112,17 @@ final class AppContainer {
         return MockAccountsRepository(store: secureStore)
     }()
     lazy var transactionsRepository: any TransactionsRepositorying = {
-        if let rest = supabaseREST {
-            return CachedTransactionsRepository(live: LiveTransactionsRepository(rest: rest), cache: cacheStore)
-        }
-        return MockTransactionsRepository(store: secureStore)
+        let base: any TransactionsRepositorying = {
+            if let rest = supabaseREST {
+                return CachedTransactionsRepository(live: LiveTransactionsRepository(rest: rest), cache: cacheStore)
+            }
+            return MockTransactionsRepository(store: secureStore)
+        }()
+        // Opt-in durable SwiftData offline store (FINVAULT_OFFLINE=1 / -offlineStore).
+        // Default behaviour is unchanged: when the flag is off, `base` is returned as-is.
+        return useOfflineStore
+            ? OfflineTransactionsRepository(remote: base, store: offlineTransactionsStore) as any TransactionsRepositorying
+            : base
     }()
     lazy var auditLogRepository: any AuditLogRepositorying = MockAuditLogRepository(store: secureStore)
 

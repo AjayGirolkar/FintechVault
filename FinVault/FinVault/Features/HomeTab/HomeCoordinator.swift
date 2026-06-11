@@ -9,6 +9,7 @@ final class HomeCoordinator {
     let viewModel: HomeTabViewModel
 
     private let notificationsListViewModel: NotificationsListViewModel
+    private let spendingInsightsViewModel: SpendingInsightsViewModel
 
     init(
         container: AppContainer,
@@ -22,6 +23,10 @@ final class HomeCoordinator {
         self.notificationsListViewModel = NotificationsListViewModel(
             repository: container.notificationsRepository,
             onOpenDeepLink: { _ in }
+        )
+
+        self.spendingInsightsViewModel = SpendingInsightsViewModel(
+            useCase: container.makeLoadSpendingInsightsUseCase()
         )
     }
 
@@ -43,7 +48,10 @@ final class HomeCoordinator {
             onTapNotifications: { [weak self] in
                 self?.path.append(.notificationsList)
             },
-            onTapOffer: onOpenOffer
+            onTapOffer: onOpenOffer,
+            onTapInsights: { [weak self] in
+                self?.path.append(.spendingInsights)
+            }
         )
         notificationsListViewModel.onOpenDeepLink = onOpenDeepLink
     }
@@ -58,6 +66,8 @@ final class HomeCoordinator {
                     NotificationsListView(viewModel: self.notificationsListViewModel)
                 case .notificationDetail:
                     EmptyStateView(title: "Coming soon")
+                case .spendingInsights:
+                    InsightsView(viewModel: self.spendingInsightsViewModel)
                 }
             }
     }

@@ -33,6 +33,7 @@ final class HomeTabViewModel {
     private var onTapUpcomingBill: (SavedBill) -> Void
     private var onTapNotifications: () -> Void
     private var onTapOffer: (Offer.DeepLink) -> Void
+    private var onTapInsights: () -> Void
 
     init(
         useCase: any LoadHomeSnapshotUseCasing,
@@ -43,7 +44,8 @@ final class HomeTabViewModel {
         onTapPayee: @escaping (Beneficiary) -> Void = { _ in },
         onTapUpcomingBill: @escaping (SavedBill) -> Void = { _ in },
         onTapNotifications: @escaping () -> Void = {},
-        onTapOffer: @escaping (Offer.DeepLink) -> Void = { _ in }
+        onTapOffer: @escaping (Offer.DeepLink) -> Void = { _ in },
+        onTapInsights: @escaping () -> Void = {}
     ) {
         self.useCase = useCase
         self.preferences = preferences
@@ -54,6 +56,7 @@ final class HomeTabViewModel {
         self.onTapUpcomingBill = onTapUpcomingBill
         self.onTapNotifications = onTapNotifications
         self.onTapOffer = onTapOffer
+        self.onTapInsights = onTapInsights
     }
 
     func configureRouting(
@@ -63,7 +66,8 @@ final class HomeTabViewModel {
         onTapPayee: @escaping (Beneficiary) -> Void,
         onTapUpcomingBill: @escaping (SavedBill) -> Void,
         onTapNotifications: @escaping () -> Void,
-        onTapOffer: @escaping (Offer.DeepLink) -> Void
+        onTapOffer: @escaping (Offer.DeepLink) -> Void,
+        onTapInsights: @escaping () -> Void = {}
     ) {
         self.onTapHero = onTapHero
         self.onTapAccount = onTapAccount
@@ -72,6 +76,7 @@ final class HomeTabViewModel {
         self.onTapUpcomingBill = onTapUpcomingBill
         self.onTapNotifications = onTapNotifications
         self.onTapOffer = onTapOffer
+        self.onTapInsights = onTapInsights
     }
 
     func onAppear() async {
@@ -112,6 +117,7 @@ final class HomeTabViewModel {
     func tapUpcomingBill(_ bill: SavedBill) { onTapUpcomingBill(bill) }
     func tapNotifications() { onTapNotifications() }
     func tapOffer(_ deepLink: Offer.DeepLink) { onTapOffer(deepLink) }
+    func tapInsights() { onTapInsights() }
 
     func dismissOffer(id: UUID) {
         preferences.dismissOffer(id: id)

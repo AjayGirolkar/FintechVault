@@ -232,6 +232,14 @@ final class AppContainer {
         )
     }
 
+    // MARK: - Spending Insights (feat/insights)
+    func makeLoadSpendingInsightsUseCase() -> any LoadSpendingInsightsUseCasing {
+        LoadSpendingInsightsUseCase(
+            transactionsRepository: transactionsRepository,
+            accountsRepository: accountsRepository
+        )
+    }
+
     func makeLoadAccountDetailUseCase() -> any LoadAccountDetailUseCasing {
         LoadAccountDetailUseCase(
             accountsRepository: accountsRepository,

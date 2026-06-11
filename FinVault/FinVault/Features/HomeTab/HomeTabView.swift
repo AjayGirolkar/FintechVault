@@ -13,6 +13,17 @@ struct HomeTabView: View {
         content
             .navigationTitle("Home")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        viewModel.tapInsights()
+                    } label: {
+                        Image(systemName: "chart.pie")
+                    }
+                    .accessibilityLabel("Spending insights")
+                    .accessibilityIdentifier("home.insights")
+                }
+            }
             .task { await viewModel.onAppear() }
             .refreshable { await viewModel.reload() }
             .accessibilityIdentifier("home.view")

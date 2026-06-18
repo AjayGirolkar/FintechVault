@@ -94,6 +94,8 @@ private struct LoginScreen: View {
     let factory: AuthViewModelFactory
     let config: AuthKitConfig
     @State private var showOtpFlow = false
+    @State private var showSignUp = false
+    @State private var showForgot = false
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -116,9 +118,10 @@ private struct LoginScreen: View {
                     Toggle(config.strings.rememberMeLabel, isOn: $viewModel.rememberMe)
                         .toggleStyle(SwitchToggleStyle(tint: theme.primary))
                     Spacer()
-                    Button(config.strings.forgotPasswordLabel) {}
+                    Button(config.strings.forgotPasswordLabel) { showForgot = true }
                         .font(theme.captionFont)
                         .foregroundStyle(theme.primary)
+                        .accessibilityIdentifier("auth.forgotPassword")
                 }
 
                 if let error = viewModel.errorMessage {
@@ -163,6 +166,18 @@ private struct LoginScreen: View {
 
                 socialButtons(viewModel: viewModel, config: config)
 
+                HStack(spacing: AuthLayout.xs) {
+                    Text("Don't have an account?")
+                        .font(theme.captionFont)
+                        .foregroundStyle(theme.textSecondary)
+                    Button(config.strings.signupButtonLabel) { showSignUp = true }
+                        .font(theme.captionFont.bold())
+                        .foregroundStyle(theme.primary)
+                        .accessibilityIdentifier("auth.createAccount")
+                }
+                .frame(maxWidth: .infinity)
+                .disabled(viewModel.isLoading)
+
                 Spacer(minLength: AuthLayout.xl)
             }
             .padding(AuthLayout.lg)
@@ -172,6 +187,116 @@ private struct LoginScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showOtpFlow) {
             AuthRootView(factory: factory, config: config)
+        }
+        .sheet(isPresented: $showSignUp) {
+            SignUpScreen(viewModel: factory.makeSignup(), config: config)
+        }
+        .sheet(isPresented: $showForgot) {
+            ForgotPasswordScreen(viewModel: factory.makeForgotPassword(), config: config)
+        }
+    }
+}
+
+// MARK: - Sign up (app-owned, drives live `SupabaseEmailPasswordSignUp` via the factory VM)
+
+private struct SignUpScreen: View {
+    @State var viewModel: SignupViewModel
+    let config: AuthKitConfig
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AuthLayout.lg) {
+                    Text(config.strings.signupSubtitle)
+                        .font(theme.bodyFont)
+                        .foregroundStyle(theme.textSecondary)
+
+                    ThemedField(title: "Full Name", text: $viewModel.name, isSecure: false)
+                        .textInputAutocapitalization(.words)
+                    ThemedField(title: "E-mail Address", text: $viewModel.email, isSecure: false)
+                    ThemedField(title: "Password", text: $viewModel.password, isSecure: true)
+
+                    if let error = viewModel.errorMessage {
+                        Text(error)
+                            .font(theme.captionFont)
+                            .foregroundStyle(theme.error)
+                    }
+
+                    ThemedPrimaryButton(
+                        title: viewModel.isLoading ? "Creating…" : config.strings.signupButtonLabel
+                    ) {
+                        Task { await viewModel.signUp() }
+                    }
+                    .disabled(viewModel.isLoading)
+                    .accessibilityIdentifier("auth.signUp.submit")
+
+                    Spacer(minLength: AuthLayout.xl)
+                }
+                .padding(AuthLayout.lg)
+            }
+            .background(theme.background)
+            .navigationTitle(config.strings.signupTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Forgot password (app-owned, drives live `SupabasePasswordReset` via the factory VM)
+
+private struct ForgotPasswordScreen: View {
+    @State var viewModel: ForgotPasswordViewModel
+    let config: AuthKitConfig
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AuthLayout.lg) {
+                    Text("Enter your e-mail and we'll send a password reset link.")
+                        .font(theme.bodyFont)
+                        .foregroundStyle(theme.textSecondary)
+
+                    ThemedField(title: "E-mail Address", text: $viewModel.email, isSecure: false)
+
+                    if let confirmation = viewModel.confirmationMessage {
+                        Text(confirmation)
+                            .font(theme.captionFont)
+                            .foregroundStyle(theme.primary)
+                    }
+                    if let error = viewModel.errorMessage {
+                        Text(error)
+                            .font(theme.captionFont)
+                            .foregroundStyle(theme.error)
+                    }
+
+                    ThemedPrimaryButton(
+                        title: viewModel.isLoading ? "Sending…" : config.strings.forgotPasswordLabel
+                    ) {
+                        Task { await viewModel.resetPassword() }
+                    }
+                    .disabled(viewModel.isLoading)
+                    .accessibilityIdentifier("auth.forgot.submit")
+
+                    Spacer(minLength: AuthLayout.xl)
+                }
+                .padding(AuthLayout.lg)
+            }
+            .background(theme.background)
+            .navigationTitle(config.strings.forgotPasswordLabel)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
         }
     }
 }

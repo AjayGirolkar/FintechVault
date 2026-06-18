@@ -20,6 +20,8 @@ import NetworkingKit
 /// Lives in the app target next to `SupabaseREST`/`SupabaseAIProvider` for the same reason they do.
 actor SupabaseAuthSession: TokenProviding {
     private let tokenURL: URL
+    private let signupURL: URL
+    private let recoverURL: URL
     private let anonKey: String
     private let keychain: any KeychainServicing
     private let session: URLSession
@@ -39,6 +41,8 @@ actor SupabaseAuthSession: TokenProviding {
         session: URLSession = .shared
     ) {
         self.tokenURL = supabaseURL.appendingPathComponent("auth/v1/token")
+        self.signupURL = supabaseURL.appendingPathComponent("auth/v1/signup")
+        self.recoverURL = supabaseURL.appendingPathComponent("auth/v1/recover")
         self.anonKey = anonKey
         self.keychain = keychain
         self.session = session
@@ -68,6 +72,48 @@ actor SupabaseAuthSession: TokenProviding {
         let resp = try await requestToken(grantType: "id_token", body: body)
         apply(resp)
         return (resp.authUser, AuthTokens(accessToken: resp.accessToken, refreshToken: resp.refreshToken))
+    }
+
+    // MARK: - Sign up / reset
+
+    /// Email/password registration via `POST /auth/v1/signup`. `full_name` rides in `data` →
+    /// `user_metadata.full_name` (the same key `TokenResponse.GoTrueUser` reads back).
+    ///
+    /// Two server behaviours, both handled:
+    /// - **Auto-confirm ON** (dashboard: Email → "Confirm email" OFF) → GoTrue returns a full session;
+    ///   we apply it and return real tokens, so the user lands logged in immediately.
+    /// - **Confirm-email ON** (default) → GoTrue returns the created user but **no session**; there are
+    ///   no tokens to return, so we throw ``SupabaseAuthFlowError/emailConfirmationRequired`` whose
+    ///   message tells the user to confirm via email and then log in.
+    func signUp(name: String, email: String, password: String) async throws -> (AuthUser, AuthTokens) {
+        let body: [String: Any] = [
+            "email": email,
+            "password": password,
+            "data": ["full_name": name]
+        ]
+        let (data, http) = try await send(to: signupURL, body: body)
+        guard (200..<300).contains(http.statusCode) else {
+            let msg = String(data: data, encoding: .utf8) ?? "<non-utf8>"
+            Logger.app.error("GoTrue signup failed [\(http.statusCode)]: \(msg, privacy: .public)")
+            throw NetworkError.httpError(statusCode: http.statusCode, data: data)
+        }
+        if let resp = try? Self.decoder.decode(TokenResponse.self, from: data), !resp.accessToken.isEmpty {
+            apply(resp)
+            return (resp.authUser, AuthTokens(accessToken: resp.accessToken, refreshToken: resp.refreshToken))
+        }
+        throw SupabaseAuthFlowError.emailConfirmationRequired
+    }
+
+    /// Sends a password-recovery email via `POST /auth/v1/recover` (200 + empty body on success). The
+    /// emailed link redirects to `finvault://auth-callback` (type=recovery); completing the in-app
+    /// "set new password" step from that deep link is a follow-up — this only triggers the email.
+    func resetPassword(email: String) async throws {
+        let (data, http) = try await send(to: recoverURL, body: ["email": email])
+        guard (200..<300).contains(http.statusCode) else {
+            let msg = String(data: data, encoding: .utf8) ?? "<non-utf8>"
+            Logger.app.error("GoTrue recover failed [\(http.statusCode)]: \(msg, privacy: .public)")
+            throw NetworkError.httpError(statusCode: http.statusCode, data: data)
+        }
     }
 
     // MARK: - TokenProviding
@@ -146,6 +192,22 @@ actor SupabaseAuthSession: TokenProviding {
         comps.queryItems = [URLQueryItem(name: "grant_type", value: grantType)]
         guard let url = comps.url else { throw NetworkError.invalidURL }
 
+        let (data, http) = try await send(to: url, body: body)
+        guard (200..<300).contains(http.statusCode) else {
+            let body = String(data: data, encoding: .utf8) ?? "<non-utf8>"
+            Logger.app.error("GoTrue \(grantType) failed [\(http.statusCode)]: \(body, privacy: .public)")
+            throw NetworkError.httpError(statusCode: http.statusCode, data: data)
+        }
+        do {
+            return try Self.decoder.decode(TokenResponse.self, from: data)
+        } catch {
+            throw NetworkError.decodingError(error)
+        }
+    }
+
+    /// Shared GoTrue POST: JSON body + `apikey` header, returns the raw `(Data, HTTPURLResponse)` so each
+    /// caller maps status/decoding itself (the token path decodes a session; signup/recover branch on it).
+    private func send(to url: URL, body: [String: Any]) async throws -> (Data, HTTPURLResponse) {
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -157,16 +219,7 @@ actor SupabaseAuthSession: TokenProviding {
         guard let http = response as? HTTPURLResponse else {
             throw NetworkError.networkError(URLError(.badServerResponse))
         }
-        guard (200..<300).contains(http.statusCode) else {
-            let body = String(data: data, encoding: .utf8) ?? "<non-utf8>"
-            Logger.app.error("GoTrue \(grantType) failed [\(http.statusCode)]: \(body, privacy: .public)")
-            throw NetworkError.httpError(statusCode: http.statusCode, data: data)
-        }
-        do {
-            return try Self.decoder.decode(TokenResponse.self, from: data)
-        } catch {
-            throw NetworkError.decodingError(error)
-        }
+        return (data, http)
     }
 
     private static let decoder: JSONDecoder = {
@@ -234,5 +287,38 @@ struct SupabaseEmailPasswordSignIn: SignInUseCasing {
 
     func execute(email: String, password: String) async throws -> (AuthUser, AuthTokens) {
         try await session.signIn(email: email, password: password)
+    }
+}
+
+/// Live `SignUpUseCasing` backed by ``SupabaseAuthSession`` — replaces `MockSignUpUseCase` when Supabase
+/// keys are configured.
+struct SupabaseEmailPasswordSignUp: SignUpUseCasing {
+    let session: SupabaseAuthSession
+
+    func execute(name: String, email: String, password: String) async throws -> (AuthUser, AuthTokens) {
+        try await session.signUp(name: name, email: email, password: password)
+    }
+}
+
+/// Live `ResetPasswordUseCasing` backed by ``SupabaseAuthSession`` — replaces `MockResetPasswordUseCase`
+/// when Supabase keys are configured.
+struct SupabasePasswordReset: ResetPasswordUseCasing {
+    let session: SupabaseAuthSession
+
+    func execute(email: String) async throws {
+        try await session.resetPassword(email: email)
+    }
+}
+
+/// Surfaced when registration succeeds server-side but GoTrue returns no session because email
+/// confirmation is required. The `SignupViewModel` shows `errorDescription` as its banner.
+enum SupabaseAuthFlowError: LocalizedError {
+    case emailConfirmationRequired
+
+    var errorDescription: String? {
+        switch self {
+        case .emailConfirmationRequired:
+            return "Account created. Check your email to confirm your address, then log in."
+        }
     }
 }

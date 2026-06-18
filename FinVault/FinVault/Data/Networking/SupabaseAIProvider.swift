@@ -18,13 +18,15 @@ actor SupabaseAIProvider: AIProviding {
     private let anonKey: String
     private let accessTokenProvider: (@Sendable () async throws -> String?)?
     private let maxTokens: Int
+    private let session: URLSession
     private let logger = Logger(subsystem: "com.ajaygirolkar.fintechvault", category: "ai")
 
     init(
         supabaseURL: URL,
         anonKey: String,
         accessTokenProvider: (@Sendable () async throws -> String?)? = nil,
-        maxTokens: Int = 1024
+        maxTokens: Int = 1024,
+        session: URLSession = .shared
     ) {
         self.endpoint = supabaseURL
             .appendingPathComponent("functions/v1")
@@ -32,6 +34,7 @@ actor SupabaseAIProvider: AIProviding {
         self.anonKey = anonKey
         self.accessTokenProvider = accessTokenProvider
         self.maxTokens = maxTokens
+        self.session = session
     }
 
     func send(messages: [AIMessage], systemPrompt: String) async throws -> String {
@@ -68,7 +71,7 @@ actor SupabaseAIProvider: AIProviding {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await URLSession.shared.data(for: req)
+            (data, response) = try await session.data(for: req)
         } catch let urlError as URLError where urlError.code == .notConnectedToInternet {
             throw AIError.networkOffline
         } catch {

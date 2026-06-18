@@ -57,7 +57,8 @@ final class AppContainer {
         return SupabaseAuthSession(
             supabaseURL: url,
             anonKey: BackendKeys.supabaseAnonKey,
-            keychain: keychainService
+            keychain: keychainService,
+            session: pinnedSession
         )
     }()
 
@@ -70,7 +71,8 @@ final class AppContainer {
             anonKey: BackendKeys.supabaseAnonKey,
             accessTokenProvider: authSession.map { authSession in
                 { try await authSession.currentAccessToken() }
-            }
+            },
+            session: pinnedSession
         )
     }()
 
@@ -101,7 +103,28 @@ final class AppContainer {
         return AppAttestService(keychain: keychainService)
     }()
 
-    lazy var certificatePinningValidator: CertificatePinningValidator = .init(pinnedSPKIHashes: [])
+    lazy var certificatePinningValidator: CertificatePinningValidator = .init(pinnedSPKIHashes: Self.pinnedSPKIHashes)
+
+    /// SPKI-hash pins for `ooewiyxjbpjhmvedauut.supabase.co` (leaf + intermediate, for rotation safety).
+    /// **EMPTY until captured on-device.** Critical correctness trap: `CertificatePinningValidator`
+    /// hashes `SecKeyCopyExternalRepresentation` (the raw key bytes — PKCS#1 for RSA / the X9.63 point
+    /// for EC), **not** the DER SubjectPublicKeyInfo — so the standard
+    /// `openssl … -pubin -outform der | dgst -sha256` pipeline produces a hash that will NEVER match.
+    /// Capture the real value by logging `CertificatePinningValidator.spkiSHA256(for:)` over the live
+    /// server chain once on-device, then paste the base64 here as `Data(base64Encoded:)`. Pinning
+    /// auto-activates (`pinnedSession` below) the moment this set is non-empty.
+    static let pinnedSPKIHashes: Set<Data> = []
+
+    /// URLSession for the entire Supabase data path (REST + GoTrue auth + AI Edge Function). Uses a
+    /// `PinnedURLSessionDelegate` only when pins exist — attaching it with an empty hash set would make
+    /// the validator reject **every** TLS challenge (it trusts only chains matching a pin), so we fall
+    /// back to `.shared` until `pinnedSPKIHashes` is populated. Wiring is in place; activation is one
+    /// edit away (+ on-device hash verification).
+    lazy var pinnedSession: URLSession = {
+        guard !certificatePinningValidator.pinnedSPKIHashes.isEmpty else { return .shared }
+        let delegate = PinnedURLSessionDelegate(validator: certificatePinningValidator)
+        return URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
+    }()
 
     lazy var secureStore: SecureStoreActor = SecureStoreActor(crypto: cryptoService)
 
@@ -478,7 +501,8 @@ final class AppContainer {
                 anonKey: BackendKeys.supabaseAnonKey,
                 accessTokenProvider: authSession.map { authSession in
                     { try await authSession.currentAccessToken() }
-                }
+                },
+                session: pinnedSession
             )
         }
         if APIKeys.perplexityAPIKey.isEmpty || APIKeys.perplexityAPIKey.contains("REPLACE_ME") {
@@ -548,8 +572,14 @@ final class AppContainer {
         if let authSession = supabaseAuthSession { return SupabaseEmailPasswordSignIn(session: authSession) }
         return MockSignInUseCase()
     }()
-    lazy var signUpUseCase: any SignUpUseCasing = MockSignUpUseCase()
-    lazy var resetPasswordUseCase: any ResetPasswordUseCasing = MockResetPasswordUseCase()
+    lazy var signUpUseCase: any SignUpUseCasing = {
+        if let session = supabaseAuthSession { return SupabaseEmailPasswordSignUp(session: session) }
+        return MockSignUpUseCase()
+    }()
+    lazy var resetPasswordUseCase: any ResetPasswordUseCasing = {
+        if let session = supabaseAuthSession { return SupabasePasswordReset(session: session) }
+        return MockResetPasswordUseCase()
+    }()
     /// iOS OAuth client from `FintechVault-iOS-Google.plist` (bundle `com.ajaygirolkar.fintechvault`).
     /// A client ID is public, so it's safe to embed; the matching secret lives only server-side and is
     /// not needed for the native `id_token` flow.

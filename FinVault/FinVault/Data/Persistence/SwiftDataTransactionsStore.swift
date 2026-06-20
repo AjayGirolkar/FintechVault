@@ -126,6 +126,24 @@ actor SwiftDataTransactionsStore {
         entity.fetchedAt = fetchedAt
     }
 
+    // MARK: - Import dedup support
+
+    /// The subset of `candidateIDs` already persisted — lets the import use case skip
+    /// rows from a re-imported statement instead of duplicating them.
+    func existingIDs(among candidateIDs: [UUID]) throws -> Set<UUID> {
+        var found: Set<UUID> = []
+        for id in candidateIDs where try fetchRow(id: id) != nil {
+            found.insert(id)
+        }
+        return found
+    }
+
+    /// Persists locally-originated imported rows. Reuses the id-keyed `upsert`, stamping
+    /// `fetchedAt = now` so imported rows participate in the same TTL machinery as remote rows.
+    func saveImported(_ transactions: [Transaction]) throws {
+        try upsert(transactions, fetchedAt: Date())
+    }
+
     /// Integer minor units (paise) — half-up rounding at scale 0 so exact currency
     /// decimals serialise without float drift.
     private static func minorUnits(of money: Money) -> Int {
@@ -142,3 +160,7 @@ actor SwiftDataTransactionsStore {
             .intValue
     }
 }
+
+// Cross-actor access makes these actor-isolated methods `async` at the call site,
+// satisfying the `async throws` requirements of the import port.
+extension SwiftDataTransactionsStore: ImportTransactionStoring {}

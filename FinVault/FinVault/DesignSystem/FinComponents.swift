@@ -171,6 +171,16 @@ struct FinAmountText: View {
             .lineLimit(1)
             .minimumScaleFactor(style == .hero ? 0.6 : 1)
             .contentTransition(.numericText())
+            .accessibilityLabel(accessibilityLabel)
+    }
+
+    /// VoiceOver reads the masked/sign intent in words — raw glyphs ("₹••••" / "−")
+    /// announce as noise otherwise.
+    private var accessibilityLabel: Text {
+        if masked { return Text("Amount hidden") }
+        let base = money.formatted(locale: Self.inLocale).replacingOccurrences(of: "-", with: "")
+        if style == .delta { return Text(money.isNegative ? "Down \(base)" : "Up \(base)") }
+        return Text(money.formatted(locale: Self.inLocale))
     }
 
     private var display: String {
@@ -217,6 +227,9 @@ struct FinDeltaPill: View {
         .padding(.horizontal, FinSpacing.sm)
         .padding(.vertical, FinSpacing.xxs)
         .background(tint.opacity(0.12), in: Capsule())
+        // Collapse arrow-icon + "·" separator into one spoken phrase.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(isNeg ? "Down \(amount), \(pct)" : "Up \(amount), \(pct)"))
     }
 }
 

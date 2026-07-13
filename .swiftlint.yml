@@ -75,3 +75,15 @@ custom_rules:
     regex: '(?<!\w)NSLog\s*\('
     message: "Use os.Logger instead of NSLog()."
     severity: error
+  features_no_concrete_data:
+    name: "Layer boundary"
+    included: "FinVault/FinVault/Features/.*"
+    regex: '\b(SupabaseREST|Live[A-Z]\w+Repository|KeychainService|CryptoService)\b'
+    message: "Features must depend on Domain protocols via the ViewModel, never concrete Data/Security types."
+    severity: warning
+  features_no_raw_color_init:
+    name: "Design tokens only"
+    included: "FinVault/FinVault/Features/.*"
+    regex: '(Color\(red:|UIColor\()'
+    message: "No raw colors in Features — use FinColors tokens."
+    severity: warning

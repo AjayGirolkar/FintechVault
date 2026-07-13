@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: SwiftLint
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install swiftlint
+      - name: Lint (strict — warnings fail)
+        run: swiftlint lint --strict
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  test:
+    name: Build & Test
+    runs-on: macos-15
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select pinned Xcode
+        run: |
+          ver=$(cat .xcode-version)
+          sudo xcode-select -s "/Applications/Xcode_${ver}.app" || echo "Pinned Xcode not on runner; using default"
+      - name: Generate CI Secrets stub (no real keys in CI)
+        run: |
+          mkdir -p FinVault/FinVault
+          {
+            echo "SUPABASE_URL = https://example.supabase.co"
+            echo "SUPABASE_ANON_KEY = ci-stub-anon-key"
+            echo "RAZORPAY_KEY = ci-stub"
+          } > FinVault/FinVault/Secrets.Debug.xcconfig
+      - name: Build & test (sim, signing disabled)
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project FinVault/FinVault.xcodeproj \
+            -scheme FinVault \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO | xcbeautify
+      - name: Upload result bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults.xcresult

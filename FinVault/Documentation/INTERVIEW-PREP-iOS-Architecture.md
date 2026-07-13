@@ -799,16 +799,18 @@ Track your prep. ✅ = strongly covered by FinVault + this doc; 🟡 = present, 
 <details>
 <summary><b>▸ Build / study (gaps to close before a senior fintech loop)</b></summary>
 
-- [ ] ⬜ **Durable offline store** — SwiftData/Core Data/SQLite mirror + sync/conflict strategy (currently memory cache only)
-- [ ] ⬜ **Combine deep-dive** — operators, backpressure, `AsyncSequence` bridging (for legacy/streaming Qs)
-- [ ] ⬜ **UIKit interop** — `UIViewControllerRepresentable`, when to drop to UIKit (camera/QR scanner exists — review it)
-- [ ] ⬜ **Performance & Instruments** — Time Profiler, Allocations, hitch/jank, launch-time optimization, image decoding
-- [ ] ⬜ **App lifecycle & background** — BGTaskScheduler, background URLSession, push (`device_tokens` table hints at this)
-- [ ] ⬜ **Modularization** — SPM local packages, build-time scaling (note: iOSKit is already a remote SPM dep)
-- [ ] ⬜ **CI/CD** — Fastlane, signing, TestFlight, build-time + security gates
-- [ ] ⬜ **Accessibility & localization** — VoiceOver audit, Dynamic Type edge cases, RTL
-- [ ] ⬜ **System design reps** — run 5 prompts through the Part 3 framework (chat app, feed, offline sync, payments, file upload)
-- [ ] ⬜ **Behavioral / leadership** — STAR stories: a hard migration, a security call, a team-conventions decision (use FinVault's incremental backend migration)
+- [x] **Durable offline store** — SwiftData mirror + sync/conflict ✅ → [`INTERVIEW-offline-store.md`](./INTERVIEW-offline-store.md)
+- [x] **Combine deep-dive** — operators, backpressure, `AsyncSequence` bridging ✅ → [`INTERVIEW-combine-uikit-interop.md`](./INTERVIEW-combine-uikit-interop.md)
+- [x] **UIKit interop** — `UIViewControllerRepresentable`, when to drop to UIKit ✅ → [`INTERVIEW-combine-uikit-interop.md`](./INTERVIEW-combine-uikit-interop.md)
+- [x] **Performance & Instruments** — Time Profiler, Allocations, hitches, launch ✅ → [`INTERVIEW-performance.md`](./INTERVIEW-performance.md)
+- [x] **App lifecycle & background** — BGTaskScheduler, background URLSession, push ✅ → [`INTERVIEW-lifecycle-background.md`](./INTERVIEW-lifecycle-background.md)
+- [x] **Modularization** — SPM packages, build-time scaling, boundary enforcement ✅ → [`INTERVIEW-modularization.md`](./INTERVIEW-modularization.md)
+- [x] **CI/CD** — Fastlane, signing, TestFlight, build-time + security gates ✅ → [`INTERVIEW-cicd-release.md`](./INTERVIEW-cicd-release.md)
+- [x] **Observability & rollout** — crash (MetricKit), feature flags, kill-switch, remote config ✅ → [`INTERVIEW-observability-rollout.md`](./INTERVIEW-observability-rollout.md)
+- [x] **Accessibility & localization** — VoiceOver, Dynamic Type, RTL, String Catalog ✅ → [`INTERVIEW-accessibility-l10n.md`](./INTERVIEW-accessibility-l10n.md)
+- [x] **System design reps** — 5 prompts through the Part 3 framework ✅ → [`INTERVIEW-systemdesign-reps.md`](./INTERVIEW-systemdesign-reps.md)
+- [x] **Behavioral / leadership** — 8 STAR stories ✅ → [`INTERVIEW-behavioral-STAR.md`](./INTERVIEW-behavioral-STAR.md)
+- [ ] ⬜ **Mock interview (full loop)** — live drill, do LAST after all study docs (Session 8)
 </details>
 
 ---

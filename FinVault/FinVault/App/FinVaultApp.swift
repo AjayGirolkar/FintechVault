@@ -1,4 +1,5 @@
 import SwiftUI
+import MetricKit
 
 @main
 struct FinVaultApp: App {
@@ -18,6 +19,9 @@ struct FinVaultApp: App {
         }
         _preferences = State(initialValue: preferences)
         _coordinator = State(initialValue: AppCoordinator(container: container, preferences: preferences))
+
+        // MetricKit: crash + launch/hang/hitch diagnostics, no 3rd-party SDK (ADR-0004).
+        MXMetricManager.shared.add(MetricsSubscriber.shared)
     }
 
     var body: some Scene {

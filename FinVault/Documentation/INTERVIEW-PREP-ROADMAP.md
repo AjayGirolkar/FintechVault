@@ -27,6 +27,20 @@ Companion to [`INTERVIEW-PREP-iOS-Architecture.md`](./INTERVIEW-PREP-iOS-Archite
 | 7 | Performance & Instruments | Doc | ~35K | ✅ → `Documentation/INTERVIEW-performance.md` |
 | 8 | Mock interview (full loop) | Drill | ~50K | ⬜ |
 
+## Architect-tier additions (org-scale gaps — 2026-06-21)
+
+These close the "senior → architect" gap: org/build/operate concerns, not app internals.
+
+| # | Session | Type | Status |
+|---|---------|------|--------|
+| 9 | Modularization & build-time scaling | Doc | ✅ → `Documentation/INTERVIEW-modularization.md` |
+| 10 | CI/CD & release engineering | Doc | ✅ → `Documentation/INTERVIEW-cicd-release.md` |
+| 11 | Production observability & rollout (crash, flags, kill-switch) | Doc | ✅ → `Documentation/INTERVIEW-observability-rollout.md` |
+| 12 | App lifecycle, background tasks & push | Doc | ✅ → `Documentation/INTERVIEW-lifecycle-background.md` |
+| 13 | Combine & UIKit interop (breadth) | Doc | ✅ → `Documentation/INTERVIEW-combine-uikit-interop.md` |
+| 14 | Accessibility & localization | Doc | ✅ → `Documentation/INTERVIEW-accessibility-l10n.md` |
+| 8 | Mock interview (full loop) — **do this last, after all docs** | Drill | ⬜ |
+
 ---
 
 ## Session 1 — Security deep dive (code-level)
@@ -103,4 +117,5 @@ Companion to [`INTERVIEW-PREP-iOS-Architecture.md`](./INTERVIEW-PREP-iOS-Archite
 - 2026-06-09 — Session 5 ✅ `INTERVIEW-networking-deep.md` — single-flight refresh (actor-reentrancy sign-out bug in `SupabaseAuthSession`), backoff+jitter (idempotent-only), keyset pagination, `Retry-After` (clamp), cancellation. Each: snippet + Why + "when NOT to use it".
 - 2026-06-09 — Session 4 ✅ `INTERVIEW-offline-store.md` — durable SwiftData store behind `TransactionsRepositorying`: `StoredTransaction` @Model + sync metadata, read-through w/ per-account TTL, server-authoritative reconcile (upsert + bounded tombstone), reconnect sync, 3 Mermaid paths, 7 gotchas, 60-sec verbal. Reframed premise: existing `CacheStore` already SwiftData but opaque-blob KV (gap = granularity, not durability). Remaining: Session 6 (Behavioral STAR), 7 (Performance), 8 (Mock).
 - 2026-06-09 — Session 7 ✅ `INTERVIEW-performance.md` — perf budget (16.6/8.3 ms, <400 ms launch); Instruments 4 (Time Profiler/Allocations/Leaks/Hitches+SwiftUI) + os_signpost; launch phases (pre-main vs first-frame); SwiftUI hitches (`@Observable` per-property tracking, stable ForEach id, move filter/sort out of `body`); image downsampling (ImageIO); list virtualization; main-thread hygiene; leak vs abandoned vs cache. Each symptom→tool→fix, grounded in `WealthRootView`/`HoldingDetailView`/`SIPsListView`. Remaining: Session 6 (Behavioral STAR), 8 (Mock).
+- 2026-06-21 — Architect-tier batch ✅ 6 docs (Sessions 9–14): `INTERVIEW-modularization.md` (SPM graph, FinVaultDomain/DesignSystem/Security/Networking split, boundary enforcement SPM-vs-lint, internal SDK API, iOSKit pin gotcha), `INTERVIEW-cicd-release.md` (PR CI w/ CODE_SIGNING_ALLOWED=NO, fastlane match signing, Secrets.xcconfig flow, phased rollout vs config rollback), `INTERVIEW-observability-rollout.md` (MetricKit-first crash, OSLog privacy redaction, feature-flag/kill-switch behind Edge Fn, deploy≠release), `INTERVIEW-lifecycle-background.md` (scenePhase privacy shield, BGTaskScheduler/expirationHandler, background URLSession, APNs+device_tokens, push carries no money data), `INTERVIEW-combine-uikit-interop.md` (Combine vs async, switchToLatest, weak-self trap, UIViewControllerRepresentable+Coordinator bridge), `INTERVIEW-accessibility-l10n.md` (VoiceOver money, Dynamic Type FinTypography fix, String Catalog, RTL/currency traps). Each: FinVault-grounded + rapid-fire Q&A + "what interviewer tests". Remaining: Session 8 (Mock — do last).
 - 2026-06-09 — Session 6 ✅ `INTERVIEW-behavioral-STAR.md` — 8 STAR stories ≤200 words: (1) incremental Supabase migration (protocol-swapped, zero-downtime), (2) `.biometryCurrentSet` security call w/ trade-off, (3) conventions-as-skills (token gate + typed `VaultError`), (4) Firebase/Razorpay→Apple-only reversal, (5) mentoring-via-tooling, (6) committed-secrets failure+recovery, (7) App Attest server-stub scope-cut, (8) iOSKit package extraction. Plus question→story map + delivery/practice checklist. Stories 4–5 lean career (TIAA/HSBC) — personalize. Remaining: Session 8 (Mock).

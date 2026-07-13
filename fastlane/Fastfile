@@ -1,0 +1,43 @@
+default_platform(:ios)
+
+SCHEME  = "FinVault"
+PROJECT = "FinVault/FinVault.xcodeproj"
+
+platform :ios do
+  desc "Run unit + UI tests on simulator (no signing)"
+  lane :test do
+    run_tests(
+      project: PROJECT,
+      scheme: SCHEME,
+      destination: "platform=iOS Simulator,name=iPhone 17 Pro",
+      xcargs: "CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO"
+    )
+  end
+
+  desc "Build a signed beta and upload to TestFlight"
+  lane :beta do
+    setup_ci                                      # ephemeral keychain on CI
+    match(type: "appstore", readonly: true)       # pull distribution signing assets
+    increment_build_number(xcodeproj: PROJECT, build_number: latest_testflight_build_number + 1)
+    build_app(project: PROJECT, scheme: SCHEME, export_method: "app-store")
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+  end
+
+  desc "Promote current TestFlight build to a phased App Store release"
+  lane :release do
+    deliver(
+      submit_for_review: true,
+      phased_release: true,                        # 1% -> 100% over 7 days
+      automatic_release: true,
+      force: true,
+      skip_screenshots: true,
+      skip_metadata: false,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  error do |lane, exception|
+    # Hook a Slack/PagerDuty notifier here so a failed release page someone.
+    UI.error("Lane #{lane} failed: #{exception.message}")
+  end
+end

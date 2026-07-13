@@ -22,6 +22,10 @@ Reference-grade documentation of FinVault's iOS architecture. Every doc is ancho
 
 Status of every doc lives in [`PROGRESS.md`](./PROGRESS.md). Resume context for the next writing session lives in [`HANDOFF.md`](./HANDOFF.md).
 
+## Interview prep
+
+> **Start here for interviews:** [`INTERVIEW-QA-GUIDE.md`](./INTERVIEW-QA-GUIDE.md) — the only Q&A-format doc. Coverage matrix over every topic + links into the deep dives below and the real code. The `INTERVIEW-*.md` files are long-form deep dives feeding it.
+
 ## Doc map
 
 | # | Section | Purpose | Status |

@@ -100,7 +100,20 @@ When an item is closed, append a line:
 - [x] #2 SPKI pinning populated with real backend hashes (commit abc1234, 2026-MM-DD).
 ```
 
-(none yet)
+- [~] #3 Crash/metrics — `MetricsSubscriber` (MetricKit) added + registered in `FinVaultApp.init` (ADR-0004, 2026-06-21). **Staged:** backend ingest of `jsonRepresentation()` + dSYM upload from CI.
+- [~] #4 Feature flags/kill-switch — `FeatureFlag` + `FeatureFlagProviding` + `RemoteFeatureFlagProvider` (actor, TTL, last-known-good) added (ADR-0005, 2026-06-21). **Staged:** `feature_flags` table + Edge Fn + `AppContainer` wiring + gate call sites.
+- [x] #11 CI — `.github/workflows/ci.yml` (SwiftLint strict + build/test sim no-signing + gitleaks) added 2026-06-21.
+- [~] #74 Central Logger — `Shared/Logging/Logger+Subsystems.swift` (`enum Log`) added 2026-06-21. **Staged:** migrate inline `Logger(subsystem:category:)` literals to it.
+- [~] #8 Layer boundary — SwiftLint `features_no_concrete_data` + `features_no_raw_color_init` rules added (severity warning) 2026-06-21. Promote to error after a Features audit; structural enforcement lands with ADR-0006 package split.
+
+Build verified green (iPhone 17 Pro sim) after these additions.
+
+### Infra/governance added 2026-06-21 (not in original 81-item list)
+- `.github/workflows/ci.yml`, `.github/CODEOWNERS`, `.github/pull_request_template.md`
+- `fastlane/Fastfile|Appfile|Matchfile` (test/beta/release lanes, match signing)
+- `.xcode-version` (26.3 pin)
+- `Documentation/decisions/` — ADR system: template + README + ADR-0001…0006
+- `Documentation/threat-model.md` — STRIDE over the transfer flow
 
 ## P1 additions (Session 5)
 

@@ -1,0 +1,19 @@
+# FinVault code ownership — every PR auto-requests the owning area.
+# Replace @ajaygirolkar / teams as the org grows.
+
+*                                   @ajaygirolkar
+
+# Security-critical: extra review required.
+/FinVault/FinVault/Data/Security/    @ajaygirolkar
+/supabase/migrations/                @ajaygirolkar
+/supabase/functions/                 @ajaygirolkar
+
+# Domain is the architectural core — guard the dependency rule.
+/FinVault/FinVault/Domain/           @ajaygirolkar
+
+# DI graph — single wiring seam.
+/FinVault/FinVault/DI/               @ajaygirolkar
+
+# Release & CI infra.
+/.github/                            @ajaygirolkar
+/fastlane/                           @ajaygirolkar

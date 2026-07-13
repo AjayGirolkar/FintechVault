@@ -1,0 +1,5 @@
+# fastlane
+vendor/bundle
+.env*
+report.xml
+Readme.md

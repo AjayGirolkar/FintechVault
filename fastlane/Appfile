@@ -1,0 +1,4 @@
+app_identifier("com.ajaygirolkar.fintechvault")
+# apple_id("you@example.com")        # set in CI env: FASTLANE_USER
+# itc_team_id("XXXXXXXX")            # App Store Connect team
+# team_id("XXXXXXXXXX")              # Developer Portal team

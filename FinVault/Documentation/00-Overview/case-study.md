@@ -3,7 +3,7 @@
 *How a senior iOS engineer builds a regulated-fintech app where every security claim links to
 running code — and ships it with an AI-agent workflow.*
 
-**Published:** https://claude.ai/code/artifact/69ee29d1-d830-42b0-876e-f5f0d21369da
+**Published:** https://ajaygirolkar.github.io/case-studies/finvault/
 **Last verified against the repo:** 2026-08-26
 
 > Numbers below are measured, not estimated: 342 Swift files / 31,777 LOC, 17 feature modules,

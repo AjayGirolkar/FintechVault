@@ -16,6 +16,12 @@ Built by a senior iOS engineer (11+ yrs, banking/fintech — HSBC, TIAA). No rea
 
 ---
 
+## 📄 Case study
+
+**[Read the engineering case study →](https://ajaygirolkar.github.io/FintechVault/)** — problem,
+architecture, the security table with each claim's exact wiring state, and the open work with its
+blockers. Source: [case-study.md](FinVault/Documentation/00-Overview/case-study.md).
+
 ## Why this repo exists
 
 It's a portfolio piece for fintech founders, neobank CTOs, and wealth/trading hiring managers.

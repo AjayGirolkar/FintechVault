@@ -16,11 +16,13 @@ struct AppLoginView: View {
     @State private var showLogin = false
     private let factory: AuthViewModelFactory
     private let config: AuthKitConfig
+    private let onDemoLogin: () -> Void
 
     @MainActor
-    init(factory: AuthViewModelFactory, config: AuthKitConfig) {
+    init(factory: AuthViewModelFactory, config: AuthKitConfig, onDemoLogin: @escaping () -> Void) {
         self.factory = factory
         self.config = config
+        self.onDemoLogin = onDemoLogin
         _viewModel = State(initialValue: factory.makeLogin())
     }
 
@@ -32,7 +34,7 @@ struct AppLoginView: View {
                 onLogin: { showLogin = true }
             )
             .navigationDestination(isPresented: $showLogin) {
-                LoginScreen(viewModel: viewModel, factory: factory, config: config)
+                LoginScreen(viewModel: viewModel, factory: factory, config: config, onDemoLogin: onDemoLogin)
             }
         }
     }
@@ -93,6 +95,7 @@ private struct LoginScreen: View {
     @Bindable var viewModel: LoginViewModel
     let factory: AuthViewModelFactory
     let config: AuthKitConfig
+    let onDemoLogin: () -> Void
     @State private var showOtpFlow = false
     @State private var showSignUp = false
     @State private var showForgot = false
@@ -148,13 +151,9 @@ private struct LoginScreen: View {
                     .accessibilityIdentifier("auth.otp")
 
                 #if DEBUG
-                // Debug-only: prefill the Ajay test persona and hit the LIVE Supabase
-                // email/password path. Creds from supabase/seed.sql (Password123!).
-                Button("Login with Mock (Ajay)") {
-                    viewModel.email = "ajay.test@finvault.app"
-                    viewModel.password = "Password123!"
-                    Task { await viewModel.signIn() }
-                }
+                // Debug-only: fully offline demo — no Supabase/network. Routes straight to tabs
+                // with every repository on its Mock (fixture) implementation.
+                Button("Login with Mock (Ajay)") { onDemoLogin() }
                 .font(theme.captionFont)
                 .foregroundStyle(theme.textSecondary)
                 .frame(maxWidth: .infinity)

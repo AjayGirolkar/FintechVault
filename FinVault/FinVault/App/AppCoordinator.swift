@@ -175,6 +175,15 @@ final class AppCoordinator {
         replaceRoot(.tabs)
     }
 
+    /// Offline demo login: no Supabase call. Flips the container onto Mock repositories, then follows
+    /// the normal post-auth path so routing/persistence behave exactly like a real sign-in.
+    func demoLoginSucceeded() {
+        Logger.app.info("Demo login; using offline mock repositories")
+        container.isDemoMode = true
+        UserDefaults.standard.set(true, forKey: AppContainer.demoModeKey)
+        authSucceeded()
+    }
+
     func unlockSucceeded() {
         let next = resumeRootAfterUnlock ?? .tabs
         resumeRootAfterUnlock = nil
@@ -217,6 +226,8 @@ final class AppCoordinator {
         authViewModelFactoryCache = nil
         unlockViewModelCache = nil
         UserDefaults.standard.removeObject(forKey: authCompletedKey)
+        // Next launch starts live again. (Already-resolved lazy repos stay mock for this process.)
+        UserDefaults.standard.removeObject(forKey: AppContainer.demoModeKey)
         path.removeAll()
         replaceRoot(.auth)
     }

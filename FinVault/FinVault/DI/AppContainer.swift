@@ -62,7 +62,15 @@ final class AppContainer {
         )
     }()
 
+    /// Offline demo persona. When on, `supabaseREST` is nil so every repository falls back to its Mock
+    /// (fixture-backed) implementation — the app runs with zero backend/network. Persisted so a relaunch
+    /// stays in demo. Must be set before the first repository access (i.e. before routing to tabs),
+    /// because repositories are `lazy` and cache whichever implementation they resolved first.
+    static let demoModeKey = "finvault.demoMode"
+    var isDemoMode: Bool = UserDefaults.standard.bool(forKey: AppContainer.demoModeKey)
+
     lazy var supabaseREST: SupabaseREST? = {
+        guard !isDemoMode else { return nil }
         guard let url = BackendKeys.supabaseURL,
               !BackendKeys.supabaseAnonKey.isEmpty else { return nil }
         let authSession = supabaseAuthSession

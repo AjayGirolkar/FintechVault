@@ -1,19 +1,47 @@
 # FinVault code ownership — every PR auto-requests the owning area.
-# Replace @ajaygirolkar / teams as the org grows.
+# LAST matching pattern wins, so broad rules first, narrow rules last.
+# Today one person owns everything. The comment on each line is the role that
+# should own it in a team of ten (swap @ajaygirolkar for an @org/team handle then).
 
-*                                   @ajaygirolkar
+# Fallback. Role: iOS tech lead (any senior iOS engineer as backup).
+*                                    @ajaygirolkar
 
-# Security-critical: extra review required.
-/FinVault/FinVault/Data/Security/    @ajaygirolkar
-/supabase/migrations/                @ajaygirolkar
-/supabase/functions/                 @ajaygirolkar
-
-# Domain is the architectural core — guard the dependency rule.
+# Domain = architectural core, guards the dependency rule. Role: iOS architect / tech lead.
 /FinVault/FinVault/Domain/           @ajaygirolkar
 
-# DI graph — single wiring seam.
+# DI graph = single wiring seam; a wrong binding ships mocks or live by accident. Role: iOS tech lead.
 /FinVault/FinVault/DI/               @ajaygirolkar
 
-# Release & CI infra.
-/.github/                            @ajaygirolkar
+# Keychain, CryptoKit, pinning, App Attest. Role: security champion + iOS tech lead (2 reviewers).
+/FinVault/FinVault/Data/Security/    @ajaygirolkar
+
+# DB schema + RLS policies; a bad migration leaks or loses data. Role: backend lead + security champion.
+/supabase/migrations/                @ajaygirolkar
+
+# Edge Functions hold server secrets (AI keys, payments). Role: backend lead.
+/supabase/functions/                 @ajaygirolkar
+
+# Signing, TestFlight, App Store lanes. Role: release / mobile platform engineer.
 /fastlane/                           @ajaygirolkar
+
+# --- Files that change the rules themselves (2.2) ---
+# Whoever edits these can weaken every other check, so they get the strictest owner.
+
+# CI workflows: can skip tests or exfiltrate secrets. Role: platform / DevOps engineer + tech lead.
+/.github/                            @ajaygirolkar
+/.github/workflows/                  @ajaygirolkar
+
+# Ownership + PR template. Role: engineering manager / tech lead only.
+/.github/CODEOWNERS                  @ajaygirolkar
+/.github/pull_request_template.md    @ajaygirolkar
+
+# Lint rules + pinned toolchain: loosening them silently lowers the bar. Role: iOS tech lead.
+/.swiftlint.yml                      @ajaygirolkar
+/.xcode-version                      @ajaygirolkar
+
+# Build settings, signing, schemes (env vars/secrets live here). Role: release engineer + tech lead.
+/FinVault/FinVault.xcodeproj/project.pbxproj      @ajaygirolkar
+/FinVault/FinVault.xcodeproj/xcshareddata/        @ajaygirolkar
+
+# Claude Code permissions/hooks: what an AI agent may run in this repo. Role: tech lead + security champion.
+/.claude/                            @ajaygirolkar

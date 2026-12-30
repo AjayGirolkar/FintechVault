@@ -100,7 +100,8 @@ private struct RootView: View {
         case .auth:
             AppLoginView(
                 factory: coordinator.authViewModelFactory(),
-                config: AuthKitConfig(appName: "FinVault", appTagline: "Your Wealth. Secured.")
+                config: AuthKitConfig(appName: "FinVault", appTagline: "Your Wealth. Secured."),
+                onDemoLogin: coordinator.demoLoginSucceeded
             )
         case .unlock:
             UnlockView(viewModel: coordinator.unlockViewModel())
